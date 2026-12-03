@@ -77,6 +77,10 @@ QUALITY_FLAG_DEFS = {f["key"]: f for f in meta().get("quality_flags", [])}
 QUALITY_DEFS = {m["key"]: m for m in meta()["quality_measures"]}
 ALL_DEFS = {**METRIC_DEFS, **EXPENSE_DEFS, **QUALITY_DEFS}
 
+# Performance years in the data, newest first; the newest is every entry point's default.
+YEARS = sorted((int(k[2:]) for k in aco_index() if k.startswith("PY")), reverse=True)
+LATEST_YEAR = YEARS[0]
+
 _TRACK_MAP = {"A": "BASIC-A", "B": "BASIC-B", "C": "BASIC-C",
               "D": "BASIC-D", "E": "BASIC-E", "EN": "ENHANCED"}
 
@@ -88,7 +92,7 @@ def _connect() -> sqlite3.Connection:
 
 
 def _table_for(year: int) -> str:
-    if year not in (2023, 2024):
+    if year not in YEARS:
         raise ValueError(f"Performance year {year} not supported.")
     return f"aco_py{year}"
 
@@ -210,7 +214,7 @@ class AcoMatch:
     score: float
 
 
-def find_acos(name_query: str, performance_year: int = 2024, limit: int = 10) -> list[dict]:
+def find_acos(name_query: str, performance_year: int = LATEST_YEAR, limit: int = 10) -> list[dict]:
     if not name_query or not name_query.strip():
         return []
     q = name_query.strip().lower()
@@ -235,7 +239,7 @@ def find_acos(name_query: str, performance_year: int = 2024, limit: int = 10) ->
     return [m.__dict__ for m in matches[:limit]]
 
 
-def list_acos(performance_year: int = 2024) -> list[dict]:
+def list_acos(performance_year: int = LATEST_YEAR) -> list[dict]:
     """Every ACO in the performance year, sorted by name, for a type-to-search picker."""
     rows = aco_index().get(f"PY{performance_year}", [])
     return sorted(({"aco_id": r["ACO_ID"], "aco_name": r["ACO_Name"],
@@ -243,7 +247,7 @@ def list_acos(performance_year: int = 2024) -> list[dict]:
                   key=lambda a: a["aco_name"].lower())
 
 
-def get_aco(aco_id: str, performance_year: int = 2024) -> dict | None:
+def get_aco(aco_id: str, performance_year: int = LATEST_YEAR) -> dict | None:
     for r in aco_index().get(f"PY{performance_year}", []):
         if r.get("ACO_ID") == aco_id:
             return r
@@ -286,7 +290,7 @@ def _group_peers(row: dict, aco_id: str, cohort: str,
     return cohort, cvalue, _peer_rows(cohort, cvalue, rows, subject_id=aco_id)
 
 
-def cohort_sizes(aco_id: str, performance_year: int = 2024) -> dict[str, tuple[str, int, int]]:
+def cohort_sizes(aco_id: str, performance_year: int = LATEST_YEAR) -> dict[str, tuple[str, int, int]]:
     """cohort name -> (this ACO's group, ACOs in the group, of those with the same BY3 vintage)."""
     row = get_aco(aco_id, performance_year)
     if not row:
@@ -325,7 +329,7 @@ def unavailable_note(key: str, performance_year: int, value) -> str | None:
     return "Not applicable to this ACO"
 
 
-def benchmark_aco(aco_id: str, performance_year: int = 2024,
+def benchmark_aco(aco_id: str, performance_year: int = LATEST_YEAR,
                   include_regional: bool = True, vintage_only: bool = False) -> dict | None:
     """Rank every metric against each cohort. BY3-anchored ratios are always ranked
     within same-vintage peers; `vintage_only` applies that to every metric."""
@@ -368,6 +372,7 @@ def benchmark_aco(aco_id: str, performance_year: int = 2024,
             "by3_year": row.get("by3_year"),
             "by3_vintage": row.get("by3_vintage"),
             "quality_flags": quality_flags(row),
+            "pc_flex": pc_flex(row, performance_year),
         },
         "vintage_only": vintage_only,
         "performance_year": performance_year,
@@ -378,7 +383,7 @@ def benchmark_aco(aco_id: str, performance_year: int = 2024,
 
 def benchmark_synthetic(metric_values: dict[str, float],
                         cohort_filters: dict[str, str] | None = None,
-                        performance_year: int = 2024) -> dict:
+                        performance_year: int = LATEST_YEAR) -> dict:
     cohort_filters = cohort_filters or {"all": "All ACOs"}
     rows = aco_index().get(f"PY{performance_year}", [])
     metric_results = {}
@@ -404,7 +409,7 @@ def benchmark_synthetic(metric_values: dict[str, float],
 # ---------------------------------------------------------------------------
 # Quality profiling
 # ---------------------------------------------------------------------------
-def shared_savings(aco_id: str, performance_year: int = 2024, cohort: str = "track",
+def shared_savings(aco_id: str, performance_year: int = LATEST_YEAR, cohort: str = "track",
                    vintage_only: bool = False) -> dict | None:
     """Earned shared savings (losses negative), ranked per beneficiary so ACO size doesn't
     drive the percentile."""
@@ -427,10 +432,12 @@ def shared_savings(aco_id: str, performance_year: int = 2024, cohort: str = "tra
 
 
 # Outcome measures in the APP measure set; the alternative quality standard is judged on these.
-OUTCOME_MEASURES = {"q_diabetes_hba1c_poor", "q_bp_control", "q_readmission", "q_admissions_mcc"}
+OUTCOME_MEASURES = {"q_diabetes_hba1c_poor", "q_bp_control", "q_readmission"}
 # Measures reportable by several methods, whose rates aren't comparable across methods; each
 # is ranked and averaged only among ACOs that used the same method (build_data's __source).
-DUAL_REPORTED = {"q_diabetes_hba1c_poor", "q_bp_control", "q_depression_screen"}
+# Breast cancer screening (112) joined them in PY2025; before that it was Web Interface only.
+DUAL_REPORTED = {"q_diabetes_hba1c_poor", "q_bp_control", "q_depression_screen",
+                 "q_breast_cancer_screen"}
 _METHOD_LABELS = {"WI": "Web Interface", "eCQM": "eCQM", "MIPSCQM": "MIPS CQM",
                   "MedicareCQM": "Medicare CQM"}
 
@@ -452,7 +459,9 @@ def collection_type(key: str, row: dict) -> str:
     if key not in DUAL_REPORTED:
         return "Web Interface"
     source = row.get(f"{key}__source") or ""
-    return _METHOD_LABELS.get(source.rsplit("_", 1)[-1], "Unknown")
+    suffix = source.rsplit("_", 1)[-1]
+    # A field with no method suffix ('QualityID_112', PY2024) was a Web Interface measure.
+    return _METHOD_LABELS.get(suffix, "Web Interface" if suffix.isdigit() else "Unknown")
 
 
 _MEASURE_MEANS: dict[int, dict[tuple[str, str | None], float]] = {}
@@ -473,7 +482,7 @@ def measure_means(performance_year: int) -> dict[tuple[str, str | None], float]:
     return _MEASURE_MEANS[performance_year]
 
 
-def quality_profile(aco_id: str, cohort: str = "track", performance_year: int = 2024,
+def quality_profile(aco_id: str, cohort: str = "track", performance_year: int = LATEST_YEAR,
                     vintage_only: bool = False) -> dict | None:
     """Every quality measure ranked against one cohort, split into
     strengths and gaps by direction-aware performance percentile."""
@@ -537,7 +546,7 @@ def quality_profile(aco_id: str, cohort: str = "track", performance_year: int = 
     }
 
 
-def expense_profile(aco_id: str, cohort: str = "track", performance_year: int = 2024,
+def expense_profile(aco_id: str, cohort: str = "track", performance_year: int = LATEST_YEAR,
                     vintage_only: bool = False) -> dict | None:
     """Cost and utilization metrics ranked against one cohort, resolved the same way as
     quality_profile so "Compare against" behaves identically on every tab."""
@@ -600,6 +609,18 @@ def expense_profile(aco_id: str, cohort: str = "track", performance_year: int = 
     }
 
 
+def pc_flex(row: dict, performance_year: int) -> dict:
+    """ACO PC Flex Model status: the final settlement adjustment, and the payment after it.
+
+    `adjustment` is set only when it is positive; the model began in PY2025, so earlier years
+    report `available: False`."""
+    member = _num(row.get("PC_FLEX_ACO")) == 1
+    adj = _num(row.get("FINAL_STLMNT_ADJ")) if member else None
+    return {"available": performance_year >= 2025, "participant": member,
+            "adjustment": adj if adj and adj > 0 else None,
+            "total_after": _num(row.get("EarnSaveLoss_FLEX")) if member else None}
+
+
 def quality_flags(row: dict) -> list[dict]:
     """The quality determination flags with their values and meaning."""
     out = []
@@ -632,7 +653,7 @@ def list_quality_measures() -> list[dict]:
 
 def list_cohort_options() -> dict[str, list[str]]:
     return {c: sorted(v.keys())
-            for c, v in cohort_stats()["PY2024"]["cohorts"].items()}
+            for c, v in cohort_stats()[f"PY{LATEST_YEAR}"]["cohorts"].items()}
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
-  "data_vintage": "PY2024 PUF revised 2026-07-17",
-  "build_id": "2026-11-19 21:58 UTC",
+  "data_vintage": "PY2025 PUF 2026-11-19 \u00b7 PY2024 PUF revised 2026-07-17 \u00b7 PY2023 PUF",
+  "build_id": "2026-12-03 17:51 UTC",
   "metric_definitions": [
     {
       "key": "savings_rate",
@@ -178,7 +178,7 @@
       "source_col": "final_adj",
       "unit": "$",
       "higher_is_better": true,
-      "description": "The benchmark adjustment CMS actually applied \u2014 the regional adjustment or the prior savings adjustment, whichever CMS selected (per FinalAdjCat). Higher raises the benchmark.",
+      "description": "The benchmark adjustment CMS actually applied, per FinalAdjCat. For agreements starting in 2024 or later it is the largest positive of the regional, prior savings and population adjustments (none if all are zero or negative); earlier agreements always get the regional adjustment, even when negative. Higher raises the benchmark.",
       "family": "financial",
       "vintage_sensitive": false
     },
@@ -188,7 +188,7 @@
       "source_col": "RegAdj",
       "unit": "$",
       "higher_is_better": true,
-      "description": "Regional efficiency adjustment to the benchmark, before CMS selects between it and the prior savings adjustment.",
+      "description": "Regional efficiency adjustment to the benchmark, before CMS picks the largest of the regional, prior savings and population adjustments.",
       "family": "financial",
       "vintage_sensitive": false
     },
@@ -198,7 +198,17 @@
       "source_col": "PriorSavAdj",
       "unit": "$",
       "higher_is_better": true,
-      "description": "Credit for past program performance, before CMS selects between it and the regional adjustment.",
+      "description": "Credit for savings in the three years before the current agreement (agreements starting 2024 or later), before CMS picks the largest of the three adjustments.",
+      "family": "financial",
+      "vintage_sensitive": false
+    },
+    {
+      "key": "pop_adj",
+      "label": "Population Adjustment / Beneficiary",
+      "source_col": "PopulationAdj",
+      "unit": "$",
+      "higher_is_better": true,
+      "description": "New for PY2025, for agreements starting 2025 or later: an adjustment for the assigned population, distinct from the regional and prior savings adjustments. CMS applies the largest of the three.",
       "family": "financial",
       "vintage_sensitive": false
     }
@@ -517,55 +527,73 @@
     {
       "key": "Met_QPS",
       "label": "Met Quality Performance Standard",
-      "description": "The primary quality gate. Meeting it makes the ACO eligible for its track's maximum sharing rate. PY2024: 447 of 476 ACOs met it; median final share rate was 50.0% for those that did versus 30.6% for those that did not.",
+      "description": "The primary quality gate. Meeting it makes the ACO eligible for its track's maximum sharing rate. PY2025: 452 of 472 ACOs met it; median final share rate was 75.0% for those that did versus 34.8% for those that did not (PY2024: 447 of 476; 50.0% versus 30.6%).",
       "confidence": "high"
     },
     {
       "key": "Met_AltQPS",
       "label": "Met Alternative Quality Performance Standard",
-      "description": "Second-chance path, evaluated only when Met_QPS = 0. In PY2024 it is populated for exactly the 29 ACOs that missed the primary standard, and all 29 met it \u2014 so the practical effect is a reduced, scaled sharing rate rather than forfeiture.",
+      "description": "Second-chance path, evaluated only when Met_QPS = 0. All 20 ACOs that missed the primary standard in PY2025 met it (29 of 29 in PY2024), so the practical effect is a reduced, scaled sharing rate rather than forfeiture.",
       "confidence": "high"
     },
     {
       "key": "Met_40pctl",
       "label": "Met 40th-percentile quality threshold",
-      "description": "The main route to the quality performance standard. Every ACO that missed the QPS also missed this threshold. 57 ACOs met the QPS without it, mostly via first-year reporting flexibility.",
+      "description": "One route to the quality performance standard. Every ACO that missed the QPS also missed this threshold. In PY2025, 147 ACOs met the QPS without it, 143 of them through the eCQM / MIPS CQM reporting incentive (PY2024: 57, mostly first-year ACOs).",
       "confidence": "high"
     },
     {
       "key": "Met_FirstYear",
       "label": "First performance year in agreement",
-      "description": "First-year ACOs satisfy the standard by reporting rather than by score. This is why a quality score as low as 34.29 can still show Met_QPS = 1.",
+      "description": "First-year ACOs satisfy the standard by reporting rather than by score. This is why a quality score as low as 32.45 (PY2025) can still show Met_QPS = 1.",
       "confidence": "high"
     },
     {
       "key": "Met_SSP_quality_reporting_requirements",
       "label": "Met SSP quality reporting requirements",
-      "description": "Baseline reporting compliance. 471 of 476 ACOs met it in PY2024; failing it is a serious operational red flag independent of score.",
+      "description": "Baseline reporting compliance. All 472 ACOs met it in PY2025 (471 of 476 in PY2024); failing it is a serious operational red flag independent of score.",
       "confidence": "high"
     },
     {
       "key": "Report_WI",
       "label": "Reported via CMS Web Interface",
-      "description": "Reporting mechanism used. Scores are not perfectly comparable across mechanisms.",
+      "description": "Reporting method used (PY2023-PY2024; the Web Interface was retired for PY2025). Scores are not perfectly comparable across methods.",
       "confidence": "high"
     },
     {
       "key": "Report_eCQM_CQM_MedicareCQM",
       "label": "Reported via eCQM / MIPS CQM / Medicare CQM",
-      "description": "Reporting mechanism used. Scores are not perfectly comparable across mechanisms.",
+      "description": "Reporting method used (PY2023-PY2024). Scores are not perfectly comparable across methods.",
+      "confidence": "high"
+    },
+    {
+      "key": "Report_eCQM",
+      "label": "Reported via eCQM",
+      "description": "New for PY2025: the ACO reported electronic clinical quality measures (eCQMs) from its certified EHR. An ACO can report through more than one method; CMS scores the highest-scoring set.",
+      "confidence": "high"
+    },
+    {
+      "key": "Report_CQM",
+      "label": "Reported via MIPS CQM",
+      "description": "New for PY2025: the ACO reported MIPS clinical quality measures (MIPS CQMs), usually through a registry. The CMS data dictionary does not define this field; MIPS CQM is inferred from the paired eCQM and Medicare CQM flags. An ACO can report through more than one method; CMS scores the highest-scoring set.",
+      "confidence": "verify"
+    },
+    {
+      "key": "Report_MedicareCQM",
+      "label": "Reported via Medicare CQM",
+      "description": "New for PY2025: the ACO reported Medicare CQMs, which cover only its Medicare patients. Medicare CQMs do not count toward the eCQM / MIPS CQM reporting incentive. An ACO can report through more than one method; CMS scores the highest-scoring set.",
       "confidence": "high"
     },
     {
       "key": "Met_Incentive",
       "label": "Met eCQM / MIPS CQM reporting incentive criteria",
-      "description": "Qualifies for the eCQM/MIPS CQM reporting incentive. For PY2024 an ACO qualifies if it reports all three eCQMs/MIPS CQMs, meets the MIPS data completeness requirement for all three, and scores at or above the 10th percentile of the performance benchmark on at least one of the four outcome measures in the APP set AND at or above the 40th percentile on at least one of the remaining five measures. Does not apply to Medicare CQMs. Eligibility is determined independently of the measures that feed the ACO's quality score \u2014 so this flag says nothing about quality performance itself.",
+      "description": "Qualifies for the eCQM/MIPS CQM reporting incentive. In PY2024 and PY2025 an ACO qualifies if it reports all three eCQMs/MIPS CQMs, meets the MIPS data completeness requirement for all three, and scores at or above the 10th percentile of the performance benchmark on at least one of the four outcome measures in the APP set AND at or above the 40th percentile on at least one of the remaining five measures. Does not apply to Medicare CQMs. Eligibility is determined independently of the measures that feed the ACO's quality score \u2014 so this flag says nothing about quality performance itself.",
       "confidence": "high"
     },
     {
       "key": "Recvd40p",
       "label": "Quality score floored at the 40th percentile (extreme & uncontrollable circumstances)",
-      "description": "Set when an ACO was determined to be affected by an extreme and uncontrollable circumstance in PY2024, in which case its quality score is set to the higher of its own score or the equivalent of the 40th-percentile MIPS quality performance category score across all MIPS scores, excluding entities eligible for facility-based scoring. Low analytic value: it is uncommon by design and reflects a disaster adjustment rather than ACO performance. Do not use it to explain a quality result.",
+      "description": "Set when an ACO was determined to be affected by an extreme and uncontrollable circumstance in the performance year, in which case its quality score is set to the higher of its own score or the equivalent of the 40th-percentile MIPS quality performance category score across all MIPS scores, excluding entities eligible for facility-based scoring. Low analytic value: it is uncommon by design and reflects a disaster adjustment rather than ACO performance. Do not use it to explain a quality result.",
       "confidence": "high"
     }
   ],
@@ -660,11 +688,14 @@
       "key": "q_breast_cancer_screen",
       "label": "Breast Cancer Screening",
       "variants": [
-        "QualityID_112"
+        "QualityID_112",
+        "QualityID_112_eCQM",
+        "QualityID_112_MIPSCQM",
+        "QualityID_112_MedicareCQM"
       ],
       "domain": "Cancer screening",
       "higher_is_better": true,
-      "description": "Percent of women aged 50-74 screened for breast cancer.",
+      "description": "Percent of eligible women who had a screening mammogram. Reported through the CMS Web Interface through PY2024 (women 50\u201374); from PY2025 reported as an eCQM, MIPS CQM or Medicare CQM, and CMS's PY2025 definition covers women 40\u201374.",
       "family": "quality"
     },
     {
@@ -698,17 +729,6 @@
       "domain": "Utilization outcomes",
       "higher_is_better": false,
       "description": "Risk-standardized, hospital-wide, 30-day all-cause unplanned readmission rate. An inverse measure \u2014 lower is better.",
-      "family": "quality"
-    },
-    {
-      "key": "q_admissions_mcc",
-      "label": "Admissions for Patients with Multiple Chronic Conditions",
-      "variants": [
-        "Measure_484"
-      ],
-      "domain": "Utilization outcomes",
-      "higher_is_better": false,
-      "description": "Risk-standardized acute admission rate for patients with multiple chronic conditions. An inverse measure \u2014 lower is better.",
       "family": "quality"
     },
     {
@@ -825,12 +845,14 @@
   "methodology": {
     "risk_ratio_by3_py": "Membership-weighted PY CMS-HCC risk score divided by membership-weighted BY3 risk score. PY weights use the published RR_weight_* fields; BY3 weights are derived from N_AB_Year_*_BY3 person-years because CMS does not publish RR_weight_*_BY3. Segments missing a score or a weight are excluded from both numerator and denominator.",
     "expense_trend_by3_py": "Membership-weighted PY per-capita expenditure divided by membership-weighted BY3 per-capita expenditure, using Per_Capita_Exp_ALL_* weighted by N_AB_Year_* person-years for the matching period.",
-    "final_adj": "If FinalAdjCat is a Regional Adjustment, FinalAdj = RegAdj. If it is a Prior Savings Adjustment, FinalAdj = PriorSavAdj. Otherwise 0.",
-    "quality_coalescing": "Measures reported through multiple mechanisms (Web Interface, eCQM, MIPS CQM, Medicare CQM) are coalesced to a single value; each ACO reports through one.",
+    "final_adj": "FinalAdj is the adjustment CMS reports applying in FinalAdjCat: RegAdj for a Regional Adjustment, PriorSavAdj for a Prior Savings Adjustment, PopulationAdj for a Population Adjustment (new in PY2025), otherwise 0. For agreements starting in 2024 or later this is the largest positive of the three, which holds for every PY2024 and PY2025 ACO; earlier agreements always receive the regional adjustment, even when it is negative. PY2023 did not publish FinalAdjCat, so it is left blank for that year.",
+    "rate_scale": "From PY2025 CMS publishes the savings rate, minimum savings rate, quality score, final sharing and loss rates, dual-eligible % and long-term institutionalized % as proportions (0.0427). They are multiplied by 100 at build time so every year is on the same 0-100 percent scale.",
+    "pc_flex": "From PY2025 the file flags ACOs in the ACO PC Flex Model (PC_FLEX_ACO). For them, FINAL_STLMNT_ADJ is the Final Total PC Flex Settlement Adjustment added to the original shared savings payment or owed losses, and EarnSaveLoss_FLEX is the final amount after it. Shared savings rankings use EarnSaveLoss, which excludes the adjustment, so every ACO is ranked on the same basis.",
+    "quality_coalescing": "Measures reported through multiple mechanisms (Web Interface, eCQM, MIPS CQM, Medicare CQM) are coalesced to a single value; the file carries one rate per ACO per measure, from its highest-scoring measure set. Rates are compared only among ACOs that used the same method. CMS retired the Web Interface for PY2025 and Breast Cancer Screening (112) moved to the eCQM / MIPS CQM / Medicare CQM methods. Measure 484 (admissions for multiple chronic conditions) is not in the PY2025 file and is no longer shown.",
     "inverse_measures": "HbA1c poor control, readmissions, and MCC admission rates are inverse: a lower value is better performance. Percentile ranks are reported on the raw value; presentation layers invert the language.",
     "by3_vintage": "BY3 is the year before the current agreement period start, so the gap between BY3 and the performance year varies from one to six years across ACOs. Because both BY3-anchored ratios accumulate drift over that gap (PY2024 median expense trend: 1.07 at a one-year gap versus 1.19 at three years), those two metrics are always ranked only against ACOs in the selected cohort that share the same BY3 vintage. Other metrics are ranked against the whole cohort unless the reader turns on 'Same BY3 vintage only', which narrows every comparison the same way.",
-    "quality_cliff": "MSSP quality is a threshold, not a slider. Met_QPS determines eligibility for the track's full sharing rate; ACOs missing it fall to the alternative standard and a reduced scaled rate. PY2024 median final share rate: 50.0 percent for ACOs meeting the standard, 30.6 percent for those that did not.",
-    "regional_peers": "Peer set = all ACOs sharing at least one service-area state, from the PY2024 ACO Participants file. Ranks are computed exactly from peer raw values."
+    "quality_cliff": "MSSP quality is a threshold, not a slider. Met_QPS determines eligibility for the track's full sharing rate; ACOs missing it fall to the alternative standard and a reduced scaled rate. Median final share rate for ACOs meeting the standard versus not: 75.0 versus 34.8 percent in PY2025, 50.0 versus 30.6 percent in PY2024.",
+    "regional_peers": "Peer set = all ACOs sharing at least one service-area state, from the PY2024 ACO Participants file. Ranks are computed exactly from peer raw values. ACOs new in PY2025 are not in that file, so they have no regional peers until a PY2025 Participants file is added."
   },
   "sources": {
     "performance": "https://data.cms.gov/medicare-shared-savings-program/performance-year-financial-and-quality-results",
@@ -838,9 +860,20 @@
     "data_dictionary": "https://data.cms.gov/resources/performance-year-financial-and-quality-results-data-dictionary"
   },
   "unavailable_by_year": {
-    "PY2024": [],
+    "PY2025": [
+      "q_colorectal_screen",
+      "q_depression_remission",
+      "q_falls_screen",
+      "q_flu_immunization",
+      "q_statin_therapy",
+      "q_tobacco_screen"
+    ],
+    "PY2024": [
+      "pop_adj"
+    ],
     "PY2023": [
       "final_adj",
+      "pop_adj",
       "prior_sav_adj"
     ]
   }

@@ -42,11 +42,16 @@ ACO_INDEX_PATH = DATA / "aco_index.json"
 ACO_STATES_PATH = DATA / "aco_states.json"
 META_PATH = DATA / "meta.json"
 
-# Prefer the revised file when present.
-PY2024_CANDIDATES = ["PY2024_ACO_Results_revised.csv", "PY2024_ACO_Results.csv"]
+# Source file per performance year, newest first; the first candidate that exists is used
+# (so the revised PY2024 file wins when present). The newest year is the app's default.
+YEAR_FILES = {
+    2025: ["PY2025_ACO_Results.csv"],
+    2024: ["PY2024_ACO_Results_revised.csv", "PY2024_ACO_Results.csv"],
+    2023: ["PY2023_ACO_Results.csv"],
+}
 PARTICIPANTS_FILE = "PY2024_Participants.csv"
 
-DATA_VINTAGE = "PY2024 PUF revised 2026-07-17"
+DATA_VINTAGE = "PY2025 PUF 2026-11-19 · PY2024 PUF revised 2026-07-17 · PY2023 PUF"
 
 
 # ---------------------------------------------------------------------------
@@ -119,14 +124,20 @@ METRICS = [
      "the membership-weighted per-capita expenditure in benchmark year 3. Below 1.00 means "
      "per-capita cost fell relative to the benchmark period."),
     ("final_adj", "Final Benchmark Adjustment / Beneficiary", "final_adj", "$", True,
-     "The benchmark adjustment CMS actually applied — the regional adjustment or the prior "
-     "savings adjustment, whichever CMS selected (per FinalAdjCat). Higher raises the benchmark."),
+     "The benchmark adjustment CMS actually applied, per FinalAdjCat. For agreements starting "
+     "in 2024 or later it is the largest positive of the regional, prior savings and "
+     "population adjustments (none if all are zero or negative); earlier agreements always "
+     "get the regional adjustment, even when negative. Higher raises the benchmark."),
     ("reg_adj", "Regional Adjustment / Beneficiary", "RegAdj", "$", True,
-     "Regional efficiency adjustment to the benchmark, before CMS selects between it and "
-     "the prior savings adjustment."),
+     "Regional efficiency adjustment to the benchmark, before CMS picks the largest of the "
+     "regional, prior savings and population adjustments."),
     ("prior_sav_adj", "Prior Savings Adjustment / Beneficiary", "PriorSavAdj", "$", True,
-     "Credit for past program performance, before CMS selects between it and the regional "
-     "adjustment."),
+     "Credit for savings in the three years before the current agreement (agreements starting "
+     "2024 or later), before CMS picks the largest of the three adjustments."),
+    ("pop_adj", "Population Adjustment / Beneficiary", "PopulationAdj", "$", True,
+     "New for PY2025, for agreements starting 2025 or later: an adjustment for the assigned "
+     "population, distinct from the regional and prior savings adjustments. CMS applies the "
+     "largest of the three."),
 ]
 
 
@@ -224,6 +235,14 @@ EXPENSE_METRICS = [
 # 0.1647 is 16.47%, and rendering it as "0.16%" understates it 100-fold.
 RESCALE_X100 = {"readmits_proxy"}
 
+# From PY2025 CMS publishes these rate fields as proportions (Sav_rate 0.0427) where
+# PY2023-PY2024 published them on a 0-100 scale (4.27). Rescaled at load, before anything
+# is derived or ranked, so every year shares one scale.
+YEAR_RESCALE_X100 = {
+    2025: ["Sav_rate", "MinSavPerc", "QualScore", "FinalShareRate", "FinalLossRate",
+           "Perc_Dual", "Perc_LTI"],
+}
+
 
 # ---------------------------------------------------------------------------
 # Quality measure registry.
@@ -263,9 +282,14 @@ QUALITY_MEASURES = [
     ("q_tobacco_screen", "Tobacco Use: Screening and Cessation Intervention",
      ["QualityID_226"], "Preventive care", True,
      "Percent of patients screened for tobacco use who received cessation intervention if needed."),
+    # Web Interface through PY2024; from PY2025 one of the eCQM / MIPS CQM / Medicare CQM
+    # measures, so (like 001, 134, 236) it is compared only within the same reporting method.
     ("q_breast_cancer_screen", "Breast Cancer Screening",
-     ["QualityID_112"], "Cancer screening", True,
-     "Percent of women aged 50-74 screened for breast cancer."),
+     ["QualityID_112", "QualityID_112_eCQM", "QualityID_112_MIPSCQM", "QualityID_112_MedicareCQM"],
+     "Cancer screening", True,
+     "Percent of eligible women who had a screening mammogram. Reported through the CMS Web "
+     "Interface through PY2024 (women 50–74); from PY2025 reported as an eCQM, MIPS CQM or "
+     "Medicare CQM, and CMS's PY2025 definition covers women 40–74."),
     ("q_colorectal_screen", "Colorectal Cancer Screening",
      ["QualityID_113"], "Cancer screening", True,
      "Percent of patients aged 45-75 screened for colorectal cancer."),
@@ -275,10 +299,6 @@ QUALITY_MEASURES = [
     ("q_readmission", "All-Cause Unplanned Readmission (HWR)",
      ["Measure_479"], "Utilization outcomes", False,
      "Risk-standardized, hospital-wide, 30-day all-cause unplanned readmission rate. "
-     "An inverse measure — lower is better."),
-    ("q_admissions_mcc", "Admissions for Patients with Multiple Chronic Conditions",
-     ["Measure_484"], "Utilization outcomes", False,
-     "Risk-standardized acute admission rate for patients with multiple chronic conditions. "
      "An inverse measure — lower is better."),
     # ---- CAHPS patient-experience summary survey measures ----
     ("q_cahps_timely_care", "CAHPS: Getting Timely Care, Appointments, Information",
@@ -327,46 +347,67 @@ VINTAGE_SENSITIVE = {"risk_ratio_by3_py", "expense_trend_by3_py"}
 QUALITY_FLAGS = [
     ("Met_QPS", "Met Quality Performance Standard",
      "The primary quality gate. Meeting it makes the ACO eligible for its track's maximum "
-     "sharing rate. PY2024: 447 of 476 ACOs met it; median final share rate was 50.0% for "
-     "those that did versus 30.6% for those that did not.", "high"),
+     "sharing rate. PY2025: 452 of 472 ACOs met it; median final share rate was 75.0% for "
+     "those that did versus 34.8% for those that did not (PY2024: 447 of 476; 50.0% versus "
+     "30.6%).", "high"),
     ("Met_AltQPS", "Met Alternative Quality Performance Standard",
-     "Second-chance path, evaluated only when Met_QPS = 0. In PY2024 it is populated for "
-     "exactly the 29 ACOs that missed the primary standard, and all 29 met it — so the "
-     "practical effect is a reduced, scaled sharing rate rather than forfeiture.", "high"),
+     "Second-chance path, evaluated only when Met_QPS = 0. All 20 ACOs that missed the "
+     "primary standard in PY2025 met it (29 of 29 in PY2024), so the practical effect is a "
+     "reduced, scaled sharing rate rather than forfeiture.", "high"),
     ("Met_40pctl", "Met 40th-percentile quality threshold",
-     "The main route to the quality performance standard. Every ACO that missed the QPS also "
-     "missed this threshold. 57 ACOs met the QPS without it, mostly via first-year "
-     "reporting flexibility.", "high"),
+     "One route to the quality performance standard. Every ACO that missed the QPS also "
+     "missed this threshold. In PY2025, 147 ACOs met the QPS without it, 143 of them through "
+     "the eCQM / MIPS CQM reporting incentive (PY2024: 57, mostly first-year ACOs).", "high"),
     ("Met_FirstYear", "First performance year in agreement",
      "First-year ACOs satisfy the standard by reporting rather than by score. This is why a "
-     "quality score as low as 34.29 can still show Met_QPS = 1.", "high"),
+     "quality score as low as 32.45 (PY2025) can still show Met_QPS = 1.", "high"),
     ("Met_SSP_quality_reporting_requirements", "Met SSP quality reporting requirements",
-     "Baseline reporting compliance. 471 of 476 ACOs met it in PY2024; failing it is a "
-     "serious operational red flag independent of score.", "high"),
+     "Baseline reporting compliance. All 472 ACOs met it in PY2025 (471 of 476 in PY2024); "
+     "failing it is a serious operational red flag independent of score.", "high"),
+    # Reporting-method flags differ by year and are shown only for the years CMS published
+    # them. Through PY2024 CMS flagged Web Interface versus the eCQM / CQM family; from
+    # PY2025 the Web Interface is retired and each of the three methods has its own flag.
     ("Report_WI", "Reported via CMS Web Interface",
-     "Reporting mechanism used. Scores are not perfectly comparable across mechanisms.", "high"),
+     "Reporting method used (PY2023-PY2024; the Web Interface was retired for PY2025). Scores "
+     "are not perfectly comparable across methods.", "high"),
     ("Report_eCQM_CQM_MedicareCQM", "Reported via eCQM / MIPS CQM / Medicare CQM",
-     "Reporting mechanism used. Scores are not perfectly comparable across mechanisms.", "high"),
+     "Reporting method used (PY2023-PY2024). Scores are not perfectly comparable across "
+     "methods.", "high"),
+    ("Report_eCQM", "Reported via eCQM",
+     "New for PY2025: the ACO reported electronic clinical quality measures (eCQMs) from its "
+     "certified EHR. An ACO can report through more than one method; CMS scores the "
+     "highest-scoring set.", "high"),
+    ("Report_CQM", "Reported via MIPS CQM",
+     "New for PY2025: the ACO reported MIPS clinical quality measures (MIPS CQMs), usually "
+     "through a registry. The CMS data dictionary does not define this field; MIPS CQM is "
+     "inferred from the paired eCQM and Medicare CQM flags. An ACO can report through more "
+     "than one method; CMS scores the highest-scoring set.", "verify"),
+    ("Report_MedicareCQM", "Reported via Medicare CQM",
+     "New for PY2025: the ACO reported Medicare CQMs, which cover only its Medicare patients. "
+     "Medicare CQMs do not count toward the eCQM / MIPS CQM reporting incentive. An ACO can "
+     "report through more than one method; CMS scores the highest-scoring set.", "high"),
     # Confirmed against the CMS data dictionary (supplied by the actuarial
     # reviewer, Aug 2026). An earlier build inferred Met_Incentive from data
     # relationships and read it as a needs-based adjustment. That was wrong:
     # it is a REPORTING incentive tied to eCQM/MIPS CQM submission. The
     # inferred reading is recorded here only so it is not re-derived.
     ("Met_Incentive", "Met eCQM / MIPS CQM reporting incentive criteria",
-     "Qualifies for the eCQM/MIPS CQM reporting incentive. For PY2024 an ACO qualifies if it "
-     "reports all three eCQMs/MIPS CQMs, meets the MIPS data completeness requirement for all "
-     "three, and scores at or above the 10th percentile of the performance benchmark on at "
-     "least one of the four outcome measures in the APP set AND at or above the 40th "
-     "percentile on at least one of the remaining five measures. Does not apply to Medicare "
-     "CQMs. Eligibility is determined independently of the measures that feed the ACO's "
-     "quality score — so this flag says nothing about quality performance itself.", "high"),
+     "Qualifies for the eCQM/MIPS CQM reporting incentive. In PY2024 and PY2025 an ACO "
+     "qualifies if it reports all three eCQMs/MIPS CQMs, meets the MIPS data completeness "
+     "requirement for all three, and scores at or above the 10th percentile of the "
+     "performance benchmark on at least one of the four outcome measures in the APP set AND "
+     "at or above the 40th percentile on at least one of the remaining five measures. Does not "
+     "apply to Medicare CQMs. Eligibility is determined independently of the measures that "
+     "feed the ACO's quality score — so this flag says nothing about quality performance "
+     "itself.", "high"),
     ("Recvd40p", "Quality score floored at the 40th percentile (extreme & uncontrollable circumstances)",
      "Set when an ACO was determined to be affected by an extreme and uncontrollable "
-     "circumstance in PY2024, in which case its quality score is set to the higher of its own "
-     "score or the equivalent of the 40th-percentile MIPS quality performance category score "
-     "across all MIPS scores, excluding entities eligible for facility-based scoring. Low "
-     "analytic value: it is uncommon by design and reflects a disaster adjustment rather than "
-     "ACO performance. Do not use it to explain a quality result.", "high"),
+     "circumstance in the performance year, in which case its quality score is set to the "
+     "higher of its own score or the equivalent of the 40th-percentile MIPS quality "
+     "performance category score across all MIPS scores, excluding entities eligible for "
+     "facility-based scoring. Low analytic value: it is uncommon by design and reflects a "
+     "disaster adjustment rather than ACO performance. Do not use it to explain a quality "
+     "result.", "high"),
 ]
 
 
@@ -462,7 +503,7 @@ YEAR_UNAVAILABLE = {
 }
 
 # Percentile threshold for the alternative quality standard, by year.
-YEAR_THRESHOLD_LABELS = {2023: "30th", 2024: "40th"}
+YEAR_THRESHOLD_LABELS = {2023: "30th", 2024: "40th", 2025: "40th"}
 
 
 def apply_year_aliases(df: pd.DataFrame, year: int) -> pd.DataFrame:
@@ -548,15 +589,21 @@ def add_derived_kpis(df: pd.DataFrame) -> pd.DataFrame:
            else pd.Series(np.nan, index=df.index))
     psa = (df["PriorSavAdj"].apply(_to_num) if "PriorSavAdj" in df.columns
            else pd.Series(np.nan, index=df.index))
+    pop = (df["PopulationAdj"].apply(_to_num) if "PopulationAdj" in df.columns
+           else pd.Series(np.nan, index=df.index))
     cat = (df["FinalAdjCat"].astype(str).str.strip().str.lower()
            if "FinalAdjCat" in df.columns else pd.Series("", index=df.index))
 
     if "FinalAdjCat" in df.columns:
         # CMS published which adjustment it selected, so the applied figure is
-        # knowable. "No Adjustment" genuinely means zero.
+        # knowable. "No Adjustment" genuinely means zero. For agreements starting in 2024+
+        # the selected one is always the largest positive of the three (verified on every
+        # PY2024 and PY2025 ACO); earlier agreements get the regional one even when negative.
+        # PY2025 spells the categories without spaces ("PopulationAdjustment").
         final = pd.Series(0.0, index=df.index)
         final = final.mask(cat.str.contains("regional", na=False), reg)
         final = final.mask(cat.str.contains("prior", na=False), psa)
+        final = final.mask(cat.str.contains("population", na=False), pop)
         final = final.fillna(0.0)
     else:
         # PY2023 published the regional adjustment but never disclosed which
@@ -576,8 +623,15 @@ def add_derived_kpis(df: pd.DataFrame) -> pd.DataFrame:
         lambda y: f"BY3 {int(y)}" if pd.notna(y) else None)
 
     df["final_adj"] = final
+    # One spelling across years: PY2025 writes "PopulationAdjustment", "NoAdjustment".
+    labels = {"regional": "Regional Adjustment", "prior": "Prior Savings Adjustment",
+              "population": "Population Adjustment", "no": "No Adjustment"}
+
+    def adj_label(c: str) -> str:
+        return next((v for k, v in labels.items() if c.replace(" ", "").startswith(k)), c)
+
     df["final_adj_type"] = (
-        df["FinalAdjCat"].astype(str).str.strip() if "FinalAdjCat" in df.columns
+        cat.apply(adj_label) if "FinalAdjCat" in df.columns
         else pd.Series("Not published", index=df.index)
     )
     return df
@@ -605,7 +659,9 @@ def add_quality_measures(df: pd.DataFrame) -> pd.DataFrame:
         stacked = pd.concat([df[c].apply(_to_num) for c in present], axis=1)
         # An ACO reports through exactly one mechanism; take the first non-null.
         df[key] = stacked.bfill(axis=1).iloc[:, 0]
-        if len(present) > 1:
+        # Recorded whenever the measure has several reporting methods across years, even if
+        # only one appears this year (PY2024's 112 is Web Interface only).
+        if len(variants) > 1:
             df[f"{key}__source"] = stacked.notna().idxmax(axis=1).where(stacked.notna().any(axis=1))
     return df
 
@@ -715,11 +771,32 @@ def build_meta() -> dict:
                 "BY3 per-capita expenditure, using Per_Capita_Exp_ALL_* weighted by "
                 "N_AB_Year_* person-years for the matching period.",
             "final_adj":
-                "If FinalAdjCat is a Regional Adjustment, FinalAdj = RegAdj. If it is a Prior "
-                "Savings Adjustment, FinalAdj = PriorSavAdj. Otherwise 0.",
+                "FinalAdj is the adjustment CMS reports applying in FinalAdjCat: RegAdj for a "
+                "Regional Adjustment, PriorSavAdj for a Prior Savings Adjustment, PopulationAdj "
+                "for a Population Adjustment (new in PY2025), otherwise 0. For agreements "
+                "starting in 2024 or later this is the largest positive of the three, which "
+                "holds for every PY2024 and PY2025 ACO; earlier agreements always receive the "
+                "regional adjustment, even when it is negative. PY2023 did not publish "
+                "FinalAdjCat, so it is left blank for that year.",
+            "rate_scale":
+                "From PY2025 CMS publishes the savings rate, minimum savings rate, quality "
+                "score, final sharing and loss rates, dual-eligible % and long-term "
+                "institutionalized % as proportions (0.0427). They are multiplied by 100 at "
+                "build time so every year is on the same 0-100 percent scale.",
+            "pc_flex":
+                "From PY2025 the file flags ACOs in the ACO PC Flex Model (PC_FLEX_ACO). For "
+                "them, FINAL_STLMNT_ADJ is the Final Total PC Flex Settlement Adjustment added "
+                "to the original shared savings payment or owed losses, and EarnSaveLoss_FLEX "
+                "is the final amount after it. Shared savings rankings use EarnSaveLoss, which "
+                "excludes the adjustment, so every ACO is ranked on the same basis.",
             "quality_coalescing":
                 "Measures reported through multiple mechanisms (Web Interface, eCQM, MIPS CQM, "
-                "Medicare CQM) are coalesced to a single value; each ACO reports through one.",
+                "Medicare CQM) are coalesced to a single value; the file carries one rate per "
+                "ACO per measure, from its highest-scoring measure set. Rates are compared only "
+                "among ACOs that used the same method. CMS retired the Web Interface for PY2025 "
+                "and Breast Cancer Screening (112) moved to the eCQM / MIPS CQM / Medicare CQM "
+                "methods. Measure 484 (admissions for multiple chronic conditions) is not in "
+                "the PY2025 file and is no longer shown.",
             "inverse_measures":
                 "HbA1c poor control, readmissions, and MCC admission rates are inverse: a lower "
                 "value is better performance. Percentile ranks are reported on the raw value; "
@@ -735,11 +812,13 @@ def build_meta() -> dict:
             "quality_cliff":
                 "MSSP quality is a threshold, not a slider. Met_QPS determines eligibility for the "
                 "track's full sharing rate; ACOs missing it fall to the alternative standard and a "
-                "reduced scaled rate. PY2024 median final share rate: 50.0 percent for ACOs meeting "
-                "the standard, 30.6 percent for those that did not.",
+                "reduced scaled rate. Median final share rate for ACOs meeting the standard versus "
+                "not: 75.0 versus 34.8 percent in PY2025, 50.0 versus 30.6 percent in PY2024.",
             "regional_peers":
                 "Peer set = all ACOs sharing at least one service-area state, from the PY2024 "
-                "ACO Participants file. Ranks are computed exactly from peer raw values.",
+                "ACO Participants file. Ranks are computed exactly from peer raw values. ACOs "
+                "new in PY2025 are not in that file, so they have no regional peers until a "
+                "PY2025 Participants file is added.",
         },
         "sources": {
             "performance": "https://data.cms.gov/medicare-shared-savings-program/performance-year-financial-and-quality-results",
@@ -751,15 +830,17 @@ def build_meta() -> dict:
 
 def main():
     print("Loading PUFs...")
-    py24_path = next((DATA / c for c in PY2024_CANDIDATES if (DATA / c).exists()), None)
-    if py24_path is None:
-        raise SystemExit("No PY2024 results file found in core/data/.")
-    print(f"  PY2024 source: {py24_path.name}")
-    df24 = pd.read_csv(py24_path, low_memory=False)
-    df23 = pd.read_csv(DATA / "PY2023_ACO_Results.csv", low_memory=False)
-    df23 = apply_year_aliases(df23, 2023)
+    frames: dict[int, pd.DataFrame] = {}
+    for yr, candidates in YEAR_FILES.items():
+        path = next((DATA / c for c in candidates if (DATA / c).exists()), None)
+        if path is None:
+            raise SystemExit(f"No PY{yr} results file found in {DATA}.")
+        print(f"  PY{yr} source: {path.name}")
+        frames[yr] = apply_year_aliases(pd.read_csv(path, low_memory=False), yr)
+    years = list(frames)            # newest first
+    latest = years[0]
 
-    for df in (df24, df23):
+    for df in frames.values():
         for _k, _l, src, _u, _h, _d in METRICS:
             if src in df.columns:
                 df[src] = df[src].apply(_to_num)
@@ -774,40 +855,42 @@ def main():
     # Done after coercion and before any percentile is computed, so cohort
     # tables and rendered values can never disagree.
     src_by_key = {k: src for k, _l, src, _u, _h, _d in METRICS}
-    for df, yr in ((df24, 2024), (df23, 2023)):
-        for key in RESCALE_X100:
-            src = src_by_key.get(key)
-            if src and src in df.columns:
-                before = df[src].dropna()
-                df[src] = df[src] * 100.0
-                if len(before):
-                    print(f"  PY{yr} {src} rescaled x100 "
-                          f"(median {before.median():.4f} -> {before.median()*100:.2f})")
+    for yr, df in frames.items():
+        cols = [src_by_key[k] for k in RESCALE_X100 if k in src_by_key]
+        cols += YEAR_RESCALE_X100.get(yr, [])
+        for src in dict.fromkeys(cols):
+            if src not in df.columns:
+                continue
+            df[src] = df[src].apply(_to_num)
+            before = df[src].dropna()
+            df[src] = df[src] * 100.0
+            if len(before):
+                print(f"  PY{yr} {src} rescaled x100 "
+                      f"(median {before.median():.4f} -> {before.median()*100:.2f})")
 
     print("Computing derived KPIs...")
-    df24["performance_year"] = 2024
-    df23["performance_year"] = 2023
-    df24 = add_quality_flags(add_quality_measures(add_derived_kpis(df24)))
-    df23 = add_quality_flags(add_quality_measures(add_derived_kpis(df23)))
-    print(f"  PY2024: {len(df24):,} ACOs   PY2023: {len(df23):,} ACOs")
+    for yr in years:
+        frames[yr]["performance_year"] = yr
+        frames[yr] = add_quality_flags(add_quality_measures(add_derived_kpis(frames[yr])))
+    print("  " + "   ".join(f"PY{yr}: {len(df):,} ACOs" for yr, df in frames.items()))
     for k in ("risk_ratio_by3_py", "expense_trend_by3_py", "final_adj"):
-        print(f"    {k}: {df24[k].notna().sum()}/{len(df24)} populated")
+        print(f"    PY{latest} {k}: {frames[latest][k].notna().sum()}/{len(frames[latest])} populated")
 
     print("Building regional peer map...")
     aco_states = build_aco_states(DATA / PARTICIPANTS_FILE)
-    matched = df24["ACO_ID"].isin(aco_states).sum() if aco_states else 0
-    print(f"  service areas for {len(aco_states)} ACOs; {matched}/{len(df24)} PY2024 ACOs matched")
+    for yr, df in frames.items():
+        matched = df["ACO_ID"].isin(aco_states).sum() if aco_states else 0
+        print(f"  PY{yr}: service areas for {matched}/{len(df)} ACOs")
 
     # SQLite (built in /tmp — some mounts block sqlite's incremental I/O)
     import tempfile, os
     tmp_dir = Path(tempfile.mkdtemp(prefix="aco_db_"))
     tmp_db = tmp_dir / "build.sqlite"
     with sqlite3.connect(tmp_db) as conn:
-        df24.to_sql("aco_py2024", conn, index=False)
-        df23.to_sql("aco_py2023", conn, index=False)
-        for y in (24, 23):
-            conn.execute(f"CREATE INDEX idx_{y}_name ON aco_py20{y}(ACO_Name);")
-            conn.execute(f"CREATE INDEX idx_{y}_id ON aco_py20{y}(ACO_ID);")
+        for yr, df in frames.items():
+            df.to_sql(f"aco_py{yr}", conn, index=False)
+            conn.execute(f"CREATE INDEX idx_{yr % 100}_name ON aco_py{yr}(ACO_Name);")
+            conn.execute(f"CREATE INDEX idx_{yr % 100}_id ON aco_py{yr}(ACO_ID);")
         conn.commit()
     with open(tmp_db, "rb") as src, open(SQLITE_PATH, "wb") as dst:
         dst.write(src.read())
@@ -817,15 +900,14 @@ def main():
         pass
 
     print("Computing cohort stats...")
-    stats = {
-        "PY2024": build_cohort_stats(df24, "PY2024"),
-        "PY2023": build_cohort_stats(df23, "PY2023"),
+    stats = {f"PY{yr}": build_cohort_stats(df, f"PY{yr}") for yr, df in frames.items()}
+    stats.update({
         "generated_at": pd.Timestamp.utcnow().isoformat(),
         "data_vintage": DATA_VINTAGE,
         "metric_definitions": build_meta()["metric_definitions"],
         "expense_metrics": build_meta()["expense_metrics"],
         "quality_measures": build_meta()["quality_measures"],
-    }
+    })
     with open(COHORT_STATS_PATH, "w") as f:
         json.dump(stats, f, indent=2, default=str, allow_nan=False)
 
@@ -835,7 +917,8 @@ def main():
     # not published by CMS that year; a metric null for only some ACOs simply
     # does not apply to those ACOs. The UI needs to say different things.
     unavailable_by_year = {}
-    for label, df in (("PY2024", df24), ("PY2023", df23)):
+    for yr, df in frames.items():
+        label = f"PY{yr}"
         missing = []
         for key, src in all_metric_keys():
             if src not in df.columns:
@@ -850,7 +933,10 @@ def main():
     print("Building per-ACO browser index...")
     base_cols = ["ACO_ID", "ACO_Name", "Current_Track", "Risk_Model", "Rev_Exp_Cat",
                  "N_AB", "Agreement_Period_Num", "Current_Start_Date", "EarnSaveLoss",
-                 "final_adj_type", "by3_year", "by3_vintage"]
+                 "final_adj_type", "by3_year", "by3_vintage",
+                 # ACO PC Flex Model (PY2025+): participation, the final settlement
+                 # adjustment, and earned savings / owed losses after that adjustment.
+                 "PC_FLEX_ACO", "FINAL_STLMNT_ADJ", "EarnSaveLoss_FLEX"]
     base_cols += [c for c, *_ in QUALITY_FLAGS]
     needed = (base_cols
               + [src for _k, _l, src, _u, _h, _d in METRICS]
@@ -875,7 +961,8 @@ def main():
         return v
 
     index_records = {}
-    for label, df in (("PY2024", df24), ("PY2023", df23)):
+    for yr, df in frames.items():
+        label = f"PY{yr}"
         cols = [c for c in dict.fromkeys(needed) if c in df.columns]
         records = df[cols].to_dict(orient="records")
         index_records[label] = [{k: clean(v) for k, v in rec.items()} for rec in records]
@@ -893,14 +980,15 @@ def main():
     for p in (SQLITE_PATH, COHORT_STATS_PATH, ACO_INDEX_PATH, ACO_STATES_PATH, META_PATH):
         print(f"{p.name:24} {p.stat().st_size:>10,} bytes")
     print()
-    print("PY2024 sanity — new KPIs, all-ACO cohort:")
-    for k in ("risk_ratio_by3_py", "expense_trend_by3_py", "final_adj"):
-        t = stats["PY2024"]["cohorts"]["all"]["All ACOs"]["metrics"][k]
+    print(f"PY{latest} sanity — new KPIs, all-ACO cohort:")
+    for k in ("risk_ratio_by3_py", "expense_trend_by3_py", "final_adj", "savings_rate",
+              "quality_score", "pct_dual"):
+        t = stats[f"PY{latest}"]["cohorts"]["all"]["All ACOs"]["metrics"][k]
         print(f"  {k:22} n={t['n']:>3}  p25={t['p25']:>8}  p50={t['p50']:>8}  p75={t['p75']:>8}")
     print()
     print("Quality coverage (all-ACO cohort):")
-    for k, l, *_ in QUALITY_MEASURES[:6]:
-        t = stats["PY2024"]["cohorts"]["all"]["All ACOs"]["metrics"][k]
+    for k, l, *_ in QUALITY_MEASURES[:10]:
+        t = stats[f"PY{latest}"]["cohorts"]["all"]["All ACOs"]["metrics"][k]
         print(f"  {l[:46]:46} n={t['n']:>3}  p50={t.get('p50')}")
 
 

@@ -140,7 +140,7 @@ def claude(prompt: str, max_tokens: int = 1100) -> str:
 def fmt(v, unit):
     if v is None:
         return "—"
-    if unit == "$":     return f"${v:,.0f}"
+    if unit == "$":     return f"{'-' if v < 0 else ''}${abs(v):,.0f}"
     if unit == "%":     return f"{v:.2f}%"
     if unit == "lives": return f"{v:,.0f}"
     if unit == "days":  return f"{v:.1f}"
@@ -413,13 +413,15 @@ def benchmark_table(rep: dict, keys: list[str], focus: str, sizes: dict,
 
 
 def kpi_box(label: str, value: str, r: dict | None, unit, group: str,
-            sub: str = "") -> str:
+            sub: str = "", extra_tip: list[str] = ()) -> str:
     p = r.get("performance_pct") if r else None
     if p is None:
         rating_html, tip = '<div class="k-sub">No comparison available</div>', ""
     else:
         rating_html = "".join(rating(p, r["cohort_n"] < engine.MIN_REGIONAL_N))
         tip = rank_tip(r, unit, group)
+    if extra_tip:
+        tip = "&#10;".join([tip] * bool(tip) + [html.escape(t) for t in extra_tip])
     sub_html = f'<div class="k-sub">{html.escape(sub)}</div>' if sub else ""
     return (f'<div class="kpi" title="{tip}"><div class="k-lbl">{html.escape(label)}</div>'
             f'<div class="k-val">{value}</div>{rating_html}{sub_html}</div>')
@@ -431,13 +433,49 @@ def group_label(pick: str, value: str) -> str:
     return value if value.lower().startswith(base.lower()) else f"{base}: {value}"
 
 
-def metric_box(rep: dict, key: str, label: str, pick: str) -> str:
+def metric_box(rep: dict, key: str, label: str, pick: str, lead: str = "",
+               extra_tip: list[str] = ()) -> str:
     m = rep["metrics"][key]
     c = m["comparisons"].get(pick)
     group = group_label(pick, c["cohort_value"]) if c else COHORT_LABELS.get(pick, pick)
     vint = ", same BY3 vintage" if c and c.get("same_vintage") else ""
     sub = f'vs {group}{vint} · {c["cohort_n"]} ACOs' if c else ""
-    return kpi_box(label, fmt(m["value"], m["unit"]), c, m["unit"], group, sub)
+    sub = " · ".join(x for x in (lead, sub) if x)
+    return kpi_box(label, fmt(m["value"], m["unit"]), c, m["unit"], group, sub, extra_tip)
+
+
+def adjustment_key(rep: dict) -> str:
+    """The applied benchmark adjustment, or the regional one where CMS didn't say (PY2023)."""
+    return "final_adj" if rep["metrics"]["final_adj"]["value"] is not None else "reg_adj"
+
+
+def adjustment_box(rep: dict, pick: str) -> str:
+    """Benchmark adjustment CMS applied (largest of regional / prior savings / population)."""
+    key = adjustment_key(rep)
+    if key == "reg_adj":
+        return metric_box(rep, key, "Regional Adjustment / Beneficiary", pick,
+                          extra_tip=["CMS did not publish which adjustment it applied this year."])
+    kind = rep["aco"].get("final_adj_type") or ""
+    parts = []
+    for k, short in (("reg_adj", "Regional"), ("prior_sav_adj", "Prior savings"),
+                     ("pop_adj", "Population")):
+        v = rep["metrics"][k]["value"]
+        if v is not None:
+            parts.append(f"{short}: {fmt(v, '$')}")
+    tip = (["CMS applies the largest of the regional, prior savings and population "
+            "adjustments (agreements from 2024; earlier ones always get the regional one)."]
+           + (["This ACO — " + ", ".join(parts)] if parts else []))
+    lead = "No adjustment applied" if kind.startswith("No") else f"{kind} applied"
+    return metric_box(rep, key, "Benchmark Adjustment / Beneficiary", pick, lead, tip)
+
+
+def pc_flex_text(flex: dict | None) -> str:
+    """'$167,498' when the ACO got a PC Flex settlement adjustment, otherwise 'N/A'."""
+    if flex and flex.get("adjustment"):
+        return fmt(flex["adjustment"], "$")
+    if flex and flex.get("participant"):
+        return "N/A (PC Flex participant, no adjustment)"
+    return "N/A"
 
 
 # (flag key, box label, plain-language note for Yes / No / N/A)
@@ -478,23 +516,29 @@ def quality_boxes(rep: dict, pick: str, flags: dict) -> str:
     return f'<div class="kpis">{"".join(boxes)}</div>'.replace("$", "&#36;")
 
 
+def threshold(py: int) -> str:
+    """The MIPS percentile behind the quality standard: 30th in PY2023, 40th from PY2024."""
+    return "30th" if py <= 2023 else "40th"
+
+
 def quality_takeaway(name: str, py: int, flags: dict, score: dict, group: str,
                      domains: list[dict]) -> str:
     """Two-sentence verdict on the quality gates and where the ACO ranks, from the CMS flags."""
     name = html.escape(name)
+    th = threshold(py)
     state = {k: f.get("state") for k, f in flags.items()}
     euc = state.get("Recvd40p") == "Yes"
     if state.get("Met_QPS") == "Yes":
         tone = "good"
         if euc:
-            how = " with its score set at the 40th-percentile floor under CMS's disaster (EUC) policy"
+            how = f" with its score set at the {th}-percentile floor under CMS's disaster (EUC) policy"
         elif state.get("Met_40pctl") == "Yes":
-            how = " by scoring at or above the 40th-percentile MIPS quality threshold"
+            how = f" by scoring at or above the {th}-percentile MIPS quality threshold"
         elif state.get("Met_Incentive") == "Yes":
             how = (" through the eCQM / MIPS CQM reporting incentive, despite scoring below the "
-                   "40th-percentile threshold")
+                   f"{th}-percentile threshold")
         elif state.get("Met_FirstYear") == "Yes":
-            how = " under the first-year ACO policy, despite scoring below the 40th-percentile threshold"
+            how = f" under the first-year ACO policy, despite scoring below the {th}-percentile threshold"
         else:
             how = ""
         first = (f"<b>{name} met CMS's quality performance standard for PY{py}</b>{how}, so it can "
@@ -558,7 +602,9 @@ def performance_takeaway(rep: dict, pick: str, savings: dict | None, flags: dict
 
     others = []
     for key, short in (("quality_score", "quality score"), ("expense_trend_by3_py", "medical expense trend"),
-                       ("risk_ratio_by3_py", "risk score ratio"), ("reg_adj", "regional adjustment")):
+                       ("risk_ratio_by3_py", "risk score ratio"),
+                       (adjustment_key(rep), "benchmark adjustment" if adjustment_key(rep) == "final_adj"
+                        else "regional adjustment")):
         c = rep["metrics"][key]["comparisons"].get(pick)
         if c and c.get("performance_pct") is not None:
             others.append((c["performance_pct"], short))
@@ -568,6 +614,14 @@ def performance_takeaway(rep: dict, pick: str, savings: dict | None, flags: dict
         second = (f"Of its other headline results, the strongest is {hi_name} "
                   f"({perf_word(hi).lower()}, p{hi:.0f}) and the weakest is {lo_name} "
                   f"({perf_word(lo).lower()}, p{lo:.0f}).")
+    flex = rep["aco"].get("pc_flex") or {}
+    if flex.get("adjustment"):
+        after = flex.get("total_after")
+        result = ("" if after is None else
+                  f", bringing its final payment to {fmt_money_short(after)}" if after > 0 else
+                  f", reducing what it owes to {fmt_money_short(-after)}" if after < 0 else "")
+        first += (f" As an ACO PC Flex Model participant it also receives a "
+                  f"{fmt_money_short(flex['adjustment'])} settlement adjustment{result}.")
     if flags.get("Met_QPS", {}).get("state") == "No":
         second += " It missed CMS's quality performance standard, which reduces its sharing rate."
     return f'<div class="takeaway t-{tone}">{first} {second}</div>'.replace("$", "&#36;")
@@ -623,6 +677,9 @@ QUALITY_DETERMINATION = [
      "Met_SSP_quality_reporting_requirements", False, False, True),
     ("Reported via CMS Web Interface", "Report_WI", True, False, False),
     ("Reported via eCQM / MIPS CQM / Medicare CQM", "Report_eCQM_CQM_MedicareCQM", True, False, False),
+    ("Reported via eCQM", "Report_eCQM", True, False, False),
+    ("Reported via MIPS CQM", "Report_CQM", True, False, False),
+    ("Reported via Medicare CQM", "Report_MedicareCQM", True, False, False),
     ("Affected by extreme and uncontrollable circumstances (score set to at least the 40th "
      "percentile)", "Recvd40p", False, False, False),
     ("ACO met the Quality Performance Standard", "Met_QPS", False, True, True),
@@ -633,6 +690,11 @@ QUALITY_DETERMINATION = [
 ]
 
 
+def published(flag: dict | None) -> bool:
+    """False for a reporting-method flag CMS didn't publish this year (they changed in PY2025)."""
+    return not (flag and flag["key"].startswith("Report_") and flag["state"] == "n/a")
+
+
 def yes_no(state, gate: bool = True) -> str:
     """Yes/No pill: green/red for pass/fail gates, gray for plain facts and N/A."""
     shown = state if state in ("Yes", "No") else "N/A"
@@ -640,15 +702,18 @@ def yes_no(state, gate: bool = True) -> str:
     return f'<span class="k-word t-{tier}">{shown}</span>'
 
 
-def determination_table(score_text: str, flags: dict) -> str:
+def determination_table(score_text: str, flags: dict, py: int) -> str:
     """CMS Tables 1–2 layout: the quality score and each Yes/No gate behind the standard."""
     rows = [f'<tr><td>Quality score</td><td class="val">{score_text}</td></tr>']
     # One pathway is enough, so a pathway's "No" only counts against an ACO that missed the standard.
     met_qps = flags.get("Met_QPS", {}).get("state") == "Yes"
     for label, key, indent, bold, gate in QUALITY_DETERMINATION:
         f = flags.get(key)
+        if not published(f):
+            continue
         if met_qps and label.startswith("Pathway:"):
             gate = f is not None and f["state"] == "Yes"
+        label = label.replace("40th", threshold(py))
         text = f"<b>{html.escape(label)}</b>" if bold else html.escape(label)
         rows.append(f'<tr><td class="{"ind" if indent else ""}" '
                     f'title="{html.escape(f["description"]) if f else ""}">{text}</td>'
@@ -697,7 +762,7 @@ def headline_boxes(rep: dict, pick: str, savings: dict | None) -> str:
                        ("quality_score", "Quality Score"),
                        ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)"),
                        ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)"),
-                       ("reg_adj", "Regional Adjustment / Beneficiary")):
+                       ("adjustment", "")):
         if key == "shared_savings":
             if not savings:
                 continue
@@ -708,7 +773,17 @@ def headline_boxes(rep: dict, pick: str, savings: dict | None) -> str:
                    f'{fmt(abs(savings["per_beneficiary"]), "$")} per beneficiary'
                    f'{"" if total > 0 else " owed"} vs {group}{vint} · '
                    f'{savings["cohort_n"]} ACOs')
-            boxes.append(kpi_box(label, fmt_money_short(total), savings, "$", group, sub))
+            flex = rep["aco"].get("pc_flex") or {}
+            tip = []
+            if flex.get("adjustment"):
+                sub += f' · plus {fmt_money_short(flex["adjustment"])} PC Flex adjustment'
+                tip = [f'PC Flex settlement adjustment: {fmt(flex["adjustment"], "$")}; '
+                       f'final amount {fmt(flex["total_after"], "$")}. Ranked before the '
+                       f'adjustment, like every other ACO.']
+            boxes.append(kpi_box(label, fmt_money_short(total), savings, "$", group, sub, tip))
+            continue
+        if key == "adjustment":
+            boxes.append(adjustment_box(rep, pick))
             continue
         boxes.append(metric_box(rep, key, label, pick))
     return f'<div class="kpis">{"".join(boxes)}</div>'.replace("$", "&#36;")
@@ -729,12 +804,12 @@ FIN_ORDER = ["savings_rate", "risk_ratio_by3_py", "expense_trend_by3_py", "final
              "n_beneficiaries", "quality_score", "per_capita_exp", "benchmark_per_capita",
              "share_rate", "admits_per_1000", "ed_visits_per_1000", "pc_services_per_1000",
              "readmits_proxy", "snf_admits_per_1000", "snf_los", "hcc_risk_py",
-             "reg_adj", "prior_sav_adj", "pct_dual", "pct_lti"]
+             "reg_adj", "prior_sav_adj", "pop_adj", "pct_dual", "pct_lti"]
 
 # ---------------------------------------------------------------- selection (every tab)
 c1, c2 = st.columns([3, 1])
 with c2:
-    py = st.selectbox("Performance year", [2024, 2023], key="py")
+    py = st.selectbox("Performance year", engine.YEARS, key="py")
 with c1:
     names = {a["aco_id"]: f'{a["aco_name"]} · {a["aco_id"]} · {int(a["n_beneficiaries"] or 0):,} lives'
              for a in engine.list_acos(py)}
@@ -761,8 +836,11 @@ if aco_id:
     if a["regional_peer_n"]:
         bits.append(f"**Regional peers:** {a['regional_peer_n']}")
     st.markdown(" · ".join(bits))
-    if a.get("final_adj_type"):
-        st.caption(f"CMS applied: {a['final_adj_type']}")
+    notes = []
+    if a.get("final_adj_type") and a["final_adj_type"] != "Not published":
+        notes.append(f"CMS applied: {a['final_adj_type']}")
+    notes.append(f"PC Flex settlement adjustment: {pc_flex_text(a.get('pc_flex'))}")
+    st.caption(no_math(" · ".join(notes)))
     # An ACO with no regional peers falls back to all ACOs, as the tables do.
     pick = focus if focus in rep["metrics"]["savings_rate"]["comparisons"] else "all"
     st.markdown(headline_boxes(rep, pick, engine.shared_savings(aco_id, py, pick, vintage_only)),
@@ -789,7 +867,7 @@ with tabs[0]:
             st.dataframe(pd.DataFrame([{
                 "Flag": f["label"], "Value": f["state"],
                 "Confidence": f["confidence"], "Meaning": f["description"],
-            } for f in a.get("quality_flags", [])]), hide_index=True, width='stretch')
+            } for f in a.get("quality_flags", []) if published(f)]), hide_index=True, width='stretch')
 
         st.markdown("#### Narrative")
         uq = st.text_input("Optional — focus the narrative on a question",
@@ -880,7 +958,7 @@ with tabs[1]:
             st.markdown("##### Quality determination")
             st.caption("Laid out like Tables 1–2 of CMS's Quality Performance Report. "
                        "Hover a row for what it means.")
-            st.markdown(determination_table(fmt(qs["value"], "%"), qfl), unsafe_allow_html=True)
+            st.markdown(determination_table(fmt(qs["value"], "%"), qfl, py), unsafe_allow_html=True)
 
             measures = [mm for mm in qp["measures"] if not mm["measure_id"].startswith("CAHPS")]
             cahps = [mm for mm in qp["measures"] if mm["measure_id"].startswith("CAHPS")]
@@ -1068,7 +1146,7 @@ with tabs[4]:
     q = st.text_area("Question", height=90,
                      placeholder="e.g. Which quality domains separate top-quartile "
                                  "ENHANCED ACOs from the rest?")
-    py_a = st.selectbox("Performance year", [2024, 2023], key="qa_py")
+    py_a = st.selectbox("Performance year", engine.YEARS, key="qa_py")
     if st.button("Ask", type="primary") and q.strip():
         if not os.environ.get("ANTHROPIC_API_KEY"):
             st.error("Set ANTHROPIC_API_KEY to enable Q&A.")
@@ -1093,7 +1171,8 @@ with tabs[5]:
     st.markdown(f"**Data vintage:** {mm.get('data_vintage')}")
     st.markdown("#### Derived KPIs")
     for k in ("risk_ratio_by3_py", "expense_trend_by3_py", "by3_vintage", "quality_cliff",
-              "final_adj", "quality_coalescing", "inverse_measures", "regional_peers"):
+              "final_adj", "rate_scale", "pc_flex", "quality_coalescing", "inverse_measures",
+              "regional_peers"):
         if k in mm["methodology"]:
             st.markdown(f"**`{k}`** — {mm['methodology'][k]}")
     st.markdown("#### Quality determination flags")
@@ -1117,7 +1196,9 @@ with tabs[5]:
   the ACO Participants file publishes. A multi-state ACO inherits a broad peer set.
 - Quality measures reported through different mechanisms (Web Interface, eCQM,
   MIPS CQM, Medicare CQM) are coalesced; scores are not perfectly comparable across
-  mechanisms.
+  mechanisms, so each multi-method measure is ranked only within its method. The Web
+  Interface was retired for PY2025, so most measure rates are not comparable year to year.
+- ACOs new in PY2025 have no regional peers until a PY2025 ACO Participants file is added.
 - Percentile ranks are exact within the cohort, but cohorts under ~25 ACOs carry
   wide uncertainty.
 - Public-use file only: ACO-level aggregates, no provider or claims detail.

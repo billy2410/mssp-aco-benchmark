@@ -16,18 +16,22 @@ describe the quality score as scaling smoothly into the sharing rate.
 The actual mechanism:
 
 1. **`Met_QPS` is the gate.** An ACO that meets the Quality Performance
-   Standard earns its track's **full** sharing rate. In PY2024, 447 of 476
-   ACOs met it. Median final share rate: **50.0% for those that met it versus
-   30.6% for those that did not.** Missing the standard roughly halves the
-   share of savings kept.
+   Standard earns its track's **full** sharing rate. In PY2025, 452 of 472
+   ACOs met it (PY2024: 447 of 476). Median final share rate: **75.0% for
+   those that met it versus 34.8% for those that did not** in PY2025 (50.0%
+   versus 30.6% in PY2024). Missing the standard roughly halves the share of
+   savings kept.
 2. **`Met_AltQPS` is the second chance.** It is evaluated *only* when
-   `Met_QPS = 0`. In PY2024 it is populated for exactly the 29 ACOs that
-   missed the primary standard, and all 29 met it — so the practical outcome
-   for a miss is a reduced, scaled rate rather than losing everything.
-3. **`Met_40pctl` is the usual route to the gate.** Every ACO that missed the
-   QPS also missed this threshold. The cliff sat near a quality score of ~77
-   in PY2024, but the exact threshold moves each year — describe it as a
-   threshold, and only cite a number if it is in the payload.
+   `Met_QPS = 0`. Every ACO that missed the primary standard met it (20 of 20
+   in PY2025, 29 of 29 in PY2024) — so the practical outcome for a miss is a
+   reduced, scaled rate rather than losing everything.
+3. **`Met_40pctl` and `Met_Incentive` are the usual routes to the gate.**
+   Every ACO that missed the QPS also missed the 40th-percentile threshold.
+   In PY2025, 305 ACOs cleared that threshold and 143 more met the standard
+   through the eCQM / MIPS CQM reporting incentive instead. The cliff sat near
+   a quality score of ~77 in both PY2024 and PY2025, but the exact threshold
+   moves each year — describe it as a threshold, and only cite a number if it
+   is in the payload.
 4. **`Met_FirstYear` overrides score.** First-year ACOs satisfy the standard
    by *reporting*, not by scoring. This is why an ACO with a quality score of
    34.29 can still show `Met_QPS = 1`. Never call such an ACO a quality
@@ -42,8 +46,13 @@ Other flags, when present in the payload:
 - `Met_SSP_quality_reporting_requirements` — baseline reporting compliance.
   471 of 476 met it. A failure here is a serious operational red flag
   independent of score.
-- `Report_WI` / `Report_eCQM_CQM_MedicareCQM` — which mechanism the ACO
-  reported through. Scores are not perfectly comparable across mechanisms.
+- Reporting-method flags — which mechanism the ACO reported through. Through
+  PY2024: `Report_WI` (CMS Web Interface) / `Report_eCQM_CQM_MedicareCQM`.
+  From PY2025 the Web Interface is retired and there are three flags:
+  `Report_eCQM`, `Report_CQM` (MIPS CQM) and `Report_MedicareCQM`; an ACO can
+  report more than one way, and CMS scores the highest-scoring set. Scores
+  are not perfectly comparable across mechanisms, so measure rates rarely
+  compare cleanly between PY2024 and PY2025.
 - `Met_Incentive` — the **eCQM/MIPS CQM reporting incentive**, confirmed
   against the CMS data dictionary. An ACO qualifies by reporting all three
   eCQMs/MIPS CQMs, meeting MIPS data completeness on all three, and scoring at
@@ -59,6 +68,17 @@ Other flags, when present in the payload:
   quality performance category score. It reflects a disaster adjustment, not
   ACO performance, and is uncommon by design. Report it only if directly
   asked; never offer it as an explanation for a quality result.
+
+## Benchmark adjustments and the PC Flex Model
+
+`final_adj` is the benchmark adjustment CMS applied. For agreements starting
+in 2024 or later it is the largest positive of the regional, prior savings and
+population adjustments (`pop_adj`, new in PY2025); earlier agreements always
+get the regional adjustment, even when negative. Name which one applied.
+
+From PY2025, ACOs in the ACO PC Flex Model carry a settlement adjustment
+(`pc_flex.adjustment`) added on top of earned shared savings or owed losses;
+`pc_flex.total_after` is the final amount. Shared savings rankings exclude it.
 
 ## BY3-anchored metrics need a vintage-matched comparison
 
