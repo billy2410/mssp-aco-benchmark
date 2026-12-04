@@ -199,7 +199,8 @@ downside risk an ACO carries and how much of its savings it can keep, so this is
 closest like-for-like comparison on financial terms.
 - **Regional**: ACOs that serve at least one of the same states. This is the best proxy \
 for competing in the same local market. ACOs that span several states get large, broad \
-peer groups.
+peer groups. Service areas come from that year's CMS ACO Participants file (PY2023 uses \
+PY2024's).
 - **Revenue category**: high-revenue vs. low-revenue ACOs as CMS classifies them. \
 High-revenue ACOs usually include a hospital or health system; low-revenue ACOs are \
 usually physician-led.
@@ -454,7 +455,8 @@ def adjustment_box(rep: dict, pick: str) -> str:
     key = adjustment_key(rep)
     if key == "reg_adj":
         return metric_box(rep, key, "Regional Adjustment / Beneficiary", pick,
-                          extra_tip=["CMS did not publish which adjustment it applied this year."])
+                          "Applied adjustment not published this year",
+                          ["CMS did not publish which adjustment it applied this year."])
     kind = rep["aco"].get("final_adj_type") or ""
     parts = []
     for k, short in (("reg_adj", "Regional"), ("prior_sav_adj", "Prior savings"),
@@ -678,7 +680,7 @@ QUALITY_DETERMINATION = [
     ("Reported via CMS Web Interface", "Report_WI", True, False, False),
     ("Reported via eCQM / MIPS CQM / Medicare CQM", "Report_eCQM_CQM_MedicareCQM", True, False, False),
     ("Reported via eCQM", "Report_eCQM", True, False, False),
-    ("Reported via MIPS CQM", "Report_CQM", True, False, False),
+    ("Reported via MIPS CQM †", "Report_CQM", True, False, False),
     ("Reported via Medicare CQM", "Report_MedicareCQM", True, False, False),
     ("Affected by extreme and uncontrollable circumstances (score set to at least the 40th "
      "percentile)", "Recvd40p", False, False, False),
@@ -839,7 +841,10 @@ if aco_id:
     notes = []
     if a.get("final_adj_type") and a["final_adj_type"] != "Not published":
         notes.append(f"CMS applied: {a['final_adj_type']}")
-    notes.append(f"PC Flex settlement adjustment: {pc_flex_text(a.get('pc_flex'))}")
+    flex_note = pc_flex_text(a.get("pc_flex"))
+    if (a.get("pc_flex") or {}).get("adjustment"):
+        flex_note += " (not counted in the Shared Savings ranking, so every ACO is ranked alike)"
+    notes.append(f"PC Flex settlement adjustment: {flex_note}")
     st.caption(no_math(" · ".join(notes)))
     # An ACO with no regional peers falls back to all ACOs, as the tables do.
     pick = focus if focus in rep["metrics"]["savings_rate"]["comparisons"] else "all"
@@ -959,22 +964,44 @@ with tabs[1]:
             st.caption("Laid out like Tables 1–2 of CMS's Quality Performance Report. "
                        "Hover a row for what it means.")
             st.markdown(determination_table(fmt(qs["value"], "%"), qfl, py), unsafe_allow_html=True)
+            if published(qfl.get("Report_CQM")) and qfl.get("Report_CQM"):
+                st.caption("† Caveat: CMS's PY2025 data dictionary doesn't define this flag (the "
+                           "file calls it \"CQM\"). \"MIPS CQM\" is inferred from the eCQM and "
+                           "Medicare CQM flags beside it.")
 
             measures = [mm for mm in qp["measures"] if not mm["measure_id"].startswith("CAHPS")]
             cahps = [mm for mm in qp["measures"] if mm["measure_id"].startswith("CAHPS")]
             st.markdown("##### Measure results")
             st.caption("Laid out like CMS Table 3. SSP ACO mean is the average rate of every ACO "
-                       "reporting the measure this year. Measures 001, 134 and 236 can be reported "
+                       "reporting the measure this year. Measures 001, 112, 134 and 236 can be reported "
                        "several ways that aren't comparable, so their mean and rating use only ACOs "
                        "that reported the same way. Outcome measures are the ones the alternative "
                        "quality standard is judged on.")
             st.markdown(measure_table(measures, title, subtitle, group, with_collection=True),
                         unsafe_allow_html=True)
+            caveats = ["Only measures still in CMS's PY2025 file are shown, in every year; "
+                       "Measure 484 and the Web Interface-only measures (318, 110, 226, 113, "
+                       "438, 370) are left out."]
+            if py >= 2025:
+                caveats += ["CMS retired the Web Interface for PY2025, and most ACOs used it "
+                            "before, so most measure rates aren't comparable with PY2024 or "
+                            "earlier.",
+                            "Breast cancer screening (112) covers women 40–74 in CMS's PY2025 "
+                            "definition, up from 50–74."]
+            else:
+                caveats += ["Most ACOs reported through the CMS Web Interface this year; CMS "
+                            "retired it for PY2025, so these rates aren't directly comparable "
+                            "with PY2025."]
+            st.caption("Caveats: " + " ".join(caveats))
             if cahps:
                 st.markdown("##### CAHPS for MIPS survey")
                 st.caption("Laid out like CMS Table 5: patient-experience summary survey measures.")
                 st.markdown(measure_table(cahps, title, subtitle, group, with_collection=False),
                             unsafe_allow_html=True)
+                if py >= 2025:
+                    st.caption("Caveat: CMS did not score Health Status / Functional Status "
+                               "(CAHPS-7) for PY2025 because it had no benchmark; it is shown "
+                               "for reference only.")
             st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
             st.caption("Not in the public CMS file, so not shown: numerators and denominators, MIPS "
                        "benchmarks and deciles, data completeness, measure-level detail of the "
@@ -1198,7 +1225,8 @@ with tabs[5]:
   MIPS CQM, Medicare CQM) are coalesced; scores are not perfectly comparable across
   mechanisms, so each multi-method measure is ranked only within its method. The Web
   Interface was retired for PY2025, so most measure rates are not comparable year to year.
-- ACOs new in PY2025 have no regional peers until a PY2025 ACO Participants file is added.
+- Regional peers use each year's ACO Participants file. CMS has no PY2023 file here, so
+  PY2023 uses PY2024 service areas; ACOs a year's file doesn't list use the nearest year's.
 - Percentile ranks are exact within the cohort, but cohorts under ~25 ACOs carry
   wide uncertainty.
 - Public-use file only: ACO-level aggregates, no provider or claims detail.

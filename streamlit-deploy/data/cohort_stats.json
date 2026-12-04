@@ -577,18 +577,6 @@
               "min": 7.96,
               "max": 95.31
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 82,
               "mean": 63.1588,
@@ -599,12 +587,6 @@
               "p90": 85.831,
               "min": 0.05,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 72,
@@ -1304,18 +1286,6 @@
               "min": 21.64,
               "max": 96.94
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 55,
               "mean": 73.1876,
@@ -1326,12 +1296,6 @@
               "p90": 93.496,
               "min": 17.27,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 54,
@@ -2023,18 +1987,6 @@
               "min": 63.44,
               "max": 76.15
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 3,
               "mean": 50.7333,
@@ -2045,12 +1997,6 @@
               "p90": 67.736,
               "min": 22.38,
               "max": 69.62
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 3,
@@ -2742,18 +2688,6 @@
               "min": 38.98,
               "max": 44.58
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 2,
               "mean": 59.355,
@@ -2764,12 +2698,6 @@
               "p90": 59.951,
               "min": 58.61,
               "max": 60.1
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 2,
@@ -3469,18 +3397,6 @@
               "min": 1.62,
               "max": 98.57
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 81,
               "mean": 59.417,
@@ -3491,12 +3407,6 @@
               "p90": 91.48,
               "min": 2.6,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 79,
@@ -4196,18 +4106,6 @@
               "min": 0.49,
               "max": 100.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 249,
               "mean": 58.8371,
@@ -4218,12 +4116,6 @@
               "p90": 86.372,
               "min": 3.42,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 233,
@@ -4925,18 +4817,6 @@
               "min": 7.96,
               "max": 96.94
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 137,
               "mean": 67.185,
@@ -4947,12 +4827,6 @@
               "p90": 90.544,
               "min": 0.05,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 126,
@@ -5652,18 +5526,6 @@
               "min": 0.49,
               "max": 100.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 335,
               "mean": 58.9079,
@@ -5674,12 +5536,6 @@
               "p90": 88.53,
               "min": 2.6,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 317,
@@ -6381,18 +6237,6 @@
               "min": 5.33,
               "max": 100.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 188,
               "mean": 65.8399,
@@ -6403,12 +6247,6 @@
               "p90": 89.643,
               "min": 4.75,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 188,
@@ -7108,18 +6946,6 @@
               "min": 0.49,
               "max": 100.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 284,
               "mean": 58.3119,
@@ -7130,12 +6956,6 @@
               "p90": 89.967,
               "min": 0.05,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 255,
@@ -7829,18 +7649,6 @@
               "min": 5.64,
               "max": 91.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 13,
               "mean": 63.3277,
@@ -7851,12 +7659,6 @@
               "p90": 91.606,
               "min": 24.9,
               "max": 95.2
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 13,
@@ -8556,18 +8358,6 @@
               "min": 1.62,
               "max": 100.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 201,
               "mean": 58.98,
@@ -8578,12 +8368,6 @@
               "p90": 89.43,
               "min": 0.05,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 190,
@@ -9283,18 +9067,6 @@
               "min": 5.33,
               "max": 90.78
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 83,
               "mean": 63.988,
@@ -9305,12 +9077,6 @@
               "p90": 86.534,
               "min": 0.46,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 82,
@@ -10002,18 +9768,6 @@
               "min": 23.92,
               "max": 93.36
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 29,
               "mean": 68.3948,
@@ -10024,12 +9778,6 @@
               "p90": 93.542,
               "min": 9.91,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 28,
@@ -10729,18 +10477,6 @@
               "min": 0.49,
               "max": 100.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 129,
               "mean": 61.8329,
@@ -10751,12 +10487,6 @@
               "p90": 90.924,
               "min": 2.6,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 114,
@@ -11456,18 +11186,6 @@
               "min": 2.09,
               "max": 96.64
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 17,
               "mean": 58.1959,
@@ -11478,12 +11196,6 @@
               "p90": 85.974,
               "min": 8.02,
               "max": 91.36
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 16,
@@ -12169,18 +11881,6 @@
               "min": 4.72,
               "max": 96.94
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 112,
               "mean": 65.1416,
@@ -12191,12 +11891,6 @@
               "p90": 92.446,
               "min": 7.64,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 109,
@@ -12880,18 +12574,6 @@
               "min": 10.46,
               "max": 91.09
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 28,
               "mean": 55.7261,
@@ -12902,12 +12584,6 @@
               "p90": 82.552,
               "min": 7.01,
               "max": 91.76
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 26,
@@ -13599,18 +13275,6 @@
               "min": 14.57,
               "max": 100.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 107,
               "mean": 58.3976,
@@ -13621,12 +13285,6 @@
               "p90": 85.6,
               "min": 0.46,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 98,
@@ -14326,18 +13984,6 @@
               "min": 0.49,
               "max": 99.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 225,
               "mean": 61.4833,
@@ -14348,12 +13994,6 @@
               "p90": 89.658,
               "min": 0.05,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 210,
@@ -15055,18 +14695,6 @@
               "min": 0.49,
               "max": 100.0
             },
-            "q_depression_remission": {
-              "n": 0
-            },
-            "q_falls_screen": {
-              "n": 0
-            },
-            "q_flu_immunization": {
-              "n": 0
-            },
-            "q_tobacco_screen": {
-              "n": 0
-            },
             "q_breast_cancer_screen": {
               "n": 472,
               "mean": 61.3103,
@@ -15077,12 +14705,6 @@
               "p90": 90.009,
               "min": 0.05,
               "max": 100.0
-            },
-            "q_colorectal_screen": {
-              "n": 0
-            },
-            "q_statin_therapy": {
-              "n": 0
             },
             "q_readmission": {
               "n": 443,
@@ -15778,50 +15400,6 @@
               "min": 11.16,
               "max": 99.78
             },
-            "q_depression_remission": {
-              "n": 28,
-              "mean": 14.7982,
-              "p10": 3.769,
-              "p25": 9.5175,
-              "p50": 14.63,
-              "p75": 19.2225,
-              "p90": 23.03,
-              "min": 2.33,
-              "max": 34.85
-            },
-            "q_falls_screen": {
-              "n": 28,
-              "mean": 78.0436,
-              "p10": 50.08,
-              "p25": 70.6425,
-              "p50": 84.205,
-              "p75": 91.8625,
-              "p90": 96.675,
-              "min": 8.63,
-              "max": 99.01
-            },
-            "q_flu_immunization": {
-              "n": 28,
-              "mean": 60.7896,
-              "p10": 44.802,
-              "p25": 54.035,
-              "p50": 60.61,
-              "p75": 68.4625,
-              "p90": 76.076,
-              "min": 30.12,
-              "max": 90.91
-            },
-            "q_tobacco_screen": {
-              "n": 28,
-              "mean": 70.9518,
-              "p10": 44.999,
-              "p25": 59.91,
-              "p50": 75.955,
-              "p75": 87.9925,
-              "p90": 92.114,
-              "min": 16.67,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 28,
               "mean": 73.6154,
@@ -15832,28 +15410,6 @@
               "p90": 85.218,
               "min": 13.51,
               "max": 86.74
-            },
-            "q_colorectal_screen": {
-              "n": 28,
-              "mean": 69.0689,
-              "p10": 51.743,
-              "p25": 64.03,
-              "p50": 73.54,
-              "p75": 78.19,
-              "p90": 81.916,
-              "min": 17.89,
-              "max": 88.58
-            },
-            "q_statin_therapy": {
-              "n": 28,
-              "mean": 83.6604,
-              "p10": 72.403,
-              "p25": 83.3675,
-              "p50": 88.26,
-              "p75": 90.55,
-              "p90": 91.83,
-              "min": 24.76,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 47,
@@ -16534,50 +16090,6 @@
               "min": 21.65,
               "max": 98.31
             },
-            "q_depression_remission": {
-              "n": 97,
-              "mean": 17.7364,
-              "p10": 4.54,
-              "p25": 9.43,
-              "p50": 14.81,
-              "p75": 24.44,
-              "p90": 35.142,
-              "min": 0.0,
-              "max": 52.83
-            },
-            "q_falls_screen": {
-              "n": 97,
-              "mean": 90.4968,
-              "p10": 79.636,
-              "p25": 87.38,
-              "p50": 92.34,
-              "p75": 96.47,
-              "p90": 98.44,
-              "min": 62.4,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 97,
-              "mean": 66.0587,
-              "p10": 47.842,
-              "p25": 58.37,
-              "p50": 67.41,
-              "p75": 74.51,
-              "p90": 80.0,
-              "min": 35.12,
-              "max": 99.22
-            },
-            "q_tobacco_screen": {
-              "n": 97,
-              "mean": 79.5041,
-              "p10": 59.528,
-              "p25": 71.43,
-              "p50": 82.35,
-              "p75": 92.11,
-              "p90": 100.0,
-              "min": 4.35,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 97,
               "mean": 81.0382,
@@ -16588,28 +16100,6 @@
               "p90": 88.466,
               "min": 61.92,
               "max": 93.95
-            },
-            "q_colorectal_screen": {
-              "n": 97,
-              "mean": 77.7403,
-              "p10": 68.36,
-              "p25": 71.84,
-              "p50": 78.31,
-              "p75": 83.2,
-              "p90": 86.69,
-              "min": 58.96,
-              "max": 94.24
-            },
-            "q_statin_therapy": {
-              "n": 96,
-              "mean": 87.4668,
-              "p10": 81.53,
-              "p25": 85.34,
-              "p50": 87.55,
-              "p75": 90.7625,
-              "p90": 92.6,
-              "min": 75.7,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 99,
@@ -17298,50 +16788,6 @@
               "min": 24.76,
               "max": 79.45
             },
-            "q_depression_remission": {
-              "n": 4,
-              "mean": 15.6275,
-              "p10": 10.118,
-              "p25": 12.8,
-              "p50": 14.59,
-              "p75": 17.4175,
-              "p90": 21.967,
-              "min": 8.33,
-              "max": 25.0
-            },
-            "q_falls_screen": {
-              "n": 4,
-              "mean": 86.0,
-              "p10": 77.688,
-              "p25": 81.72,
-              "p50": 87.715,
-              "p75": 91.995,
-              "p90": 92.94,
-              "min": 75.0,
-              "max": 93.57
-            },
-            "q_flu_immunization": {
-              "n": 4,
-              "mean": 57.1025,
-              "p10": 51.667,
-              "p25": 55.2175,
-              "p50": 59.025,
-              "p75": 60.91,
-              "p90": 61.0,
-              "min": 49.3,
-              "max": 61.06
-            },
-            "q_tobacco_screen": {
-              "n": 4,
-              "mean": 71.265,
-              "p10": 45.634,
-              "p25": 61.15,
-              "p50": 74.885,
-              "p75": 85.0,
-              "p90": 94.0,
-              "min": 35.29,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 4,
               "mean": 72.5975,
@@ -17352,28 +16798,6 @@
               "p90": 82.102,
               "min": 60.89,
               "max": 83.08
-            },
-            "q_colorectal_screen": {
-              "n": 4,
-              "mean": 73.0725,
-              "p10": 62.18,
-              "p25": 66.5,
-              "p50": 75.465,
-              "p75": 82.0375,
-              "p90": 82.051,
-              "min": 59.3,
-              "max": 82.06
-            },
-            "q_statin_therapy": {
-              "n": 4,
-              "mean": 86.2325,
-              "p10": 72.575,
-              "p25": 79.1675,
-              "p50": 88.375,
-              "p75": 95.44,
-              "p90": 98.176,
-              "min": 68.18,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 5,
@@ -18054,50 +17478,6 @@
               "min": 50.76,
               "max": 87.94
             },
-            "q_depression_remission": {
-              "n": 5,
-              "mean": 16.72,
-              "p10": 13.456,
-              "p25": 14.29,
-              "p50": 15.79,
-              "p75": 16.13,
-              "p90": 21.146,
-              "min": 12.9,
-              "max": 24.49
-            },
-            "q_falls_screen": {
-              "n": 5,
-              "mean": 87.924,
-              "p10": 83.376,
-              "p25": 86.07,
-              "p50": 86.87,
-              "p75": 90.94,
-              "p90": 92.872,
-              "min": 81.58,
-              "max": 94.16
-            },
-            "q_flu_immunization": {
-              "n": 5,
-              "mean": 66.576,
-              "p10": 58.754,
-              "p25": 59.39,
-              "p50": 63.7,
-              "p75": 73.81,
-              "p90": 76.114,
-              "min": 58.33,
-              "max": 77.65
-            },
-            "q_tobacco_screen": {
-              "n": 5,
-              "mean": 71.782,
-              "p10": 57.144,
-              "p25": 64.29,
-              "p50": 68.42,
-              "p75": 81.82,
-              "p90": 87.928,
-              "min": 52.38,
-              "max": 92.0
-            },
             "q_breast_cancer_screen": {
               "n": 5,
               "mean": 79.538,
@@ -18108,28 +17488,6 @@
               "p90": 83.646,
               "min": 73.41,
               "max": 84.31
-            },
-            "q_colorectal_screen": {
-              "n": 5,
-              "mean": 78.754,
-              "p10": 73.436,
-              "p25": 77.69,
-              "p50": 79.77,
-              "p75": 80.63,
-              "p90": 83.3,
-              "min": 70.6,
-              "max": 85.08
-            },
-            "q_statin_therapy": {
-              "n": 5,
-              "mean": 85.4,
-              "p10": 80.12,
-              "p25": 84.71,
-              "p50": 85.25,
-              "p75": 89.07,
-              "p90": 90.174,
-              "min": 77.06,
-              "max": 90.91
             },
             "q_readmission": {
               "n": 5,
@@ -18818,50 +18176,6 @@
               "min": 20.99,
               "max": 99.45
             },
-            "q_depression_remission": {
-              "n": 83,
-              "mean": 16.4439,
-              "p10": 3.5,
-              "p25": 8.48,
-              "p50": 13.79,
-              "p75": 19.755,
-              "p90": 28.664,
-              "min": 0.0,
-              "max": 61.63
-            },
-            "q_falls_screen": {
-              "n": 83,
-              "mean": 89.7505,
-              "p10": 78.764,
-              "p25": 83.57,
-              "p50": 92.62,
-              "p75": 96.21,
-              "p90": 98.068,
-              "min": 64.38,
-              "max": 99.62
-            },
-            "q_flu_immunization": {
-              "n": 83,
-              "mean": 69.5607,
-              "p10": 54.948,
-              "p25": 62.39,
-              "p50": 68.72,
-              "p75": 75.65,
-              "p90": 87.004,
-              "min": 43.93,
-              "max": 97.69
-            },
-            "q_tobacco_screen": {
-              "n": 83,
-              "mean": 81.102,
-              "p10": 64.054,
-              "p25": 75.595,
-              "p50": 82.35,
-              "p75": 90.91,
-              "p90": 96.104,
-              "min": 34.62,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 83,
               "mean": 81.1949,
@@ -18872,28 +18186,6 @@
               "p90": 88.762,
               "min": 61.84,
               "max": 91.13
-            },
-            "q_colorectal_screen": {
-              "n": 83,
-              "mean": 79.1584,
-              "p10": 66.372,
-              "p25": 75.05,
-              "p50": 80.72,
-              "p75": 84.185,
-              "p90": 88.386,
-              "min": 57.47,
-              "max": 96.19
-            },
-            "q_statin_therapy": {
-              "n": 83,
-              "mean": 86.9261,
-              "p10": 80.282,
-              "p25": 84.285,
-              "p50": 87.61,
-              "p75": 90.21,
-              "p90": 92.82,
-              "min": 67.99,
-              "max": 99.13
             },
             "q_readmission": {
               "n": 98,
@@ -19582,50 +18874,6 @@
               "min": 13.71,
               "max": 98.89
             },
-            "q_depression_remission": {
-              "n": 171,
-              "mean": 16.9773,
-              "p10": 4.69,
-              "p25": 8.165,
-              "p50": 13.43,
-              "p75": 22.97,
-              "p90": 31.37,
-              "min": 0.0,
-              "max": 71.79
-            },
-            "q_falls_screen": {
-              "n": 174,
-              "mean": 89.6489,
-              "p10": 78.097,
-              "p25": 86.9975,
-              "p50": 91.65,
-              "p75": 96.025,
-              "p90": 98.719,
-              "min": 51.41,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 174,
-              "mean": 71.1939,
-              "p10": 57.141,
-              "p25": 65.0975,
-              "p50": 71.655,
-              "p75": 78.79,
-              "p90": 85.02,
-              "min": 33.67,
-              "max": 95.13
-            },
-            "q_tobacco_screen": {
-              "n": 174,
-              "mean": 81.6195,
-              "p10": 60.0,
-              "p25": 71.43,
-              "p50": 83.555,
-              "p75": 93.33,
-              "p90": 100.0,
-              "min": 18.18,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 174,
               "mean": 82.1313,
@@ -19636,28 +18884,6 @@
               "p90": 90.058,
               "min": 58.71,
               "max": 94.53
-            },
-            "q_colorectal_screen": {
-              "n": 174,
-              "mean": 78.6486,
-              "p10": 67.128,
-              "p25": 75.885,
-              "p50": 80.99,
-              "p75": 84.3625,
-              "p90": 88.25,
-              "min": 17.67,
-              "max": 93.19
-            },
-            "q_statin_therapy": {
-              "n": 172,
-              "mean": 86.4897,
-              "p10": 81.611,
-              "p25": 83.73,
-              "p50": 87.185,
-              "p75": 90.4675,
-              "p90": 92.13,
-              "min": 1.56,
-              "max": 96.17
             },
             "q_readmission": {
               "n": 194,
@@ -20348,50 +19574,6 @@
               "min": 11.16,
               "max": 99.78
             },
-            "q_depression_remission": {
-              "n": 125,
-              "mean": 17.0782,
-              "p10": 3.928,
-              "p25": 9.43,
-              "p50": 14.71,
-              "p75": 21.62,
-              "p90": 33.33,
-              "min": 0.0,
-              "max": 52.83
-            },
-            "q_falls_screen": {
-              "n": 125,
-              "mean": 87.7073,
-              "p10": 74.338,
-              "p25": 84.47,
-              "p50": 91.23,
-              "p75": 95.98,
-              "p90": 98.396,
-              "min": 8.63,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 125,
-              "mean": 64.8784,
-              "p10": 47.352,
-              "p25": 56.48,
-              "p50": 65.2,
-              "p75": 73.59,
-              "p90": 79.876,
-              "min": 30.12,
-              "max": 99.22
-            },
-            "q_tobacco_screen": {
-              "n": 125,
-              "mean": 77.5884,
-              "p10": 55.56,
-              "p25": 69.09,
-              "p50": 80.95,
-              "p75": 91.3,
-              "p90": 97.796,
-              "min": 4.35,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 125,
               "mean": 79.3755,
@@ -20402,28 +19584,6 @@
               "p90": 87.79,
               "min": 13.51,
               "max": 93.95
-            },
-            "q_colorectal_screen": {
-              "n": 125,
-              "mean": 75.7979,
-              "p10": 65.318,
-              "p25": 70.79,
-              "p50": 76.15,
-              "p75": 82.57,
-              "p90": 86.212,
-              "min": 17.89,
-              "max": 94.24
-            },
-            "q_statin_therapy": {
-              "n": 124,
-              "mean": 86.6073,
-              "p10": 80.0,
-              "p25": 84.4825,
-              "p50": 87.65,
-              "p75": 90.745,
-              "p90": 92.334,
-              "min": 24.76,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 146,
@@ -21112,50 +20272,6 @@
               "min": 13.71,
               "max": 99.45
             },
-            "q_depression_remission": {
-              "n": 263,
-              "mean": 16.7835,
-              "p10": 3.926,
-              "p25": 8.33,
-              "p50": 13.79,
-              "p75": 22.685,
-              "p90": 30.408,
-              "min": 0.0,
-              "max": 71.79
-            },
-            "q_falls_screen": {
-              "n": 266,
-              "mean": 89.5933,
-              "p10": 78.295,
-              "p25": 85.5675,
-              "p50": 91.65,
-              "p75": 95.98,
-              "p90": 98.415,
-              "min": 51.41,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 266,
-              "mean": 70.3856,
-              "p10": 56.885,
-              "p25": 63.655,
-              "p50": 70.67,
-              "p75": 77.3675,
-              "p90": 85.62,
-              "min": 33.67,
-              "max": 97.69
-            },
-            "q_tobacco_screen": {
-              "n": 266,
-              "mean": 81.1174,
-              "p10": 60.0,
-              "p25": 72.49,
-              "p50": 83.33,
-              "p75": 92.86,
-              "p90": 100.0,
-              "min": 18.18,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 266,
               "mean": 81.647,
@@ -21166,28 +20282,6 @@
               "p90": 89.655,
               "min": 58.71,
               "max": 94.53
-            },
-            "q_colorectal_screen": {
-              "n": 266,
-              "mean": 78.7258,
-              "p10": 66.545,
-              "p25": 75.085,
-              "p50": 80.785,
-              "p75": 84.23,
-              "p90": 88.24,
-              "min": 17.67,
-              "max": 96.19
-            },
-            "q_statin_therapy": {
-              "n": 264,
-              "mean": 86.6023,
-              "p10": 81.381,
-              "p25": 83.9275,
-              "p50": 87.24,
-              "p75": 90.3675,
-              "p90": 92.695,
-              "min": 1.56,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 302,
@@ -21878,50 +20972,6 @@
               "min": 11.16,
               "max": 98.89
             },
-            "q_depression_remission": {
-              "n": 169,
-              "mean": 15.7401,
-              "p10": 3.74,
-              "p25": 7.69,
-              "p50": 12.9,
-              "p75": 20.0,
-              "p90": 30.976,
-              "min": 0.0,
-              "max": 71.79
-            },
-            "q_falls_screen": {
-              "n": 170,
-              "mean": 90.7774,
-              "p10": 79.579,
-              "p25": 88.025,
-              "p50": 92.74,
-              "p75": 96.5475,
-              "p90": 98.745,
-              "min": 51.41,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 170,
-              "mean": 68.0007,
-              "p10": 53.803,
-              "p25": 60.3,
-              "p50": 69.44,
-              "p75": 75.4875,
-              "p90": 82.838,
-              "min": 33.67,
-              "max": 93.48
-            },
-            "q_tobacco_screen": {
-              "n": 170,
-              "mean": 78.5605,
-              "p10": 55.53,
-              "p25": 70.0675,
-              "p50": 82.35,
-              "p75": 92.1475,
-              "p90": 97.228,
-              "min": 4.35,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 170,
               "mean": 82.3236,
@@ -21932,28 +20982,6 @@
               "p90": 88.952,
               "min": 61.92,
               "max": 93.98
-            },
-            "q_colorectal_screen": {
-              "n": 170,
-              "mean": 79.0192,
-              "p10": 69.744,
-              "p25": 74.6,
-              "p50": 80.775,
-              "p75": 84.21,
-              "p90": 87.552,
-              "min": 46.3,
-              "max": 93.19
-            },
-            "q_statin_therapy": {
-              "n": 168,
-              "mean": 87.0969,
-              "p10": 81.617,
-              "p25": 84.675,
-              "p50": 87.365,
-              "p75": 90.36,
-              "p90": 92.675,
-              "min": 66.88,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 200,
@@ -22642,50 +21670,6 @@
               "min": 12.28,
               "max": 99.78
             },
-            "q_depression_remission": {
-              "n": 219,
-              "mean": 17.7569,
-              "p10": 4.486,
-              "p25": 9.72,
-              "p50": 15.32,
-              "p75": 24.25,
-              "p90": 33.33,
-              "min": 0.0,
-              "max": 70.89
-            },
-            "q_falls_screen": {
-              "n": 221,
-              "mean": 87.6157,
-              "p10": 76.21,
-              "p25": 82.91,
-              "p50": 90.86,
-              "p75": 95.55,
-              "p90": 98.12,
-              "min": 8.63,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 221,
-              "mean": 69.1052,
-              "p10": 52.17,
-              "p25": 62.18,
-              "p50": 70.44,
-              "p75": 77.1,
-              "p90": 85.79,
-              "min": 30.12,
-              "max": 99.22
-            },
-            "q_tobacco_screen": {
-              "n": 221,
-              "mean": 81.0882,
-              "p10": 60.0,
-              "p25": 72.22,
-              "p50": 83.33,
-              "p75": 92.86,
-              "p90": 100.0,
-              "min": 18.18,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 221,
               "mean": 79.8417,
@@ -22696,28 +21680,6 @@
               "p90": 88.79,
               "min": 13.51,
               "max": 94.53
-            },
-            "q_colorectal_screen": {
-              "n": 221,
-              "mean": 76.8441,
-              "p10": 63.21,
-              "p25": 71.84,
-              "p50": 79.78,
-              "p75": 83.58,
-              "p90": 87.62,
-              "min": 17.67,
-              "max": 96.19
-            },
-            "q_statin_therapy": {
-              "n": 220,
-              "mean": 86.2275,
-              "p10": 80.205,
-              "p25": 83.805,
-              "p50": 87.315,
-              "p75": 90.4875,
-              "p90": 92.538,
-              "min": 1.56,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 248,
@@ -23408,50 +22370,6 @@
               "min": 20.99,
               "max": 94.23
             },
-            "q_depression_remission": {
-              "n": 9,
-              "mean": 13.4,
-              "p10": 4.85,
-              "p25": 6.58,
-              "p50": 8.33,
-              "p75": 18.52,
-              "p90": 27.29,
-              "min": 2.33,
-              "max": 28.57
-            },
-            "q_falls_screen": {
-              "n": 9,
-              "mean": 94.0411,
-              "p10": 89.31,
-              "p25": 92.19,
-              "p50": 93.11,
-              "p75": 96.54,
-              "p90": 99.482,
-              "min": 88.59,
-              "max": 99.69
-            },
-            "q_flu_immunization": {
-              "n": 9,
-              "mean": 73.3644,
-              "p10": 58.764,
-              "p25": 70.19,
-              "p50": 75.89,
-              "p75": 81.4,
-              "p90": 82.88,
-              "min": 57.82,
-              "max": 83.2
-            },
-            "q_tobacco_screen": {
-              "n": 9,
-              "mean": 82.3056,
-              "p10": 60.002,
-              "p25": 80.95,
-              "p50": 90.91,
-              "p75": 93.33,
-              "p90": 95.236,
-              "min": 45.45,
-              "max": 97.22
-            },
             "q_breast_cancer_screen": {
               "n": 9,
               "mean": 84.1933,
@@ -23462,28 +22380,6 @@
               "p90": 88.62,
               "min": 77.21,
               "max": 90.22
-            },
-            "q_colorectal_screen": {
-              "n": 9,
-              "mean": 82.4411,
-              "p10": 76.208,
-              "p25": 78.4,
-              "p50": 83.93,
-              "p75": 86.25,
-              "p90": 88.334,
-              "min": 74.6,
-              "max": 89.23
-            },
-            "q_statin_therapy": {
-              "n": 9,
-              "mean": 88.5489,
-              "p10": 84.064,
-              "p25": 86.07,
-              "p50": 88.59,
-              "p75": 91.49,
-              "p90": 92.584,
-              "min": 78.8,
-              "max": 95.32
             },
             "q_readmission": {
               "n": 11,
@@ -24172,50 +23068,6 @@
               "min": 11.16,
               "max": 98.31
             },
-            "q_depression_remission": {
-              "n": 164,
-              "mean": 17.8295,
-              "p10": 3.859,
-              "p25": 9.345,
-              "p50": 14.29,
-              "p75": 22.6625,
-              "p90": 32.301,
-              "min": 0.0,
-              "max": 71.79
-            },
-            "q_falls_screen": {
-              "n": 165,
-              "mean": 89.2856,
-              "p10": 77.414,
-              "p25": 86.14,
-              "p50": 91.23,
-              "p75": 95.56,
-              "p90": 98.086,
-              "min": 51.41,
-              "max": 99.71
-            },
-            "q_flu_immunization": {
-              "n": 165,
-              "mean": 68.8368,
-              "p10": 56.304,
-              "p25": 62.08,
-              "p50": 69.74,
-              "p75": 76.49,
-              "p90": 82.514,
-              "min": 35.12,
-              "max": 95.13
-            },
-            "q_tobacco_screen": {
-              "n": 165,
-              "mean": 78.7839,
-              "p10": 55.56,
-              "p25": 70.83,
-              "p50": 81.82,
-              "p75": 90.48,
-              "p90": 99.0,
-              "min": 4.35,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 165,
               "mean": 81.4004,
@@ -24226,28 +23078,6 @@
               "p90": 88.778,
               "min": 58.21,
               "max": 91.35
-            },
-            "q_colorectal_screen": {
-              "n": 165,
-              "mean": 78.3612,
-              "p10": 68.66,
-              "p25": 74.9,
-              "p50": 80.24,
-              "p75": 83.47,
-              "p90": 87.53,
-              "min": 50.83,
-              "max": 91.46
-            },
-            "q_statin_therapy": {
-              "n": 165,
-              "mean": 86.2427,
-              "p10": 80.916,
-              "p25": 83.89,
-              "p50": 87.36,
-              "p75": 89.92,
-              "p90": 92.478,
-              "min": 1.56,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 183,
@@ -24936,50 +23766,6 @@
               "min": 29.21,
               "max": 96.0
             },
-            "q_depression_remission": {
-              "n": 74,
-              "mean": 16.7315,
-              "p10": 4.195,
-              "p25": 8.6275,
-              "p50": 13.79,
-              "p75": 24.41,
-              "p90": 32.484,
-              "min": 0.0,
-              "max": 46.67
-            },
-            "q_falls_screen": {
-              "n": 74,
-              "mean": 91.5184,
-              "p10": 79.826,
-              "p25": 88.2375,
-              "p50": 93.13,
-              "p75": 96.6925,
-              "p90": 98.674,
-              "min": 64.98,
-              "max": 99.6
-            },
-            "q_flu_immunization": {
-              "n": 74,
-              "mean": 73.5408,
-              "p10": 63.967,
-              "p25": 68.3775,
-              "p50": 72.425,
-              "p75": 79.12,
-              "p90": 86.254,
-              "min": 48.41,
-              "max": 97.69
-            },
-            "q_tobacco_screen": {
-              "n": 74,
-              "mean": 80.5066,
-              "p10": 59.174,
-              "p25": 73.4175,
-              "p50": 82.52,
-              "p75": 92.1475,
-              "p90": 100.0,
-              "min": 34.62,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 74,
               "mean": 83.6724,
@@ -24990,28 +23776,6 @@
               "p90": 90.283,
               "min": 66.01,
               "max": 94.5
-            },
-            "q_colorectal_screen": {
-              "n": 74,
-              "mean": 81.3772,
-              "p10": 74.126,
-              "p25": 79.015,
-              "p50": 82.23,
-              "p75": 84.84,
-              "p90": 87.549,
-              "min": 64.11,
-              "max": 93.19
-            },
-            "q_statin_therapy": {
-              "n": 74,
-              "mean": 87.73,
-              "p10": 82.438,
-              "p25": 84.7025,
-              "p50": 87.87,
-              "p75": 91.4325,
-              "p90": 92.8,
-              "min": 75.7,
-              "max": 96.17
             },
             "q_readmission": {
               "n": 81,
@@ -25700,50 +24464,6 @@
               "min": 42.6,
               "max": 97.68
             },
-            "q_depression_remission": {
-              "n": 23,
-              "mean": 14.0857,
-              "p10": 6.468,
-              "p25": 8.53,
-              "p50": 13.33,
-              "p75": 18.83,
-              "p90": 22.632,
-              "min": 0.0,
-              "max": 30.67
-            },
-            "q_falls_screen": {
-              "n": 23,
-              "mean": 93.8335,
-              "p10": 88.502,
-              "p25": 92.355,
-              "p50": 94.58,
-              "p75": 97.515,
-              "p90": 98.826,
-              "min": 78.89,
-              "max": 99.84
-            },
-            "q_flu_immunization": {
-              "n": 23,
-              "mean": 71.9109,
-              "p10": 62.55,
-              "p25": 65.38,
-              "p50": 71.48,
-              "p75": 76.005,
-              "p90": 83.196,
-              "min": 55.78,
-              "max": 87.69
-            },
-            "q_tobacco_screen": {
-              "n": 23,
-              "mean": 84.69,
-              "p10": 72.85,
-              "p25": 78.84,
-              "p50": 84.62,
-              "p75": 92.585,
-              "p90": 96.802,
-              "min": 55.56,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 23,
               "mean": 84.15,
@@ -25754,28 +24474,6 @@
               "p90": 89.44,
               "min": 71.97,
               "max": 93.98
-            },
-            "q_colorectal_screen": {
-              "n": 23,
-              "mean": 82.1678,
-              "p10": 73.68,
-              "p25": 78.855,
-              "p50": 83.11,
-              "p75": 86.29,
-              "p90": 89.424,
-              "min": 69.06,
-              "max": 90.76
-            },
-            "q_statin_therapy": {
-              "n": 23,
-              "mean": 87.0961,
-              "p10": 81.492,
-              "p25": 84.52,
-              "p50": 87.15,
-              "p75": 90.21,
-              "p90": 90.896,
-              "min": 79.03,
-              "max": 93.94
             },
             "q_readmission": {
               "n": 24,
@@ -26464,50 +25162,6 @@
               "min": 12.28,
               "max": 99.78
             },
-            "q_depression_remission": {
-              "n": 104,
-              "mean": 16.5437,
-              "p10": 4.91,
-              "p25": 9.2175,
-              "p50": 14.76,
-              "p75": 21.4775,
-              "p90": 30.065,
-              "min": 0.0,
-              "max": 54.93
-            },
-            "q_falls_screen": {
-              "n": 105,
-              "mean": 86.099,
-              "p10": 75.484,
-              "p25": 82.74,
-              "p50": 89.52,
-              "p75": 93.64,
-              "p90": 98.13,
-              "min": 8.63,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 105,
-              "mean": 64.5981,
-              "p10": 45.808,
-              "p25": 53.83,
-              "p50": 64.83,
-              "p75": 74.81,
-              "p90": 86.024,
-              "min": 30.12,
-              "max": 99.22
-            },
-            "q_tobacco_screen": {
-              "n": 105,
-              "mean": 79.3467,
-              "p10": 59.292,
-              "p25": 68.75,
-              "p50": 81.82,
-              "p75": 93.1,
-              "p90": 100.0,
-              "min": 16.67,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 105,
               "mean": 78.1296,
@@ -26518,28 +25172,6 @@
               "p90": 88.528,
               "min": 13.51,
               "max": 94.53
-            },
-            "q_colorectal_screen": {
-              "n": 105,
-              "mean": 73.644,
-              "p10": 59.424,
-              "p25": 67.57,
-              "p50": 77.09,
-              "p75": 82.77,
-              "p90": 87.184,
-              "min": 17.67,
-              "max": 96.19
-            },
-            "q_statin_therapy": {
-              "n": 103,
-              "mean": 85.9108,
-              "p10": 79.218,
-              "p25": 83.885,
-              "p50": 87.13,
-              "p75": 90.21,
-              "p90": 91.956,
-              "min": 24.76,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 134,
@@ -27228,50 +25860,6 @@
               "min": 41.7,
               "max": 98.3
             },
-            "q_depression_remission": {
-              "n": 14,
-              "mean": 15.8264,
-              "p10": 0.0,
-              "p25": 3.9125,
-              "p50": 11.015,
-              "p75": 26.5175,
-              "p90": 33.33,
-              "min": 0.0,
-              "max": 50.0
-            },
-            "q_falls_screen": {
-              "n": 15,
-              "mean": 83.0533,
-              "p10": 63.302,
-              "p25": 69.32,
-              "p50": 88.76,
-              "p75": 94.14,
-              "p90": 96.68,
-              "min": 60.67,
-              "max": 98.08
-            },
-            "q_flu_immunization": {
-              "n": 15,
-              "mean": 62.3487,
-              "p10": 51.852,
-              "p25": 56.545,
-              "p50": 59.29,
-              "p75": 66.77,
-              "p90": 81.36,
-              "min": 33.67,
-              "max": 88.78
-            },
-            "q_tobacco_screen": {
-              "n": 15,
-              "mean": 86.5953,
-              "p10": 68.942,
-              "p25": 82.835,
-              "p50": 90.48,
-              "p75": 93.095,
-              "p90": 98.572,
-              "min": 60.0,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 15,
               "mean": 74.6947,
@@ -27282,28 +25870,6 @@
               "p90": 83.062,
               "min": 60.56,
               "max": 87.22
-            },
-            "q_colorectal_screen": {
-              "n": 15,
-              "mean": 73.324,
-              "p10": 63.362,
-              "p25": 71.195,
-              "p50": 74.15,
-              "p75": 76.665,
-              "p90": 81.288,
-              "min": 60.74,
-              "max": 84.68
-            },
-            "q_statin_therapy": {
-              "n": 14,
-              "mean": 87.95,
-              "p10": 82.559,
-              "p25": 84.875,
-              "p50": 87.165,
-              "p75": 90.7175,
-              "p90": 95.224,
-              "min": 76.86,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 15,
@@ -27986,50 +26552,6 @@
               "min": 41.7,
               "max": 98.89
             },
-            "q_depression_remission": {
-              "n": 80,
-              "mean": 16.1664,
-              "p10": 3.912,
-              "p25": 8.2475,
-              "p50": 13.115,
-              "p75": 24.82,
-              "p90": 31.305,
-              "min": 0.0,
-              "max": 56.25
-            },
-            "q_falls_screen": {
-              "n": 80,
-              "mean": 91.7314,
-              "p10": 82.087,
-              "p25": 89.235,
-              "p50": 93.23,
-              "p75": 96.9575,
-              "p90": 98.382,
-              "min": 67.21,
-              "max": 99.71
-            },
-            "q_flu_immunization": {
-              "n": 80,
-              "mean": 70.2243,
-              "p10": 58.116,
-              "p25": 62.57,
-              "p50": 70.375,
-              "p75": 76.605,
-              "p90": 86.522,
-              "min": 37.04,
-              "max": 97.69
-            },
-            "q_tobacco_screen": {
-              "n": 80,
-              "mean": 81.3056,
-              "p10": 64.286,
-              "p25": 74.7975,
-              "p50": 82.92,
-              "p75": 92.4475,
-              "p90": 100.0,
-              "min": 4.35,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 80,
               "mean": 82.5831,
@@ -28040,28 +26562,6 @@
               "p90": 90.173,
               "min": 62.66,
               "max": 94.53
-            },
-            "q_colorectal_screen": {
-              "n": 80,
-              "mean": 80.565,
-              "p10": 70.349,
-              "p25": 78.0925,
-              "p50": 82.305,
-              "p75": 85.9325,
-              "p90": 88.849,
-              "min": 57.47,
-              "max": 93.19
-            },
-            "q_statin_therapy": {
-              "n": 80,
-              "mean": 87.6844,
-              "p10": 82.06,
-              "p25": 85.7275,
-              "p50": 87.98,
-              "p75": 90.53,
-              "p90": 92.907,
-              "min": 66.88,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 88,
@@ -28742,50 +27242,6 @@
               "min": 50.86,
               "max": 99.45
             },
-            "q_depression_remission": {
-              "n": 66,
-              "mean": 16.8683,
-              "p10": 4.055,
-              "p25": 9.09,
-              "p50": 13.39,
-              "p75": 19.21,
-              "p90": 32.22,
-              "min": 0.0,
-              "max": 70.89
-            },
-            "q_falls_screen": {
-              "n": 66,
-              "mean": 89.6903,
-              "p10": 76.3,
-              "p25": 84.9775,
-              "p50": 93.045,
-              "p75": 96.2175,
-              "p90": 98.235,
-              "min": 62.4,
-              "max": 99.62
-            },
-            "q_flu_immunization": {
-              "n": 66,
-              "mean": 69.0597,
-              "p10": 52.655,
-              "p25": 60.425,
-              "p50": 70.845,
-              "p75": 77.355,
-              "p90": 82.82,
-              "min": 42.74,
-              "max": 91.5
-            },
-            "q_tobacco_screen": {
-              "n": 66,
-              "mean": 85.4479,
-              "p10": 69.8,
-              "p25": 76.7975,
-              "p50": 88.89,
-              "p75": 94.585,
-              "p90": 100.0,
-              "min": 45.45,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 66,
               "mean": 80.203,
@@ -28796,28 +27252,6 @@
               "p90": 87.23,
               "min": 61.84,
               "max": 90.87
-            },
-            "q_colorectal_screen": {
-              "n": 66,
-              "mean": 77.5677,
-              "p10": 65.38,
-              "p25": 72.03,
-              "p50": 78.07,
-              "p75": 83.35,
-              "p90": 88.005,
-              "min": 58.24,
-              "max": 96.19
-            },
-            "q_statin_therapy": {
-              "n": 66,
-              "mean": 88.1126,
-              "p10": 83.17,
-              "p25": 86.155,
-              "p50": 88.255,
-              "p75": 90.9325,
-              "p90": 93.01,
-              "min": 76.8,
-              "max": 98.4
             },
             "q_readmission": {
               "n": 68,
@@ -29498,50 +27932,6 @@
               "min": 13.71,
               "max": 97.41
             },
-            "q_depression_remission": {
-              "n": 120,
-              "mean": 18.9083,
-              "p10": 6.022,
-              "p25": 10.155,
-              "p50": 15.57,
-              "p75": 24.475,
-              "p90": 35.158,
-              "min": 0.0,
-              "max": 71.79
-            },
-            "q_falls_screen": {
-              "n": 120,
-              "mean": 90.1766,
-              "p10": 80.258,
-              "p25": 86.7625,
-              "p50": 90.93,
-              "p75": 95.6575,
-              "p90": 98.838,
-              "min": 60.67,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 120,
-              "mean": 67.6988,
-              "p10": 54.849,
-              "p25": 59.0125,
-              "p50": 68.295,
-              "p75": 75.56,
-              "p90": 82.665,
-              "min": 33.67,
-              "max": 99.22
-            },
-            "q_tobacco_screen": {
-              "n": 120,
-              "mean": 78.4703,
-              "p10": 56.25,
-              "p25": 69.11,
-              "p50": 82.085,
-              "p75": 90.44,
-              "p90": 96.509,
-              "min": 18.18,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 120,
               "mean": 81.7507,
@@ -29552,28 +27942,6 @@
               "p90": 88.763,
               "min": 60.56,
               "max": 93.95
-            },
-            "q_colorectal_screen": {
-              "n": 120,
-              "mean": 78.0262,
-              "p10": 68.465,
-              "p25": 74.48,
-              "p50": 80.59,
-              "p75": 83.0725,
-              "p90": 87.311,
-              "min": 17.67,
-              "max": 91.46
-            },
-            "q_statin_therapy": {
-              "n": 119,
-              "mean": 86.7737,
-              "p10": 80.746,
-              "p25": 84.03,
-              "p50": 86.81,
-              "p75": 90.68,
-              "p90": 92.424,
-              "min": 68.18,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 127,
@@ -30254,50 +28622,6 @@
               "min": 20.99,
               "max": 99.78
             },
-            "q_depression_remission": {
-              "n": 28,
-              "mean": 12.1571,
-              "p10": 4.697,
-              "p25": 7.4125,
-              "p50": 11.405,
-              "p75": 15.0025,
-              "p90": 18.355,
-              "min": 2.94,
-              "max": 34.48
-            },
-            "q_falls_screen": {
-              "n": 28,
-              "mean": 86.7682,
-              "p10": 78.032,
-              "p25": 80.855,
-              "p50": 90.275,
-              "p75": 93.76,
-              "p90": 97.939,
-              "min": 30.23,
-              "max": 99.01
-            },
-            "q_flu_immunization": {
-              "n": 28,
-              "mean": 68.9343,
-              "p10": 53.974,
-              "p25": 62.4025,
-              "p50": 69.44,
-              "p75": 73.5725,
-              "p90": 86.668,
-              "min": 47.92,
-              "max": 91.42
-            },
-            "q_tobacco_screen": {
-              "n": 28,
-              "mean": 78.7357,
-              "p10": 53.843,
-              "p25": 76.2125,
-              "p50": 83.555,
-              "p75": 89.2875,
-              "p90": 93.33,
-              "min": 16.67,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 28,
               "mean": 80.0221,
@@ -30308,28 +28632,6 @@
               "p90": 87.729,
               "min": 58.21,
               "max": 90.36
-            },
-            "q_colorectal_screen": {
-              "n": 28,
-              "mean": 77.33,
-              "p10": 66.16,
-              "p25": 73.145,
-              "p50": 77.635,
-              "p75": 83.2575,
-              "p90": 86.612,
-              "min": 56.66,
-              "max": 91.98
-            },
-            "q_statin_therapy": {
-              "n": 28,
-              "mean": 85.415,
-              "p10": 78.828,
-              "p25": 82.51,
-              "p50": 86.025,
-              "p75": 88.395,
-              "p90": 91.361,
-              "min": 74.34,
-              "max": 93.8
             },
             "q_readmission": {
               "n": 37,
@@ -31018,50 +29320,6 @@
               "min": 11.16,
               "max": 98.3
             },
-            "q_depression_remission": {
-              "n": 94,
-              "mean": 16.3067,
-              "p10": 2.777,
-              "p25": 7.7675,
-              "p50": 14.29,
-              "p75": 21.54,
-              "p90": 29.649,
-              "min": 0.0,
-              "max": 61.63
-            },
-            "q_falls_screen": {
-              "n": 97,
-              "mean": 85.4273,
-              "p10": 69.358,
-              "p25": 79.29,
-              "p50": 90.1,
-              "p75": 94.51,
-              "p90": 97.506,
-              "min": 8.63,
-              "max": 99.84
-            },
-            "q_flu_immunization": {
-              "n": 97,
-              "mean": 68.0667,
-              "p10": 50.792,
-              "p25": 60.86,
-              "p50": 68.5,
-              "p75": 78.0,
-              "p90": 84.164,
-              "min": 30.12,
-              "max": 95.13
-            },
-            "q_tobacco_screen": {
-              "n": 97,
-              "mean": 77.4304,
-              "p10": 48.948,
-              "p25": 66.67,
-              "p50": 80.0,
-              "p75": 93.33,
-              "p90": 100.0,
-              "min": 18.18,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 97,
               "mean": 79.271,
@@ -31072,28 +29330,6 @@
               "p90": 89.094,
               "min": 13.51,
               "max": 94.5
-            },
-            "q_colorectal_screen": {
-              "n": 97,
-              "mean": 75.4924,
-              "p10": 60.364,
-              "p25": 70.63,
-              "p50": 79.03,
-              "p75": 82.86,
-              "p90": 86.286,
-              "min": 17.89,
-              "max": 89.23
-            },
-            "q_statin_therapy": {
-              "n": 95,
-              "mean": 84.7837,
-              "p10": 79.086,
-              "p25": 83.38,
-              "p50": 87.36,
-              "p75": 90.33,
-              "p90": 92.386,
-              "min": 1.56,
-              "max": 95.83
             },
             "q_readmission": {
               "n": 128,
@@ -31784,50 +30020,6 @@
               "min": 11.16,
               "max": 99.78
             },
-            "q_depression_remission": {
-              "n": 388,
-              "mean": 16.8785,
-              "p10": 3.871,
-              "p25": 8.7725,
-              "p50": 14.29,
-              "p75": 22.015,
-              "p90": 31.559,
-              "min": 0.0,
-              "max": 71.79
-            },
-            "q_falls_screen": {
-              "n": 391,
-              "mean": 88.9903,
-              "p10": 77.6,
-              "p25": 85.275,
-              "p50": 91.53,
-              "p75": 95.98,
-              "p90": 98.4,
-              "min": 8.63,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 391,
-              "mean": 68.625,
-              "p10": 53.1,
-              "p25": 61.25,
-              "p50": 70.06,
-              "p75": 76.48,
-              "p90": 84.32,
-              "min": 30.12,
-              "max": 99.22
-            },
-            "q_tobacco_screen": {
-              "n": 391,
-              "mean": 79.9892,
-              "p10": 57.14,
-              "p25": 71.43,
-              "p50": 82.86,
-              "p75": 92.31,
-              "p90": 100.0,
-              "min": 4.35,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 391,
               "mean": 80.9208,
@@ -31838,28 +30030,6 @@
               "p90": 88.8,
               "min": 13.51,
               "max": 94.53
-            },
-            "q_colorectal_screen": {
-              "n": 391,
-              "mean": 77.7898,
-              "p10": 66.17,
-              "p25": 73.67,
-              "p50": 80.23,
-              "p75": 83.995,
-              "p90": 87.57,
-              "min": 17.67,
-              "max": 96.19
-            },
-            "q_statin_therapy": {
-              "n": 388,
-              "mean": 86.6039,
-              "p10": 80.943,
-              "p25": 84.06,
-              "p50": 87.325,
-              "p75": 90.48,
-              "p90": 92.675,
-              "min": 1.56,
-              "max": 100.0
             },
             "q_readmission": {
               "n": 448,
@@ -32536,50 +30706,6 @@
               "min": 20.2,
               "max": 96.82
             },
-            "q_depression_remission": {
-              "n": 21,
-              "mean": 12.1929,
-              "p10": 4.5,
-              "p25": 6.02,
-              "p50": 9.68,
-              "p75": 13.56,
-              "p90": 21.74,
-              "min": 0.0,
-              "max": 50.0
-            },
-            "q_falls_screen": {
-              "n": 21,
-              "mean": 80.2257,
-              "p10": 55.24,
-              "p25": 77.02,
-              "p50": 87.58,
-              "p75": 91.67,
-              "p90": 94.47,
-              "min": 22.36,
-              "max": 95.56
-            },
-            "q_flu_immunization": {
-              "n": 21,
-              "mean": 63.0971,
-              "p10": 53.36,
-              "p25": 55.2,
-              "p50": 64.61,
-              "p75": 70.18,
-              "p90": 72.14,
-              "min": 35.83,
-              "max": 87.45
-            },
-            "q_tobacco_screen": {
-              "n": 21,
-              "mean": 74.3848,
-              "p10": 56.25,
-              "p25": 66.67,
-              "p50": 72.5,
-              "p75": 84.62,
-              "p90": 93.75,
-              "min": 38.1,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 20,
               "mean": 72.8835,
@@ -32590,28 +30716,6 @@
               "p90": 81.571,
               "min": 56.05,
               "max": 85.14
-            },
-            "q_colorectal_screen": {
-              "n": 20,
-              "mean": 69.0855,
-              "p10": 59.34,
-              "p25": 63.79,
-              "p50": 70.195,
-              "p75": 78.865,
-              "p90": 79.88,
-              "min": 42.74,
-              "max": 81.85
-            },
-            "q_statin_therapy": {
-              "n": 21,
-              "mean": 85.6567,
-              "p10": 79.5,
-              "p25": 82.42,
-              "p50": 86.46,
-              "p75": 89.83,
-              "p90": 90.72,
-              "min": 71.84,
-              "max": 95.02
             },
             "q_readmission": {
               "n": 25,
@@ -33281,50 +31385,6 @@
               "min": 15.2,
               "max": 98.2
             },
-            "q_depression_remission": {
-              "n": 117,
-              "mean": 16.7973,
-              "p10": 4.314,
-              "p25": 8.11,
-              "p50": 13.46,
-              "p75": 21.28,
-              "p90": 35.766,
-              "min": 0.0,
-              "max": 64.29
-            },
-            "q_falls_screen": {
-              "n": 117,
-              "mean": 89.4099,
-              "p10": 73.636,
-              "p25": 85.75,
-              "p50": 93.3,
-              "p75": 96.56,
-              "p90": 98.076,
-              "min": 51.8,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 117,
-              "mean": 69.0172,
-              "p10": 54.752,
-              "p25": 60.57,
-              "p50": 69.35,
-              "p75": 77.48,
-              "p90": 82.794,
-              "min": 40.42,
-              "max": 91.55
-            },
-            "q_tobacco_screen": {
-              "n": 117,
-              "mean": 78.7578,
-              "p10": 61.488,
-              "p25": 69.77,
-              "p50": 79.55,
-              "p75": 90.0,
-              "p90": 96.0,
-              "min": 33.33,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 117,
               "mean": 80.1007,
@@ -33335,28 +31395,6 @@
               "p90": 87.678,
               "min": 60.0,
               "max": 92.74
-            },
-            "q_colorectal_screen": {
-              "n": 117,
-              "mean": 76.1832,
-              "p10": 66.54,
-              "p25": 71.81,
-              "p50": 77.39,
-              "p75": 82.1,
-              "p90": 84.564,
-              "min": 55.91,
-              "max": 88.67
-            },
-            "q_statin_therapy": {
-              "n": 117,
-              "mean": 87.1744,
-              "p10": 81.546,
-              "p25": 85.1,
-              "p50": 87.38,
-              "p75": 90.24,
-              "p90": 92.758,
-              "min": 72.13,
-              "max": 95.82
             },
             "q_readmission": {
               "n": 122,
@@ -34026,50 +32064,6 @@
               "min": 52.17,
               "max": 91.13
             },
-            "q_depression_remission": {
-              "n": 9,
-              "mean": 10.6544,
-              "p10": 5.336,
-              "p25": 7.14,
-              "p50": 9.52,
-              "p75": 15.09,
-              "p90": 17.86,
-              "min": 0.0,
-              "max": 18.42
-            },
-            "q_falls_screen": {
-              "n": 9,
-              "mean": 87.57,
-              "p10": 80.52,
-              "p25": 84.08,
-              "p50": 87.5,
-              "p75": 92.34,
-              "p90": 94.244,
-              "min": 77.56,
-              "max": 96.3
-            },
-            "q_flu_immunization": {
-              "n": 9,
-              "mean": 70.4389,
-              "p10": 64.41,
-              "p25": 67.74,
-              "p50": 70.65,
-              "p75": 74.64,
-              "p90": 75.184,
-              "min": 61.13,
-              "max": 76.84
-            },
-            "q_tobacco_screen": {
-              "n": 9,
-              "mean": 75.5678,
-              "p10": 58.902,
-              "p25": 73.68,
-              "p50": 80.36,
-              "p75": 83.33,
-              "p90": 84.868,
-              "min": 52.63,
-              "max": 87.5
-            },
             "q_breast_cancer_screen": {
               "n": 9,
               "mean": 78.4778,
@@ -34080,28 +32074,6 @@
               "p90": 86.316,
               "min": 59.11,
               "max": 87.5
-            },
-            "q_colorectal_screen": {
-              "n": 9,
-              "mean": 77.3456,
-              "p10": 63.808,
-              "p25": 77.87,
-              "p50": 80.94,
-              "p75": 84.81,
-              "p90": 85.06,
-              "min": 55.24,
-              "max": 85.06
-            },
-            "q_statin_therapy": {
-              "n": 9,
-              "mean": 84.1611,
-              "p10": 76.422,
-              "p25": 84.27,
-              "p50": 85.4,
-              "p75": 88.45,
-              "p90": 89.894,
-              "min": 69.79,
-              "max": 92.15
             },
             "q_readmission": {
               "n": 9,
@@ -34771,50 +32743,6 @@
               "min": 57.95,
               "max": 92.98
             },
-            "q_depression_remission": {
-              "n": 10,
-              "mean": 17.409,
-              "p10": 4.364,
-              "p25": 6.0475,
-              "p50": 13.565,
-              "p75": 18.1,
-              "p90": 35.711,
-              "min": 2.33,
-              "max": 57.14
-            },
-            "q_falls_screen": {
-              "n": 10,
-              "mean": 91.822,
-              "p10": 85.699,
-              "p25": 88.6775,
-              "p50": 94.035,
-              "p75": 96.3475,
-              "p90": 98.596,
-              "min": 76.51,
-              "max": 99.01
-            },
-            "q_flu_immunization": {
-              "n": 10,
-              "mean": 73.305,
-              "p10": 66.562,
-              "p25": 68.535,
-              "p50": 73.515,
-              "p75": 75.93,
-              "p90": 81.296,
-              "min": 63.43,
-              "max": 84.41
-            },
-            "q_tobacco_screen": {
-              "n": 10,
-              "mean": 79.434,
-              "p10": 60.616,
-              "p25": 70.785,
-              "p50": 82.8,
-              "p75": 88.195,
-              "p90": 93.79,
-              "min": 58.33,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 10,
               "mean": 80.775,
@@ -34825,28 +32753,6 @@
               "p90": 87.446,
               "min": 61.51,
               "max": 88.85
-            },
-            "q_colorectal_screen": {
-              "n": 10,
-              "mean": 78.28,
-              "p10": 72.263,
-              "p25": 77.6075,
-              "p50": 80.905,
-              "p75": 83.22,
-              "p90": 84.737,
-              "min": 54.92,
-              "max": 84.89
-            },
-            "q_statin_therapy": {
-              "n": 10,
-              "mean": 88.077,
-              "p10": 82.466,
-              "p25": 83.1975,
-              "p50": 88.525,
-              "p75": 91.8125,
-              "p90": 94.302,
-              "min": 82.43,
-              "max": 95.31
             },
             "q_readmission": {
               "n": 10,
@@ -35516,50 +33422,6 @@
               "min": 17.29,
               "max": 99.64
             },
-            "q_depression_remission": {
-              "n": 109,
-              "mean": 17.1989,
-              "p10": 2.616,
-              "p25": 9.59,
-              "p50": 15.79,
-              "p75": 23.33,
-              "p90": 33.33,
-              "min": 0.0,
-              "max": 51.28
-            },
-            "q_falls_screen": {
-              "n": 109,
-              "mean": 88.9547,
-              "p10": 77.352,
-              "p25": 83.42,
-              "p50": 91.75,
-              "p75": 95.56,
-              "p90": 98.138,
-              "min": 46.67,
-              "max": 99.67
-            },
-            "q_flu_immunization": {
-              "n": 109,
-              "mean": 70.3574,
-              "p10": 56.488,
-              "p25": 63.78,
-              "p50": 70.81,
-              "p75": 76.12,
-              "p90": 83.564,
-              "min": 43.86,
-              "max": 96.59
-            },
-            "q_tobacco_screen": {
-              "n": 109,
-              "mean": 77.7976,
-              "p10": 59.32,
-              "p25": 68.75,
-              "p50": 78.05,
-              "p75": 90.0,
-              "p90": 95.358,
-              "min": 42.31,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 109,
               "mean": 80.1082,
@@ -35570,28 +33432,6 @@
               "p90": 89.072,
               "min": 55.65,
               "max": 91.54
-            },
-            "q_colorectal_screen": {
-              "n": 109,
-              "mean": 75.9088,
-              "p10": 60.31,
-              "p25": 71.29,
-              "p50": 77.12,
-              "p75": 82.41,
-              "p90": 86.3,
-              "min": 50.66,
-              "max": 91.22
-            },
-            "q_statin_therapy": {
-              "n": 109,
-              "mean": 86.5984,
-              "p10": 80.864,
-              "p25": 84.36,
-              "p50": 87.67,
-              "p75": 89.73,
-              "p90": 91.548,
-              "min": 65.85,
-              "max": 99.6
             },
             "q_readmission": {
               "n": 117,
@@ -36261,50 +34101,6 @@
               "min": 13.05,
               "max": 98.93
             },
-            "q_depression_remission": {
-              "n": 149,
-              "mean": 16.1394,
-              "p10": 4.968,
-              "p25": 9.09,
-              "p50": 15.0,
-              "p75": 20.83,
-              "p90": 28.132,
-              "min": 0.0,
-              "max": 73.26
-            },
-            "q_falls_screen": {
-              "n": 150,
-              "mean": 90.9883,
-              "p10": 82.205,
-              "p25": 88.435,
-              "p50": 92.925,
-              "p75": 96.09,
-              "p90": 98.041,
-              "min": 54.15,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 150,
-              "mean": 73.2359,
-              "p10": 57.337,
-              "p25": 67.905,
-              "p50": 73.47,
-              "p75": 81.04,
-              "p90": 86.947,
-              "min": 34.0,
-              "max": 100.0
-            },
-            "q_tobacco_screen": {
-              "n": 150,
-              "mean": 81.657,
-              "p10": 63.094,
-              "p25": 72.88,
-              "p50": 83.33,
-              "p75": 93.2525,
-              "p90": 100.0,
-              "min": 24.39,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 150,
               "mean": 81.8496,
@@ -36315,28 +34111,6 @@
               "p90": 90.135,
               "min": 62.33,
               "max": 94.66
-            },
-            "q_colorectal_screen": {
-              "n": 150,
-              "mean": 79.7871,
-              "p10": 70.435,
-              "p25": 75.9425,
-              "p50": 81.77,
-              "p75": 85.0475,
-              "p90": 87.225,
-              "min": 41.81,
-              "max": 93.73
-            },
-            "q_statin_therapy": {
-              "n": 150,
-              "mean": 87.5629,
-              "p10": 82.53,
-              "p25": 84.53,
-              "p50": 88.405,
-              "p75": 91.175,
-              "p90": 92.927,
-              "min": 60.0,
-              "max": 95.2
             },
             "q_readmission": {
               "n": 154,
@@ -37008,50 +34782,6 @@
               "min": 15.2,
               "max": 98.2
             },
-            "q_depression_remission": {
-              "n": 138,
-              "mean": 16.0966,
-              "p10": 4.323,
-              "p25": 7.6575,
-              "p50": 11.955,
-              "p75": 20.0,
-              "p90": 34.044,
-              "min": 0.0,
-              "max": 64.29
-            },
-            "q_falls_screen": {
-              "n": 138,
-              "mean": 88.0123,
-              "p10": 73.483,
-              "p25": 85.1175,
-              "p50": 92.21,
-              "p75": 95.835,
-              "p90": 97.736,
-              "min": 22.36,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 138,
-              "mean": 68.1163,
-              "p10": 54.324,
-              "p25": 60.3175,
-              "p50": 68.2,
-              "p75": 76.5125,
-              "p90": 82.661,
-              "min": 35.83,
-              "max": 91.55
-            },
-            "q_tobacco_screen": {
-              "n": 138,
-              "mean": 78.0923,
-              "p10": 60.0,
-              "p25": 69.23,
-              "p50": 79.17,
-              "p75": 89.8675,
-              "p90": 95.597,
-              "min": 33.33,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 137,
               "mean": 79.0471,
@@ -37062,28 +34792,6 @@
               "p90": 87.032,
               "min": 56.05,
               "max": 92.74
-            },
-            "q_colorectal_screen": {
-              "n": 137,
-              "mean": 75.147,
-              "p10": 64.04,
-              "p25": 70.28,
-              "p50": 76.53,
-              "p75": 81.1,
-              "p90": 84.346,
-              "min": 42.74,
-              "max": 88.67
-            },
-            "q_statin_therapy": {
-              "n": 138,
-              "mean": 86.9435,
-              "p10": 80.569,
-              "p25": 84.6675,
-              "p50": 87.305,
-              "p75": 90.0925,
-              "p90": 92.596,
-              "min": 71.84,
-              "max": 95.82
             },
             "q_readmission": {
               "n": 147,
@@ -37753,50 +35461,6 @@
               "min": 13.05,
               "max": 99.64
             },
-            "q_depression_remission": {
-              "n": 277,
-              "mean": 16.4239,
-              "p10": 3.478,
-              "p25": 9.09,
-              "p50": 15.15,
-              "p75": 21.43,
-              "p90": 31.436,
-              "min": 0.0,
-              "max": 73.26
-            },
-            "q_falls_screen": {
-              "n": 278,
-              "mean": 90.1103,
-              "p10": 80.554,
-              "p25": 86.46,
-              "p50": 92.6,
-              "p75": 95.9375,
-              "p90": 98.084,
-              "min": 46.67,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 278,
-              "mean": 72.0192,
-              "p10": 57.224,
-              "p25": 66.2225,
-              "p50": 72.395,
-              "p75": 78.385,
-              "p90": 85.218,
-              "min": 34.0,
-              "max": 100.0
-            },
-            "q_tobacco_screen": {
-              "n": 278,
-              "mean": 79.8667,
-              "p10": 60.87,
-              "p25": 70.97,
-              "p50": 82.35,
-              "p75": 91.3,
-              "p90": 97.304,
-              "min": 24.39,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 278,
               "mean": 81.019,
@@ -37807,28 +35471,6 @@
               "p90": 89.11,
               "min": 55.65,
               "max": 94.66
-            },
-            "q_colorectal_screen": {
-              "n": 278,
-              "mean": 78.1332,
-              "p10": 65.647,
-              "p25": 73.8125,
-              "p50": 80.225,
-              "p75": 84.35,
-              "p90": 87.182,
-              "min": 41.81,
-              "max": 93.73
-            },
-            "q_statin_therapy": {
-              "n": 278,
-              "mean": 87.0931,
-              "p10": 81.334,
-              "p25": 84.4,
-              "p50": 87.83,
-              "p75": 90.375,
-              "p90": 92.44,
-              "min": 60.0,
-              "max": 99.6
             },
             "q_readmission": {
               "n": 290,
@@ -38500,50 +36142,6 @@
               "min": 13.05,
               "max": 99.64
             },
-            "q_depression_remission": {
-              "n": 189,
-              "mean": 15.194,
-              "p10": 3.534,
-              "p25": 7.27,
-              "p50": 11.82,
-              "p75": 20.0,
-              "p90": 31.346,
-              "min": 0.0,
-              "max": 57.14
-            },
-            "q_falls_screen": {
-              "n": 190,
-              "mean": 91.2067,
-              "p10": 81.709,
-              "p25": 88.7425,
-              "p50": 93.37,
-              "p75": 96.5025,
-              "p90": 98.372,
-              "min": 55.05,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 190,
-              "mean": 70.4965,
-              "p10": 56.001,
-              "p25": 62.7325,
-              "p50": 71.635,
-              "p75": 77.615,
-              "p90": 83.402,
-              "min": 40.42,
-              "max": 97.98
-            },
-            "q_tobacco_screen": {
-              "n": 190,
-              "mean": 78.5153,
-              "p10": 60.783,
-              "p25": 70.0,
-              "p50": 80.395,
-              "p75": 89.29,
-              "p90": 95.24,
-              "min": 33.33,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 190,
               "mean": 81.4251,
@@ -38554,28 +36152,6 @@
               "p90": 88.961,
               "min": 59.28,
               "max": 92.74
-            },
-            "q_colorectal_screen": {
-              "n": 190,
-              "mean": 77.8721,
-              "p10": 68.259,
-              "p25": 73.6925,
-              "p50": 79.89,
-              "p75": 83.58,
-              "p90": 86.411,
-              "min": 42.74,
-              "max": 90.55
-            },
-            "q_statin_therapy": {
-              "n": 190,
-              "mean": 87.0959,
-              "p10": 81.262,
-              "p25": 85.03,
-              "p50": 87.645,
-              "p75": 90.2925,
-              "p90": 92.368,
-              "min": 60.0,
-              "max": 95.2
             },
             "q_readmission": {
               "n": 205,
@@ -39245,50 +36821,6 @@
               "min": 15.2,
               "max": 99.45
             },
-            "q_depression_remission": {
-              "n": 226,
-              "mean": 17.2526,
-              "p10": 4.255,
-              "p25": 9.125,
-              "p50": 15.38,
-              "p75": 22.8475,
-              "p90": 33.33,
-              "min": 0.0,
-              "max": 73.26
-            },
-            "q_falls_screen": {
-              "n": 226,
-              "mean": 87.9074,
-              "p10": 75.83,
-              "p25": 83.4625,
-              "p50": 91.335,
-              "p75": 95.4,
-              "p90": 97.715,
-              "min": 22.36,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 226,
-              "mean": 70.9162,
-              "p10": 55.355,
-              "p25": 65.055,
-              "p50": 71.24,
-              "p75": 78.195,
-              "p90": 85.61,
-              "min": 34.0,
-              "max": 100.0
-            },
-            "q_tobacco_screen": {
-              "n": 226,
-              "mean": 79.9194,
-              "p10": 60.87,
-              "p25": 70.38,
-              "p50": 82.535,
-              "p75": 92.1425,
-              "p90": 100.0,
-              "min": 24.39,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 225,
               "mean": 79.4754,
@@ -39299,28 +36831,6 @@
               "p90": 88.48,
               "min": 55.65,
               "max": 94.66
-            },
-            "q_colorectal_screen": {
-              "n": 225,
-              "mean": 76.5354,
-              "p10": 62.422,
-              "p25": 72.43,
-              "p50": 78.82,
-              "p75": 83.74,
-              "p90": 86.678,
-              "min": 41.81,
-              "max": 93.73
-            },
-            "q_statin_therapy": {
-              "n": 226,
-              "mean": 86.9994,
-              "p10": 81.305,
-              "p25": 84.075,
-              "p50": 87.65,
-              "p75": 90.2475,
-              "p90": 92.76,
-              "min": 65.85,
-              "max": 99.6
             },
             "q_readmission": {
               "n": 232,
@@ -39992,50 +37502,6 @@
               "min": 17.29,
               "max": 91.47
             },
-            "q_depression_remission": {
-              "n": 8,
-              "mean": 15.6475,
-              "p10": 5.226,
-              "p25": 8.445,
-              "p50": 15.145,
-              "p75": 23.42,
-              "p90": 27.74,
-              "min": 1.32,
-              "max": 28.09
-            },
-            "q_falls_screen": {
-              "n": 8,
-              "mean": 93.0437,
-              "p10": 86.773,
-              "p25": 89.5,
-              "p50": 92.415,
-              "p75": 97.025,
-              "p90": 99.728,
-              "min": 86.71,
-              "max": 99.77
-            },
-            "q_flu_immunization": {
-              "n": 8,
-              "mean": 72.9663,
-              "p10": 64.448,
-              "p25": 65.9525,
-              "p50": 73.425,
-              "p75": 76.595,
-              "p90": 82.847,
-              "min": 64.07,
-              "max": 85.08
-            },
-            "q_tobacco_screen": {
-              "n": 8,
-              "mean": 80.8225,
-              "p10": 62.229,
-              "p25": 74.715,
-              "p50": 81.5,
-              "p75": 93.0425,
-              "p90": 96.122,
-              "min": 54.55,
-              "max": 98.18
-            },
             "q_breast_cancer_screen": {
               "n": 8,
               "mean": 84.8775,
@@ -40046,28 +37512,6 @@
               "p90": 90.548,
               "min": 73.86,
               "max": 91.36
-            },
-            "q_colorectal_screen": {
-              "n": 8,
-              "mean": 81.3925,
-              "p10": 73.376,
-              "p25": 77.585,
-              "p50": 83.285,
-              "p75": 85.645,
-              "p90": 87.178,
-              "min": 72.41,
-              "max": 87.22
-            },
-            "q_statin_therapy": {
-              "n": 8,
-              "mean": 85.63,
-              "p10": 80.631,
-              "p25": 83.175,
-              "p50": 86.16,
-              "p75": 88.7,
-              "p90": 91.085,
-              "min": 74.8,
-              "max": 93.22
             },
             "q_readmission": {
               "n": 9,
@@ -40737,50 +38181,6 @@
               "min": 34.49,
               "max": 98.93
             },
-            "q_depression_remission": {
-              "n": 169,
-              "mean": 17.3669,
-              "p10": 4.23,
-              "p25": 9.38,
-              "p50": 15.38,
-              "p75": 24.07,
-              "p90": 32.606,
-              "min": 0.0,
-              "max": 73.26
-            },
-            "q_falls_screen": {
-              "n": 170,
-              "mean": 90.1154,
-              "p10": 77.492,
-              "p25": 87.735,
-              "p50": 93.07,
-              "p75": 96.375,
-              "p90": 97.976,
-              "min": 46.67,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 170,
-              "mean": 71.2923,
-              "p10": 56.779,
-              "p25": 65.585,
-              "p50": 71.58,
-              "p75": 78.7275,
-              "p90": 82.922,
-              "min": 42.27,
-              "max": 100.0
-            },
-            "q_tobacco_screen": {
-              "n": 170,
-              "mean": 78.412,
-              "p10": 59.833,
-              "p25": 69.6775,
-              "p50": 80.54,
-              "p75": 89.425,
-              "p90": 95.728,
-              "min": 33.33,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 169,
               "mean": 80.6991,
@@ -40791,28 +38191,6 @@
               "p90": 88.18,
               "min": 56.05,
               "max": 94.66
-            },
-            "q_colorectal_screen": {
-              "n": 169,
-              "mean": 77.6733,
-              "p10": 67.132,
-              "p25": 73.51,
-              "p50": 79.2,
-              "p75": 83.84,
-              "p90": 85.934,
-              "min": 54.49,
-              "max": 93.73
-            },
-            "q_statin_therapy": {
-              "n": 170,
-              "mean": 87.3929,
-              "p10": 81.951,
-              "p25": 85.3075,
-              "p50": 87.84,
-              "p75": 90.5325,
-              "p90": 92.446,
-              "min": 64.01,
-              "max": 95.16
             },
             "q_readmission": {
               "n": 173,
@@ -41482,50 +38860,6 @@
               "min": 29.52,
               "max": 96.74
             },
-            "q_depression_remission": {
-              "n": 75,
-              "mean": 15.1745,
-              "p10": 4.83,
-              "p25": 7.28,
-              "p50": 11.9,
-              "p75": 19.19,
-              "p90": 26.174,
-              "min": 0.0,
-              "max": 56.25
-            },
-            "q_falls_screen": {
-              "n": 75,
-              "mean": 90.808,
-              "p10": 80.726,
-              "p25": 84.64,
-              "p50": 93.31,
-              "p75": 96.17,
-              "p90": 97.404,
-              "min": 68.65,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 75,
-              "mean": 74.0875,
-              "p10": 64.324,
-              "p25": 69.505,
-              "p50": 72.56,
-              "p75": 77.875,
-              "p90": 84.65,
-              "min": 54.68,
-              "max": 97.98
-            },
-            "q_tobacco_screen": {
-              "n": 75,
-              "mean": 79.8577,
-              "p10": 61.684,
-              "p25": 69.23,
-              "p50": 81.58,
-              "p75": 90.695,
-              "p90": 98.52,
-              "min": 44.44,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 75,
               "mean": 82.4251,
@@ -41536,28 +38870,6 @@
               "p90": 89.246,
               "min": 61.51,
               "max": 92.74
-            },
-            "q_colorectal_screen": {
-              "n": 75,
-              "mean": 79.1599,
-              "p10": 71.454,
-              "p25": 75.34,
-              "p50": 80.0,
-              "p75": 83.56,
-              "p90": 86.644,
-              "min": 54.92,
-              "max": 90.91
-            },
-            "q_statin_therapy": {
-              "n": 75,
-              "mean": 87.4276,
-              "p10": 82.084,
-              "p25": 83.92,
-              "p50": 87.3,
-              "p75": 90.585,
-              "p90": 93.102,
-              "min": 79.42,
-              "max": 95.82
             },
             "q_readmission": {
               "n": 78,
@@ -42227,50 +39539,6 @@
               "min": 33.53,
               "max": 99.64
             },
-            "q_depression_remission": {
-              "n": 30,
-              "mean": 13.9017,
-              "p10": 1.854,
-              "p25": 5.755,
-              "p50": 14.25,
-              "p75": 18.5775,
-              "p90": 22.163,
-              "min": 0.0,
-              "max": 38.46
-            },
-            "q_falls_screen": {
-              "n": 30,
-              "mean": 93.1177,
-              "p10": 88.0,
-              "p25": 90.4675,
-              "p50": 93.775,
-              "p75": 95.84,
-              "p90": 98.881,
-              "min": 83.22,
-              "max": 99.67
-            },
-            "q_flu_immunization": {
-              "n": 30,
-              "mean": 75.388,
-              "p10": 65.211,
-              "p25": 68.195,
-              "p50": 74.895,
-              "p75": 80.92,
-              "p90": 86.27,
-              "min": 60.2,
-              "max": 91.37
-            },
-            "q_tobacco_screen": {
-              "n": 30,
-              "mean": 81.3937,
-              "p10": 73.936,
-              "p25": 75.0,
-              "p50": 80.565,
-              "p75": 87.1625,
-              "p90": 93.849,
-              "min": 42.31,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 30,
               "mean": 83.6823,
@@ -42281,28 +39549,6 @@
               "p90": 89.074,
               "min": 72.16,
               "max": 91.02
-            },
-            "q_colorectal_screen": {
-              "n": 30,
-              "mean": 81.0273,
-              "p10": 74.602,
-              "p25": 77.7275,
-              "p50": 81.92,
-              "p75": 84.1925,
-              "p90": 87.175,
-              "min": 69.44,
-              "max": 87.79
-            },
-            "q_statin_therapy": {
-              "n": 30,
-              "mean": 88.682,
-              "p10": 84.297,
-              "p25": 86.375,
-              "p50": 88.99,
-              "p75": 90.8775,
-              "p90": 92.374,
-              "min": 80.99,
-              "max": 95.31
             },
             "q_readmission": {
               "n": 31,
@@ -42972,50 +40218,6 @@
               "min": 13.05,
               "max": 99.45
             },
-            "q_depression_remission": {
-              "n": 116,
-              "mean": 16.5343,
-              "p10": 4.63,
-              "p25": 7.275,
-              "p50": 14.71,
-              "p75": 20.0,
-              "p90": 33.33,
-              "min": 0.0,
-              "max": 64.29
-            },
-            "q_falls_screen": {
-              "n": 116,
-              "mean": 87.3839,
-              "p10": 73.245,
-              "p25": 83.8675,
-              "p50": 91.13,
-              "p75": 95.16,
-              "p90": 98.42,
-              "min": 22.36,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 116,
-              "mean": 67.178,
-              "p10": 50.21,
-              "p25": 57.2375,
-              "p50": 67.56,
-              "p75": 76.2925,
-              "p90": 85.61,
-              "min": 34.0,
-              "max": 94.85
-            },
-            "q_tobacco_screen": {
-              "n": 116,
-              "mean": 79.2134,
-              "p10": 57.29,
-              "p25": 69.5175,
-              "p50": 83.33,
-              "p75": 92.31,
-              "p90": 100.0,
-              "min": 24.39,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 116,
               "mean": 78.0672,
@@ -43026,28 +40228,6 @@
               "p90": 87.625,
               "min": 55.65,
               "max": 93.26
-            },
-            "q_colorectal_screen": {
-              "n": 116,
-              "mean": 74.6092,
-              "p10": 57.885,
-              "p25": 67.735,
-              "p50": 76.075,
-              "p75": 83.115,
-              "p90": 86.675,
-              "min": 41.81,
-              "max": 92.83
-            },
-            "q_statin_therapy": {
-              "n": 116,
-              "mean": 86.1814,
-              "p10": 79.685,
-              "p25": 83.9775,
-              "p50": 86.675,
-              "p75": 89.565,
-              "p90": 92.33,
-              "min": 60.0,
-              "max": 99.6
             },
             "q_readmission": {
               "n": 128,
@@ -43717,50 +40897,6 @@
               "min": 53.71,
               "max": 91.16
             },
-            "q_depression_remission": {
-              "n": 17,
-              "mean": 13.9676,
-              "p10": 0.0,
-              "p25": 2.94,
-              "p50": 9.09,
-              "p75": 22.41,
-              "p90": 30.646,
-              "min": 0.0,
-              "max": 37.5
-            },
-            "q_falls_screen": {
-              "n": 17,
-              "mean": 81.8665,
-              "p10": 65.766,
-              "p25": 76.68,
-              "p50": 86.68,
-              "p75": 93.43,
-              "p90": 96.65,
-              "min": 30.09,
-              "max": 99.51
-            },
-            "q_flu_immunization": {
-              "n": 17,
-              "mean": 65.1247,
-              "p10": 51.146,
-              "p25": 60.2,
-              "p50": 65.22,
-              "p75": 72.49,
-              "p90": 76.408,
-              "min": 44.67,
-              "max": 83.58
-            },
-            "q_tobacco_screen": {
-              "n": 17,
-              "mean": 81.3624,
-              "p10": 65.002,
-              "p25": 70.97,
-              "p50": 78.57,
-              "p75": 94.87,
-              "p90": 98.182,
-              "min": 55.0,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 17,
               "mean": 75.73,
@@ -43771,28 +40907,6 @@
               "p90": 83.994,
               "min": 60.47,
               "max": 84.52
-            },
-            "q_colorectal_screen": {
-              "n": 17,
-              "mean": 71.5159,
-              "p10": 61.266,
-              "p25": 68.46,
-              "p50": 72.43,
-              "p75": 75.67,
-              "p90": 80.422,
-              "min": 58.06,
-              "max": 81.79
-            },
-            "q_statin_therapy": {
-              "n": 17,
-              "mean": 85.5106,
-              "p10": 75.242,
-              "p25": 84.75,
-              "p50": 88.64,
-              "p75": 89.31,
-              "p90": 91.254,
-              "min": 69.79,
-              "max": 94.31
             },
             "q_readmission": {
               "n": 18,
@@ -44464,50 +41578,6 @@
               "min": 29.52,
               "max": 98.92
             },
-            "q_depression_remission": {
-              "n": 114,
-              "mean": 15.2457,
-              "p10": 2.828,
-              "p25": 7.27,
-              "p50": 12.66,
-              "p75": 20.0,
-              "p90": 29.49,
-              "min": 0.0,
-              "max": 54.55
-            },
-            "q_falls_screen": {
-              "n": 115,
-              "mean": 91.1523,
-              "p10": 80.542,
-              "p25": 88.7,
-              "p50": 93.73,
-              "p75": 95.77,
-              "p90": 97.918,
-              "min": 58.69,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 115,
-              "mean": 72.7748,
-              "p10": 60.138,
-              "p25": 66.905,
-              "p50": 72.43,
-              "p75": 80.96,
-              "p90": 87.772,
-              "min": 42.48,
-              "max": 96.59
-            },
-            "q_tobacco_screen": {
-              "n": 115,
-              "mean": 79.8022,
-              "p10": 60.87,
-              "p25": 69.1,
-              "p50": 82.35,
-              "p75": 91.485,
-              "p90": 100.0,
-              "min": 34.09,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 115,
               "mean": 81.6729,
@@ -44518,28 +41588,6 @@
               "p90": 90.016,
               "min": 55.65,
               "max": 94.66
-            },
-            "q_colorectal_screen": {
-              "n": 115,
-              "mean": 78.58,
-              "p10": 68.414,
-              "p25": 74.51,
-              "p50": 80.82,
-              "p75": 84.505,
-              "p90": 87.504,
-              "min": 50.66,
-              "max": 93.73
-            },
-            "q_statin_therapy": {
-              "n": 115,
-              "mean": 87.101,
-              "p10": 81.484,
-              "p25": 83.99,
-              "p50": 87.79,
-              "p75": 91.13,
-              "p90": 92.902,
-              "min": 64.01,
-              "max": 95.82
             },
             "q_readmission": {
               "n": 123,
@@ -45209,50 +42257,6 @@
               "min": 24.86,
               "max": 99.64
             },
-            "q_depression_remission": {
-              "n": 93,
-              "mean": 16.132,
-              "p10": 2.404,
-              "p25": 6.0,
-              "p50": 13.64,
-              "p75": 22.5,
-              "p90": 34.848,
-              "min": 0.0,
-              "max": 73.26
-            },
-            "q_falls_screen": {
-              "n": 93,
-              "mean": 89.7916,
-              "p10": 74.928,
-              "p25": 86.89,
-              "p50": 93.29,
-              "p75": 96.57,
-              "p90": 98.522,
-              "min": 46.67,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 93,
-              "mean": 70.676,
-              "p10": 54.716,
-              "p25": 61.18,
-              "p50": 71.94,
-              "p75": 78.57,
-              "p90": 84.708,
-              "min": 42.16,
-              "max": 97.98
-            },
-            "q_tobacco_screen": {
-              "n": 93,
-              "mean": 82.0184,
-              "p10": 64.142,
-              "p25": 71.79,
-              "p50": 83.33,
-              "p75": 93.02,
-              "p90": 99.428,
-              "min": 33.33,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 93,
               "mean": 80.556,
@@ -45263,28 +42267,6 @@
               "p90": 89.026,
               "min": 60.0,
               "max": 92.31
-            },
-            "q_colorectal_screen": {
-              "n": 93,
-              "mean": 76.3547,
-              "p10": 63.636,
-              "p25": 70.57,
-              "p50": 77.68,
-              "p75": 82.33,
-              "p90": 86.334,
-              "min": 55.81,
-              "max": 91.22
-            },
-            "q_statin_therapy": {
-              "n": 93,
-              "mean": 87.5716,
-              "p10": 81.056,
-              "p25": 85.11,
-              "p50": 88.0,
-              "p75": 90.81,
-              "p90": 92.602,
-              "min": 70.52,
-              "max": 99.6
             },
             "q_readmission": {
               "n": 93,
@@ -45954,50 +42936,6 @@
               "min": 15.2,
               "max": 98.93
             },
-            "q_depression_remission": {
-              "n": 166,
-              "mean": 17.2414,
-              "p10": 5.26,
-              "p25": 9.475,
-              "p50": 15.235,
-              "p75": 21.7,
-              "p90": 33.33,
-              "min": 0.0,
-              "max": 64.29
-            },
-            "q_falls_screen": {
-              "n": 166,
-              "mean": 89.1893,
-              "p10": 77.235,
-              "p25": 84.6525,
-              "p50": 91.38,
-              "p75": 96.3,
-              "p90": 98.145,
-              "min": 30.09,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 166,
-              "mean": 69.918,
-              "p10": 55.4,
-              "p25": 64.66,
-              "p50": 70.865,
-              "p75": 76.2925,
-              "p90": 82.47,
-              "min": 34.0,
-              "max": 91.75
-            },
-            "q_tobacco_screen": {
-              "n": 166,
-              "mean": 78.7472,
-              "p10": 60.99,
-              "p25": 69.57,
-              "p50": 80.925,
-              "p75": 89.29,
-              "p90": 95.445,
-              "min": 24.39,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 165,
               "mean": 80.1425,
@@ -46008,28 +42946,6 @@
               "p90": 87.702,
               "min": 60.35,
               "max": 92.74
-            },
-            "q_colorectal_screen": {
-              "n": 165,
-              "mean": 77.0673,
-              "p10": 66.7,
-              "p25": 72.98,
-              "p50": 78.6,
-              "p75": 83.57,
-              "p90": 86.062,
-              "min": 41.81,
-              "max": 90.37
-            },
-            "q_statin_therapy": {
-              "n": 166,
-              "mean": 87.0804,
-              "p10": 81.755,
-              "p25": 85.07,
-              "p50": 87.675,
-              "p75": 90.1925,
-              "p90": 92.32,
-              "min": 60.0,
-              "max": 95.16
             },
             "q_readmission": {
               "n": 173,
@@ -46699,50 +43615,6 @@
               "min": 13.05,
               "max": 96.82
             },
-            "q_depression_remission": {
-              "n": 42,
-              "mean": 15.9619,
-              "p10": 4.768,
-              "p25": 9.2675,
-              "p50": 13.33,
-              "p75": 19.7625,
-              "p90": 27.558,
-              "min": 0.0,
-              "max": 50.0
-            },
-            "q_falls_screen": {
-              "n": 42,
-              "mean": 84.7095,
-              "p10": 74.713,
-              "p25": 81.6275,
-              "p50": 88.695,
-              "p75": 93.2675,
-              "p90": 94.443,
-              "min": 22.36,
-              "max": 98.98
-            },
-            "q_flu_immunization": {
-              "n": 42,
-              "mean": 68.4055,
-              "p10": 54.945,
-              "p25": 61.1375,
-              "p50": 68.29,
-              "p75": 75.925,
-              "p90": 84.341,
-              "min": 35.83,
-              "max": 100.0
-            },
-            "q_tobacco_screen": {
-              "n": 42,
-              "mean": 73.8733,
-              "p10": 50.0,
-              "p25": 68.7075,
-              "p50": 74.245,
-              "p75": 87.875,
-              "p90": 95.28,
-              "min": 31.43,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 42,
               "mean": 77.265,
@@ -46753,28 +43625,6 @@
               "p90": 86.875,
               "min": 56.05,
               "max": 90.84
-            },
-            "q_colorectal_screen": {
-              "n": 42,
-              "mean": 75.2945,
-              "p10": 60.419,
-              "p25": 68.345,
-              "p50": 78.66,
-              "p75": 83.92,
-              "p90": 85.167,
-              "min": 54.49,
-              "max": 87.17
-            },
-            "q_statin_therapy": {
-              "n": 42,
-              "mean": 85.5707,
-              "p10": 80.819,
-              "p25": 82.95,
-              "p50": 85.53,
-              "p75": 88.975,
-              "p90": 91.062,
-              "min": 71.84,
-              "max": 95.02
             },
             "q_readmission": {
               "n": 48,
@@ -47446,50 +44296,6 @@
               "min": 13.05,
               "max": 99.64
             },
-            "q_depression_remission": {
-              "n": 415,
-              "mean": 16.3151,
-              "p10": 3.766,
-              "p25": 8.265,
-              "p50": 14.47,
-              "p75": 21.37,
-              "p90": 32.56,
-              "min": 0.0,
-              "max": 73.26
-            },
-            "q_falls_screen": {
-              "n": 416,
-              "mean": 89.4143,
-              "p10": 77.08,
-              "p25": 85.7275,
-              "p50": 92.36,
-              "p75": 95.9325,
-              "p90": 98.0,
-              "min": 22.36,
-              "max": 100.0
-            },
-            "q_flu_immunization": {
-              "n": 416,
-              "mean": 70.7245,
-              "p10": 55.535,
-              "p25": 64.1,
-              "p50": 71.445,
-              "p75": 77.9175,
-              "p90": 84.275,
-              "min": 34.0,
-              "max": 100.0
-            },
-            "q_tobacco_screen": {
-              "n": 416,
-              "mean": 79.2781,
-              "p10": 60.87,
-              "p25": 70.0,
-              "p50": 81.605,
-              "p75": 90.91,
-              "p90": 97.1,
-              "min": 24.39,
-              "max": 100.0
-            },
             "q_breast_cancer_screen": {
               "n": 415,
               "mean": 80.368,
@@ -47500,28 +44306,6 @@
               "p90": 88.65,
               "min": 55.65,
               "max": 94.66
-            },
-            "q_colorectal_screen": {
-              "n": 415,
-              "mean": 77.1474,
-              "p10": 64.388,
-              "p25": 72.65,
-              "p50": 79.04,
-              "p75": 83.595,
-              "p90": 86.6,
-              "min": 41.81,
-              "max": 93.73
-            },
-            "q_statin_therapy": {
-              "n": 416,
-              "mean": 87.0435,
-              "p10": 81.28,
-              "p25": 84.42,
-              "p50": 87.645,
-              "p75": 90.2675,
-              "p90": 92.47,
-              "min": 60.0,
-              "max": 99.6
             },
             "q_readmission": {
               "n": 437,
@@ -47650,7 +44434,7 @@
       }
     }
   },
-  "generated_at": "2026-12-03T17:51:32.376385+00:00",
+  "generated_at": "2026-12-04T19:23:15.189130+00:00",
   "data_vintage": "PY2025 PUF 2026-11-19 \u00b7 PY2024 PUF revised 2026-07-17 \u00b7 PY2023 PUF",
   "metric_definitions": [
     {
@@ -48218,50 +45002,6 @@
       "family": "quality"
     },
     {
-      "key": "q_depression_remission",
-      "label": "Depression Remission at Twelve Months",
-      "variants": [
-        "QualityID_370"
-      ],
-      "domain": "Behavioral health",
-      "higher_is_better": true,
-      "description": "Percent of patients with depression who reached remission at twelve months.",
-      "family": "quality"
-    },
-    {
-      "key": "q_falls_screen",
-      "label": "Falls: Screening for Future Fall Risk",
-      "variants": [
-        "QualityID_318"
-      ],
-      "domain": "Preventive care",
-      "higher_is_better": true,
-      "description": "Percent of patients aged 65+ screened for future fall risk.",
-      "family": "quality"
-    },
-    {
-      "key": "q_flu_immunization",
-      "label": "Preventive Care: Influenza Immunization",
-      "variants": [
-        "QualityID_110"
-      ],
-      "domain": "Preventive care",
-      "higher_is_better": true,
-      "description": "Percent of patients who received an influenza immunization.",
-      "family": "quality"
-    },
-    {
-      "key": "q_tobacco_screen",
-      "label": "Tobacco Use: Screening and Cessation Intervention",
-      "variants": [
-        "QualityID_226"
-      ],
-      "domain": "Preventive care",
-      "higher_is_better": true,
-      "description": "Percent of patients screened for tobacco use who received cessation intervention if needed.",
-      "family": "quality"
-    },
-    {
       "key": "q_breast_cancer_screen",
       "label": "Breast Cancer Screening",
       "variants": [
@@ -48273,28 +45013,6 @@
       "domain": "Cancer screening",
       "higher_is_better": true,
       "description": "Percent of eligible women who had a screening mammogram. Reported through the CMS Web Interface through PY2024 (women 50\u201374); from PY2025 reported as an eCQM, MIPS CQM or Medicare CQM, and CMS's PY2025 definition covers women 40\u201374.",
-      "family": "quality"
-    },
-    {
-      "key": "q_colorectal_screen",
-      "label": "Colorectal Cancer Screening",
-      "variants": [
-        "QualityID_113"
-      ],
-      "domain": "Cancer screening",
-      "higher_is_better": true,
-      "description": "Percent of patients aged 45-75 screened for colorectal cancer.",
-      "family": "quality"
-    },
-    {
-      "key": "q_statin_therapy",
-      "label": "Statin Therapy for CVD Prevention/Treatment",
-      "variants": [
-        "QualityID_438"
-      ],
-      "domain": "Chronic disease",
-      "higher_is_better": true,
-      "description": "Percent of eligible patients prescribed or on statin therapy.",
       "family": "quality"
     },
     {

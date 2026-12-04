@@ -1,6 +1,6 @@
 {
   "data_vintage": "PY2025 PUF 2026-11-19 \u00b7 PY2024 PUF revised 2026-07-17 \u00b7 PY2023 PUF",
-  "build_id": "2026-12-03 17:51 UTC",
+  "build_id": "2026-12-04 19:23 UTC",
   "metric_definitions": [
     {
       "key": "savings_rate",
@@ -641,50 +641,6 @@
       "family": "quality"
     },
     {
-      "key": "q_depression_remission",
-      "label": "Depression Remission at Twelve Months",
-      "variants": [
-        "QualityID_370"
-      ],
-      "domain": "Behavioral health",
-      "higher_is_better": true,
-      "description": "Percent of patients with depression who reached remission at twelve months.",
-      "family": "quality"
-    },
-    {
-      "key": "q_falls_screen",
-      "label": "Falls: Screening for Future Fall Risk",
-      "variants": [
-        "QualityID_318"
-      ],
-      "domain": "Preventive care",
-      "higher_is_better": true,
-      "description": "Percent of patients aged 65+ screened for future fall risk.",
-      "family": "quality"
-    },
-    {
-      "key": "q_flu_immunization",
-      "label": "Preventive Care: Influenza Immunization",
-      "variants": [
-        "QualityID_110"
-      ],
-      "domain": "Preventive care",
-      "higher_is_better": true,
-      "description": "Percent of patients who received an influenza immunization.",
-      "family": "quality"
-    },
-    {
-      "key": "q_tobacco_screen",
-      "label": "Tobacco Use: Screening and Cessation Intervention",
-      "variants": [
-        "QualityID_226"
-      ],
-      "domain": "Preventive care",
-      "higher_is_better": true,
-      "description": "Percent of patients screened for tobacco use who received cessation intervention if needed.",
-      "family": "quality"
-    },
-    {
       "key": "q_breast_cancer_screen",
       "label": "Breast Cancer Screening",
       "variants": [
@@ -696,28 +652,6 @@
       "domain": "Cancer screening",
       "higher_is_better": true,
       "description": "Percent of eligible women who had a screening mammogram. Reported through the CMS Web Interface through PY2024 (women 50\u201374); from PY2025 reported as an eCQM, MIPS CQM or Medicare CQM, and CMS's PY2025 definition covers women 40\u201374.",
-      "family": "quality"
-    },
-    {
-      "key": "q_colorectal_screen",
-      "label": "Colorectal Cancer Screening",
-      "variants": [
-        "QualityID_113"
-      ],
-      "domain": "Cancer screening",
-      "higher_is_better": true,
-      "description": "Percent of patients aged 45-75 screened for colorectal cancer.",
-      "family": "quality"
-    },
-    {
-      "key": "q_statin_therapy",
-      "label": "Statin Therapy for CVD Prevention/Treatment",
-      "variants": [
-        "QualityID_438"
-      ],
-      "domain": "Chronic disease",
-      "higher_is_better": true,
-      "description": "Percent of eligible patients prescribed or on statin therapy.",
       "family": "quality"
     },
     {
@@ -848,11 +782,11 @@
     "final_adj": "FinalAdj is the adjustment CMS reports applying in FinalAdjCat: RegAdj for a Regional Adjustment, PriorSavAdj for a Prior Savings Adjustment, PopulationAdj for a Population Adjustment (new in PY2025), otherwise 0. For agreements starting in 2024 or later this is the largest positive of the three, which holds for every PY2024 and PY2025 ACO; earlier agreements always receive the regional adjustment, even when it is negative. PY2023 did not publish FinalAdjCat, so it is left blank for that year.",
     "rate_scale": "From PY2025 CMS publishes the savings rate, minimum savings rate, quality score, final sharing and loss rates, dual-eligible % and long-term institutionalized % as proportions (0.0427). They are multiplied by 100 at build time so every year is on the same 0-100 percent scale.",
     "pc_flex": "From PY2025 the file flags ACOs in the ACO PC Flex Model (PC_FLEX_ACO). For them, FINAL_STLMNT_ADJ is the Final Total PC Flex Settlement Adjustment added to the original shared savings payment or owed losses, and EarnSaveLoss_FLEX is the final amount after it. Shared savings rankings use EarnSaveLoss, which excludes the adjustment, so every ACO is ranked on the same basis.",
-    "quality_coalescing": "Measures reported through multiple mechanisms (Web Interface, eCQM, MIPS CQM, Medicare CQM) are coalesced to a single value; the file carries one rate per ACO per measure, from its highest-scoring measure set. Rates are compared only among ACOs that used the same method. CMS retired the Web Interface for PY2025 and Breast Cancer Screening (112) moved to the eCQM / MIPS CQM / Medicare CQM methods. Measure 484 (admissions for multiple chronic conditions) is not in the PY2025 file and is no longer shown.",
+    "quality_coalescing": "Measures reported through multiple mechanisms (Web Interface, eCQM, MIPS CQM, Medicare CQM) are coalesced to a single value; the file carries one rate per ACO per measure, from its highest-scoring measure set. Rates are compared only among ACOs that used the same method. CMS retired the Web Interface for PY2025 and Breast Cancer Screening (112) moved to the eCQM / MIPS CQM / Medicare CQM methods. Measures not in the PY2025 file are left out of every year: Measure 484 and the Web Interface-only measures 318, 110, 226, 113, 438 and 370.",
     "inverse_measures": "HbA1c poor control, readmissions, and MCC admission rates are inverse: a lower value is better performance. Percentile ranks are reported on the raw value; presentation layers invert the language.",
     "by3_vintage": "BY3 is the year before the current agreement period start, so the gap between BY3 and the performance year varies from one to six years across ACOs. Because both BY3-anchored ratios accumulate drift over that gap (PY2024 median expense trend: 1.07 at a one-year gap versus 1.19 at three years), those two metrics are always ranked only against ACOs in the selected cohort that share the same BY3 vintage. Other metrics are ranked against the whole cohort unless the reader turns on 'Same BY3 vintage only', which narrows every comparison the same way.",
     "quality_cliff": "MSSP quality is a threshold, not a slider. Met_QPS determines eligibility for the track's full sharing rate; ACOs missing it fall to the alternative standard and a reduced scaled rate. Median final share rate for ACOs meeting the standard versus not: 75.0 versus 34.8 percent in PY2025, 50.0 versus 30.6 percent in PY2024.",
-    "regional_peers": "Peer set = all ACOs sharing at least one service-area state, from the PY2024 ACO Participants file. Ranks are computed exactly from peer raw values. ACOs new in PY2025 are not in that file, so they have no regional peers until a PY2025 Participants file is added."
+    "regional_peers": "Peer set = all ACOs sharing at least one service-area state, from that year's ACO Participants file (PY2025 or PY2024; PY2023 uses PY2024's). ACOs a year's file doesn't list take their service area from the nearest other year. Ranks are computed exactly from peer raw values."
   },
   "sources": {
     "performance": "https://data.cms.gov/medicare-shared-savings-program/performance-year-financial-and-quality-results",
@@ -860,14 +794,7 @@
     "data_dictionary": "https://data.cms.gov/resources/performance-year-financial-and-quality-results-data-dictionary"
   },
   "unavailable_by_year": {
-    "PY2025": [
-      "q_colorectal_screen",
-      "q_depression_remission",
-      "q_falls_screen",
-      "q_flu_immunization",
-      "q_statin_therapy",
-      "q_tobacco_screen"
-    ],
+    "PY2025": [],
     "PY2024": [
       "pop_adj"
     ],

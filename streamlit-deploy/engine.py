@@ -14,7 +14,7 @@ Entry points:
     benchmark_aco(aco_id)                 full financial benchmark report
     benchmark_synthetic(values, filters)  benchmark user-supplied numbers
     quality_profile(aco_id, cohort)       ranked quality strengths & gaps
-    regional_peers(aco_id)                peer ACO ids sharing a service area
+    regional_peers(aco_id, year)          peer ACO ids sharing a service area
 """
 from __future__ import annotations
 
@@ -56,13 +56,14 @@ def aco_index() -> dict:
     return aco_index._c
 
 
-def aco_states() -> dict:
+def aco_states(performance_year: int | None = None) -> dict:
+    """aco_id -> service-area states as listed for that performance year."""
     if not hasattr(aco_states, "_c"):
         try:
             aco_states._c = _load_json(ACO_STATES_PATH)
         except FileNotFoundError:
             aco_states._c = {}
-    return aco_states._c
+    return aco_states._c.get(f"PY{performance_year or LATEST_YEAR}", {})
 
 
 def meta() -> dict:
@@ -132,9 +133,9 @@ def cohort_labels_for_row(row: dict) -> dict:
 # ---------------------------------------------------------------------------
 # Regional peering
 # ---------------------------------------------------------------------------
-def regional_peers(aco_id: str) -> list[str]:
+def regional_peers(aco_id: str, performance_year: int | None = None) -> list[str]:
     """ACO ids sharing at least one service-area state (excludes self)."""
-    states_map = aco_states()
+    states_map = aco_states(performance_year)
     mine = set(states_map.get(aco_id, []))
     if not mine:
         return []
@@ -142,8 +143,8 @@ def regional_peers(aco_id: str) -> list[str]:
             if aid != aco_id and mine.intersection(sts)]
 
 
-def regional_label(aco_id: str) -> str:
-    sts = aco_states().get(aco_id, [])
+def regional_label(aco_id: str, performance_year: int | None = None) -> str:
+    sts = aco_states(performance_year).get(aco_id, [])
     if not sts:
         return "Regional peers"
     shown = ", ".join(sts[:4]) + ("…" if len(sts) > 4 else "")
@@ -255,10 +256,10 @@ def get_aco(aco_id: str, performance_year: int = LATEST_YEAR) -> dict | None:
 
 
 def _peer_rows(cohort_name: str, cohort_value, rows: list[dict],
-               subject_id: str | None = None) -> list[dict]:
+               subject_id: str | None = None, performance_year: int | None = None) -> list[dict]:
     """Rows belonging to a cohort. 'regional' is handled specially."""
     if cohort_name == "regional":
-        peers = set(regional_peers(subject_id or ""))
+        peers = set(regional_peers(subject_id or "", performance_year))
         return [r for r in rows if r.get("ACO_ID") in peers]
     if cohort_name == "all":
         return rows
@@ -280,14 +281,15 @@ def _same_vintage(peers: list[dict], row: dict) -> list[dict]:
     return [p for p in peers if p.get("by3_vintage") == v] if v else peers
 
 
-def _group_peers(row: dict, aco_id: str, cohort: str,
-                 rows: list[dict]) -> tuple[str, str, list[dict]]:
+def _group_peers(row: dict, aco_id: str, cohort: str, rows: list[dict],
+                 performance_year: int) -> tuple[str, str, list[dict]]:
     """Resolve the ACO's group within `cohort`; falls back to all ACOs if it has none."""
-    cvalue = (regional_label(aco_id) if cohort == "regional"
+    cvalue = (regional_label(aco_id, performance_year) if cohort == "regional"
               else cohort_labels_for_row(row).get(cohort))
     if cohort != "regional" and not cvalue:
         cohort, cvalue = "all", "All ACOs"
-    return cohort, cvalue, _peer_rows(cohort, cvalue, rows, subject_id=aco_id)
+    return cohort, cvalue, _peer_rows(cohort, cvalue, rows, subject_id=aco_id,
+                                      performance_year=performance_year)
 
 
 def cohort_sizes(aco_id: str, performance_year: int = LATEST_YEAR) -> dict[str, tuple[str, int, int]]:
@@ -297,12 +299,13 @@ def cohort_sizes(aco_id: str, performance_year: int = LATEST_YEAR) -> dict[str, 
         return {}
     rows = aco_index().get(f"PY{performance_year}", [])
     groups = [(name, value) for name, value in cohort_labels_for_row(row).items() if value]
-    sts = aco_states().get(aco_id, [])
+    sts = aco_states(performance_year).get(aco_id, [])
     if sts:
         groups.append(("regional", ", ".join(sts[:4]) + ("…" if len(sts) > 4 else "")))
     out = {}
     for name, value in groups:
-        peers = _peer_rows(name, value, rows, subject_id=aco_id)
+        peers = _peer_rows(name, value, rows, subject_id=aco_id,
+                           performance_year=performance_year)
         out[name] = (value, len(peers), len(_same_vintage(peers, row)))
     return out
 
@@ -340,9 +343,11 @@ def benchmark_aco(aco_id: str, performance_year: int = LATEST_YEAR,
     labels = cohort_labels_for_row(row)
 
     cohort_specs = [(k, v) for k, v in labels.items() if v]
-    if include_regional and regional_peers(aco_id):
-        cohort_specs.append(("regional", regional_label(aco_id)))
-    peers_by_cohort = {c: _peer_rows(c, v, rows, subject_id=aco_id) for c, v in cohort_specs}
+    if include_regional and regional_peers(aco_id, performance_year):
+        cohort_specs.append(("regional", regional_label(aco_id, performance_year)))
+    peers_by_cohort = {c: _peer_rows(c, v, rows, subject_id=aco_id,
+                                     performance_year=performance_year)
+                       for c, v in cohort_specs}
 
     metric_results = {}
     for key, mdef in METRIC_DEFS.items():
@@ -367,7 +372,7 @@ def benchmark_aco(aco_id: str, performance_year: int = LATEST_YEAR,
             "risk_model": labels["risk_model"], "size_band": labels["size_band"],
             "n_beneficiaries": row.get("N_AB"),
             "final_adj_type": row.get("final_adj_type"),
-            "service_area": aco_states().get(aco_id, []),
+            "service_area": aco_states(performance_year).get(aco_id, []),
             "regional_peer_n": len(peers_by_cohort.get("regional", [])),
             "by3_year": row.get("by3_year"),
             "by3_vintage": row.get("by3_vintage"),
@@ -417,7 +422,7 @@ def shared_savings(aco_id: str, performance_year: int = LATEST_YEAR, cohort: str
     if not row:
         return None
     rows = aco_index().get(f"PY{performance_year}", [])
-    cohort, cvalue, peers = _group_peers(row, aco_id, cohort, rows)
+    cohort, cvalue, peers = _group_peers(row, aco_id, cohort, rows, performance_year)
     if vintage_only:
         peers = _same_vintage(peers, row)
 
@@ -491,7 +496,7 @@ def quality_profile(aco_id: str, cohort: str = "track", performance_year: int = 
         return None
     rows = aco_index().get(f"PY{performance_year}", [])
     labels = cohort_labels_for_row(row)
-    cohort, cvalue, peers = _group_peers(row, aco_id, cohort, rows)
+    cohort, cvalue, peers = _group_peers(row, aco_id, cohort, rows, performance_year)
     if vintage_only:
         peers = _same_vintage(peers, row)
 
@@ -555,7 +560,7 @@ def expense_profile(aco_id: str, cohort: str = "track", performance_year: int = 
         return None
     rows = aco_index().get(f"PY{performance_year}", [])
     labels = cohort_labels_for_row(row)
-    cohort, cvalue, group = _group_peers(row, aco_id, cohort, rows)
+    cohort, cvalue, group = _group_peers(row, aco_id, cohort, rows, performance_year)
     vintage_peers = _same_vintage(group, row)
     peers = vintage_peers if vintage_only else group
 

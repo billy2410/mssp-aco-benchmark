@@ -19,7 +19,7 @@ Outputs (core/data/):
     aco_data.sqlite     full per-ACO records
     aco_index.json      slim per-ACO records incl. derived KPIs + quality
     cohort_stats.json   percentile tables per metric x cohort
-    aco_states.json     aco_id -> [service-area states]  (regional peering)
+    aco_states.json     PY -> aco_id -> [service-area states]  (regional peering)
     meta.json           metric + measure definitions, provenance
 
 Run:
@@ -49,7 +49,11 @@ YEAR_FILES = {
     2024: ["PY2024_ACO_Results_revised.csv", "PY2024_ACO_Results.csv"],
     2023: ["PY2023_ACO_Results.csv"],
 }
-PARTICIPANTS_FILE = "PY2024_Participants.csv"
+# ACO Participants file per year, for regional peers. Each performance year uses its own
+# file and falls back to the nearest other year for ACOs it doesn't list (there is no
+# PY2023 file, so PY2023 uses PY2024's). PY2025_Participants.csv keeps only aco_id /
+# aco_name / aco_service_area from the CMS file (no contact details).
+PARTICIPANTS_FILES = {2025: "PY2025_Participants.csv", 2024: "PY2024_Participants.csv"}
 
 DATA_VINTAGE = "PY2025 PUF 2026-11-19 · PY2024 PUF revised 2026-07-17 · PY2023 PUF"
 
@@ -270,18 +274,6 @@ QUALITY_MEASURES = [
      ["QualityID_134_WI", "QualityID_134_eCQM", "QualityID_134_MIPSCQM", "QualityID_134_MedicareCQM"],
      "Behavioral health", True,
      "Percent of patients screened for depression with a documented follow-up plan."),
-    ("q_depression_remission", "Depression Remission at Twelve Months",
-     ["QualityID_370"], "Behavioral health", True,
-     "Percent of patients with depression who reached remission at twelve months."),
-    ("q_falls_screen", "Falls: Screening for Future Fall Risk",
-     ["QualityID_318"], "Preventive care", True,
-     "Percent of patients aged 65+ screened for future fall risk."),
-    ("q_flu_immunization", "Preventive Care: Influenza Immunization",
-     ["QualityID_110"], "Preventive care", True,
-     "Percent of patients who received an influenza immunization."),
-    ("q_tobacco_screen", "Tobacco Use: Screening and Cessation Intervention",
-     ["QualityID_226"], "Preventive care", True,
-     "Percent of patients screened for tobacco use who received cessation intervention if needed."),
     # Web Interface through PY2024; from PY2025 one of the eCQM / MIPS CQM / Medicare CQM
     # measures, so (like 001, 134, 236) it is compared only within the same reporting method.
     ("q_breast_cancer_screen", "Breast Cancer Screening",
@@ -290,12 +282,8 @@ QUALITY_MEASURES = [
      "Percent of eligible women who had a screening mammogram. Reported through the CMS Web "
      "Interface through PY2024 (women 50–74); from PY2025 reported as an eCQM, MIPS CQM or "
      "Medicare CQM, and CMS's PY2025 definition covers women 40–74."),
-    ("q_colorectal_screen", "Colorectal Cancer Screening",
-     ["QualityID_113"], "Cancer screening", True,
-     "Percent of patients aged 45-75 screened for colorectal cancer."),
-    ("q_statin_therapy", "Statin Therapy for CVD Prevention/Treatment",
-     ["QualityID_438"], "Chronic disease", True,
-     "Percent of eligible patients prescribed or on statin therapy."),
+    # Web Interface-only measures CMS no longer reports from PY2025 (318, 110, 226, 113,
+    # 438, 370) and Measure 484, absent from the PY2025 file, are left out of every year.
     ("q_readmission", "All-Cause Unplanned Readmission (HWR)",
      ["Measure_479"], "Utilization outcomes", False,
      "Risk-standardized, hospital-wide, 30-day all-cause unplanned readmission rate. "
@@ -669,19 +657,25 @@ def add_quality_measures(df: pd.DataFrame) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 # Regional peering
 # ---------------------------------------------------------------------------
-def build_aco_states(participants_path: Path) -> dict[str, list[str]]:
-    """aco_id -> sorted list of service-area state codes."""
-    if not participants_path.exists():
-        print(f"  WARN: {participants_path.name} not found — regional peering disabled.")
-        return {}
-    part = pd.read_csv(participants_path, low_memory=False)
-    slim = part[["aco_id", "aco_service_area"]].drop_duplicates("aco_id")
+def build_aco_states(participants_paths: list[Path]) -> dict[str, list[str]]:
+    """aco_id -> sorted list of service-area state codes, from the newest file listing it."""
     out: dict[str, list[str]] = {}
-    for _, row in slim.iterrows():
-        raw = str(row["aco_service_area"] or "")
-        states = sorted({s.strip().upper() for s in raw.split(",") if s.strip() and s.strip().lower() != "nan"})
-        if states:
-            out[str(row["aco_id"]).strip()] = states
+    for participants_path in participants_paths:
+        if not participants_path.exists():
+            print(f"  WARN: {participants_path.name} not found — skipped.")
+            continue
+        part = pd.read_csv(participants_path, low_memory=False)
+        slim = part[["aco_id", "aco_service_area"]].drop_duplicates("aco_id")
+        added = 0
+        for _, row in slim.iterrows():
+            aid = str(row["aco_id"]).strip()
+            raw = str(row["aco_service_area"] or "")
+            states = sorted({s.strip().upper() for s in raw.split(",")
+                             if s.strip() and s.strip().lower() != "nan"})
+            if states and aid not in out:
+                out[aid] = states
+                added += 1
+        print(f"  {participants_path.name}: {added} ACOs")
     return out
 
 
@@ -795,8 +789,8 @@ def build_meta() -> dict:
                 "ACO per measure, from its highest-scoring measure set. Rates are compared only "
                 "among ACOs that used the same method. CMS retired the Web Interface for PY2025 "
                 "and Breast Cancer Screening (112) moved to the eCQM / MIPS CQM / Medicare CQM "
-                "methods. Measure 484 (admissions for multiple chronic conditions) is not in "
-                "the PY2025 file and is no longer shown.",
+                "methods. Measures not in the PY2025 file are left out of every year: Measure "
+                "484 and the Web Interface-only measures 318, 110, 226, 113, 438 and 370.",
             "inverse_measures":
                 "HbA1c poor control, readmissions, and MCC admission rates are inverse: a lower "
                 "value is better performance. Percentile ranks are reported on the raw value; "
@@ -815,10 +809,10 @@ def build_meta() -> dict:
                 "reduced scaled rate. Median final share rate for ACOs meeting the standard versus "
                 "not: 75.0 versus 34.8 percent in PY2025, 50.0 versus 30.6 percent in PY2024.",
             "regional_peers":
-                "Peer set = all ACOs sharing at least one service-area state, from the PY2024 "
-                "ACO Participants file. Ranks are computed exactly from peer raw values. ACOs "
-                "new in PY2025 are not in that file, so they have no regional peers until a "
-                "PY2025 Participants file is added.",
+                "Peer set = all ACOs sharing at least one service-area state, from that year's "
+                "ACO Participants file (PY2025 or PY2024; PY2023 uses PY2024's). ACOs a year's "
+                "file doesn't list take their service area from the nearest other year. Ranks "
+                "are computed exactly from peer raw values.",
         },
         "sources": {
             "performance": "https://data.cms.gov/medicare-shared-savings-program/performance-year-financial-and-quality-results",
@@ -877,9 +871,12 @@ def main():
         print(f"    PY{latest} {k}: {frames[latest][k].notna().sum()}/{len(frames[latest])} populated")
 
     print("Building regional peer map...")
-    aco_states = build_aco_states(DATA / PARTICIPANTS_FILE)
+    aco_states = {}
     for yr, df in frames.items():
-        matched = df["ACO_ID"].isin(aco_states).sum() if aco_states else 0
+        order = sorted(PARTICIPANTS_FILES, key=lambda fy: (abs(fy - yr), -fy))
+        print(f"  PY{yr}: " + " then ".join(PARTICIPANTS_FILES[fy] for fy in order))
+        aco_states[f"PY{yr}"] = build_aco_states([DATA / PARTICIPANTS_FILES[fy] for fy in order])
+        matched = df["ACO_ID"].isin(aco_states[f"PY{yr}"]).sum()
         print(f"  PY{yr}: service areas for {matched}/{len(df)} ACOs")
 
     # SQLite (built in /tmp — some mounts block sqlite's incremental I/O)
