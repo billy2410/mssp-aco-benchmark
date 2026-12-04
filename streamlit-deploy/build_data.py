@@ -50,10 +50,11 @@ YEAR_FILES = {
     2023: ["PY2023_ACO_Results.csv"],
 }
 # ACO Participants file per year, for regional peers. Each performance year uses its own
-# file and falls back to the nearest other year for ACOs it doesn't list (there is no
-# PY2023 file, so PY2023 uses PY2024's). PY2025_Participants.csv keeps only aco_id /
-# aco_name / aco_service_area from the CMS file (no contact details).
-PARTICIPANTS_FILES = {2025: "PY2025_Participants.csv", 2024: "PY2024_Participants.csv"}
+# file and falls back to the nearest other year for ACOs it doesn't list.
+# PY2025_Participants.csv and PY2023_Participants.csv keep only aco_id / aco_name /
+# aco_service_area from the CMS files (no contact details).
+PARTICIPANTS_FILES = {2025: "PY2025_Participants.csv", 2024: "PY2024_Participants.csv",
+                      2023: "PY2023_Participants.csv"}
 
 DATA_VINTAGE = "PY2025 PUF 2026-11-19 · PY2024 PUF revised 2026-07-17 · PY2023 PUF"
 
@@ -810,7 +811,7 @@ def build_meta() -> dict:
                 "not: 75.0 versus 34.8 percent in PY2025, 50.0 versus 30.6 percent in PY2024.",
             "regional_peers":
                 "Peer set = all ACOs sharing at least one service-area state, from that year's "
-                "ACO Participants file (PY2025 or PY2024; PY2023 uses PY2024's). ACOs a year's "
+                "ACO Participants file (PY2025, PY2024 or PY2023). ACOs a year's "
                 "file doesn't list take their service area from the nearest other year. Ranks "
                 "are computed exactly from peer raw values.",
         },

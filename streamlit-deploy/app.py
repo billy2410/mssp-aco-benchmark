@@ -199,8 +199,7 @@ downside risk an ACO carries and how much of its savings it can keep, so this is
 closest like-for-like comparison on financial terms.
 - **Regional**: ACOs that serve at least one of the same states. This is the best proxy \
 for competing in the same local market. ACOs that span several states get large, broad \
-peer groups. Service areas come from that year's CMS ACO Participants file (PY2023 uses \
-PY2024's).
+peer groups. Service areas come from that year's CMS ACO Participants file.
 - **Revenue category**: high-revenue vs. low-revenue ACOs as CMS classifies them. \
 High-revenue ACOs usually include a hospital or health system; low-revenue ACOs are \
 usually physician-led.
@@ -1225,8 +1224,8 @@ with tabs[5]:
   MIPS CQM, Medicare CQM) are coalesced; scores are not perfectly comparable across
   mechanisms, so each multi-method measure is ranked only within its method. The Web
   Interface was retired for PY2025, so most measure rates are not comparable year to year.
-- Regional peers use each year's ACO Participants file. CMS has no PY2023 file here, so
-  PY2023 uses PY2024 service areas; ACOs a year's file doesn't list use the nearest year's.
+- Regional peers use each year's ACO Participants file; an ACO a year's file doesn't list
+  uses the nearest year's.
 - Percentile ranks are exact within the cohort, but cohorts under ~25 ACOs carry
   wide uncertainty.
 - Public-use file only: ACO-level aggregates, no provider or claims detail.
