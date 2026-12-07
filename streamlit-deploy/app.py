@@ -295,6 +295,36 @@ def cohort_radio(aco_id: str | None, py: int) -> tuple[str, bool]:
     return cohort, vintage_only
 
 
+ORG_COHORT_LABELS = {"track": "Each member's track", "regional": "Each member's region",
+                     "rev_cat": "Each member's revenue category",
+                     "size_band": "Each member's size band", "all": "All ACOs"}
+ORG_COHORT_HELP = """\
+Organizations are rated through their member ACOs. Each member is ranked against ACOs in \
+its own group for the choice here, then the organization's percentile is the average of \
+those member percentiles, weighted by assigned beneficiaries.
+
+- **Each member's track**: an ENHANCED member against ENHANCED ACOs, a BASIC-E member \
+against BASIC-E ACOs, and so on.
+- **Each member's region**: against ACOs serving at least one of the same states.
+- **Each member's revenue category / size band**: against high- or low-revenue ACOs, or \
+ACOs of similar size.
+- **All ACOs**: every member against every ACO that year.
+
+Risk score ratio and expense trend always compare each member only with ACOs that share \
+its BY3 year."""
+
+
+def org_cohort_radio() -> tuple[str, bool]:
+    """'Compare against' for the organization view: it sets each member ACO's peer group."""
+    cohort = st.radio("Compare each member against", COHORT_CHOICES,
+                      format_func=ORG_COHORT_LABELS.get, horizontal=True, help=ORG_COHORT_HELP,
+                      **sticky("cohort", COHORT_CHOICES, default=COHORT_CHOICES[0]))
+    vintage_only = st.toggle("Same BY3 vintage only", key="vintage",
+                             help="Rank every member only against ACOs that share its BY3 year, "
+                                  "for every metric.")
+    return cohort, vintage_only
+
+
 def cohort_text(c: dict) -> str:
     """'Track: ENHANCED', plus the vintage when the group was narrowed to it."""
     text = f'{COHORT_LABELS.get(c["name"], c["name"])}: {c["value"]}'
@@ -1483,504 +1513,531 @@ FIN_ORDER = ["savings_rate", "risk_ratio_by3_py", "expense_trend_by3_py", "final
              "readmits_proxy", "snf_admits_per_1000", "snf_los", "hcc_risk_py",
              "reg_adj", "prior_sav_adj", "pop_adj", "pct_dual", "pct_lti"]
 
-# ---------------------------------------------------------------- selection (every tab)
-c1, c2 = st.columns([3, 1])
-with c2:
-    py = st.selectbox("Performance year", engine.YEARS, key="py")
-with c1:
-    names = {a["aco_id"]: f'{a["aco_name"]} · {a["aco_id"]} · {int(a["n_beneficiaries"] or 0):,} lives'
-             for a in engine.list_acos(py)}
-    aco_id = st.selectbox("ACO", list(names), format_func=names.get, index=None,
-                          placeholder="Start typing an ACO name or ID…",
-                          **sticky("sel", list(names)))
-focus, vintage_only = cohort_radio(aco_id, py)
+# ---------------------------------------------------------------- view + selection
+VIEWS = ["Single ACO", "Parent organization"]
+view = st.radio("View", VIEWS, horizontal=True, help="Single ACO: one ACO's results. Parent "
+                "organization: every ACO run by one company or health system, rolled up.",
+                **sticky("view", VIEWS, default=VIEWS[0]))
+ORG_VIEW = view == VIEWS[1]
 
-if aco_id:
-    rep = engine.benchmark_aco(aco_id, performance_year=py, vintage_only=vintage_only)
-    a = rep["aco"]
-    fl = flags_by_key(a.get("quality_flags"))
-    st.markdown(f"### {a['aco_name']}")
-    bits = [f"**Track:** {a['track']}", f"**Revenue:** {a['rev_cat']}",
-            f"**Size:** {a['size_band']}", f"**Risk:** {a['risk_model']}"]
-    if a["n_beneficiaries"]:
-        bits.append(f"**Beneficiaries:** {int(a['n_beneficiaries']):,}")
-    if a.get("by3_vintage"):
-        gap = py - int(a["by3_year"])
-        bits.append(f"**BY3:** {int(a['by3_year'])} ({gap} year{'s' if gap != 1 else ''} "
-                    f"before PY{py})")
-    if a["service_area"]:
-        bits.append(f"**Service area:** {', '.join(a['service_area'])}")
-    if a["regional_peer_n"]:
-        bits.append(f"**Regional peers:** {a['regional_peer_n']}")
-    st.markdown(" · ".join(bits))
-    notes = []
-    if a.get("final_adj_type") and a["final_adj_type"] != "Not published":
-        notes.append(f"CMS applied: {a['final_adj_type']}")
-    flex_note = pc_flex_text(a.get("pc_flex"))
-    if (a.get("pc_flex") or {}).get("adjustment"):
-        flex_note += " (not counted in the Shared Savings ranking, so every ACO is ranked alike)"
-    notes.append(f"PC Flex settlement adjustment: {flex_note}")
-    st.caption(no_math(" · ".join(notes)))
-    # An ACO with no regional peers falls back to all ACOs, as the tables do.
-    pick = focus if focus in rep["metrics"]["savings_rate"]["comparisons"] else "all"
-    st.markdown(headline_boxes(rep, pick, engine.shared_savings(aco_id, py, pick, vintage_only)),
-                unsafe_allow_html=True)
-else:
-    st.info("Pick an ACO above to see its performance.")
+if not ORG_VIEW:
+    c1, c2 = st.columns([3, 1])
+    with c2:
+        py = st.selectbox("Performance year", engine.YEARS, key="py")
+    with c1:
+        names = {a["aco_id"]: f'{a["aco_name"]} · {a["aco_id"]} · {int(a["n_beneficiaries"] or 0):,} lives'
+                 for a in engine.list_acos(py)}
+        aco_id = st.selectbox("ACO", list(names), format_func=names.get, index=None,
+                              placeholder="Start typing an ACO name or ID…",
+                              **sticky("sel", list(names)))
+    focus, vintage_only = cohort_radio(aco_id, py)
 
-tabs = st.tabs(["🔎 ACO Performance", "🩺 Quality Performance", "💵 Medical Expense Performance",
-                "📈 Multi-Year Trends", "🏢 Parent Organization", "📖 Methodology"])
-
-# ================================================================ TAB 1
-with tabs[0]:
     if aco_id:
-        st.markdown(performance_takeaway(rep, pick, engine.shared_savings(aco_id, py, pick, vintage_only),
-                                         fl, a["aco_name"], py), unsafe_allow_html=True)
-        st.markdown("#### Financial benchmark")
-        qps = fl.get("Met_QPS", {}).get("state")
-        st.markdown(benchmark_table(rep, FIN_ORDER, focus, engine.cohort_sizes(aco_id, py), qps),
+        rep = engine.benchmark_aco(aco_id, performance_year=py, vintage_only=vintage_only)
+        a = rep["aco"]
+        fl = flags_by_key(a.get("quality_flags"))
+        st.markdown(f"### {a['aco_name']}")
+        bits = [f"**Track:** {a['track']}", f"**Revenue:** {a['rev_cat']}",
+                f"**Size:** {a['size_band']}", f"**Risk:** {a['risk_model']}"]
+        if a["n_beneficiaries"]:
+            bits.append(f"**Beneficiaries:** {int(a['n_beneficiaries']):,}")
+        if a.get("by3_vintage"):
+            gap = py - int(a["by3_year"])
+            bits.append(f"**BY3:** {int(a['by3_year'])} ({gap} year{'s' if gap != 1 else ''} "
+                        f"before PY{py})")
+        if a["service_area"]:
+            bits.append(f"**Service area:** {', '.join(a['service_area'])}")
+        if a["regional_peer_n"]:
+            bits.append(f"**Regional peers:** {a['regional_peer_n']}")
+        st.markdown(" · ".join(bits))
+        notes = []
+        if a.get("final_adj_type") and a["final_adj_type"] != "Not published":
+            notes.append(f"CMS applied: {a['final_adj_type']}")
+        flex_note = pc_flex_text(a.get("pc_flex"))
+        if (a.get("pc_flex") or {}).get("adjustment"):
+            flex_note += " (not counted in the Shared Savings ranking, so every ACO is ranked alike)"
+        notes.append(f"PC Flex settlement adjustment: {flex_note}")
+        st.caption(no_math(" · ".join(notes)))
+        # An ACO with no regional peers falls back to all ACOs, as the tables do.
+        pick = focus if focus in rep["metrics"]["savings_rate"]["comparisons"] else "all"
+        st.markdown(headline_boxes(rep, pick, engine.shared_savings(aco_id, py, pick, vintage_only)),
                     unsafe_allow_html=True)
-        st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
-        st.write("")
-
-        with st.expander("Quality determination flags — what drove the sharing rate"):
-            st.dataframe(pd.DataFrame([{
-                "Flag": f["label"], "Value": f["state"],
-                "Confidence": f["confidence"], "Meaning": f["description"],
-            } for f in a.get("quality_flags", []) if published(f)]), hide_index=True, width='stretch')
-
-        st.markdown("#### Narrative")
-        uq = st.text_input("Optional — focus the narrative on a question",
-                           placeholder="e.g. Is our risk score growth defensible?")
-        if st.button("Generate narrative", type="primary"):
-            if not os.environ.get("ANTHROPIC_API_KEY"):
-                st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
-            else:
-                focused = engine.focus_report(rep, focus)
-                slim = {"aco": focused["aco"], "performance_year": focused["performance_year"],
-                        "focus_cohort": focus,
-                        "metrics": {k: {kk: vv for kk, vv in m.items() if kk != "source_col"}
-                                    for k, m in focused["metrics"].items()}}
-                prompt = load_prompt("narrative.md").format(
-                    aco_name=a["aco_name"],
-                    focus_note=(f"The reader selected **{COHORT_LABELS.get(focus, focus)}** as the "
-                                f"comparison cohort. Anchor the analysis there."
-                                + (" The reader also chose to compare every metric against "
-                                   f"same-vintage ACOs only ({a['by3_vintage']})."
-                                   if vintage_only else "")),
-                    payload=json.dumps(slim, default=str)[:60000],
-                    user_question=(f"The reader specifically asks: {uq}" if uq else ""))
-                with st.spinner("Generating…"):
-                    try:
-                        st.write(claude(prompt))
-                    except Exception as e:
-                        st.error(f"Narrative failed: {e}")
-
-# ================================================================ TAB 2
-with tabs[1]:
-    st.markdown("### Quality performance")
-    st.caption("Every reported quality measure ranked against a peer cohort, "
-               "direction-adjusted so a high percentile always means good performance.")
-    if aco_id:
-        qp = engine.quality_profile(aco_id, cohort=focus, performance_year=py,
-                                    vintage_only=vintage_only)
-        if not qp:
-            st.warning("No quality data for this ACO.")
-        else:
-            c = qp["cohort"]
-            qfl = flags_by_key(qp["aco"].get("quality_flags"))
-            # The gates matter more to the economics than the score does.
-            st.markdown(quality_boxes(rep, pick, qfl), unsafe_allow_html=True)
-            qs = rep["metrics"]["quality_score"]
-            qs_c = qs["comparisons"].get(pick)
-            st.markdown(quality_takeaway(
-                a["aco_name"], py, qfl, {**qs_c, "value": qs["value"]} if qs_c else {},
-                group_label(pick, qs_c["cohort_value"]) if qs_c else "its peers",
-                qp["domain_summary"]), unsafe_allow_html=True)
-            m2, m3, m4 = st.columns(3)
-            m2.metric("Measures reported", len(qp["measures"]))
-            m3.metric("Below cohort median", len([x for x in qp["measures"]
-                                                  if x["performance_pct"] < 50]))
-            m4.metric("Peer cohort size", c["n_peers"])
-            if c["small_sample"]:
-                st.markdown('<div class="warnbox">Small peer cohort — treat these '
-                            'comparisons as directional.</div>', unsafe_allow_html=True)
-
-            title, subtitle = cohort_header(c)
-            group = cohort_text(c)
-
-            def measure_rows(items: list[dict]) -> list[str]:
-                return [table_row(
-                    name_cell(mm["label"],
-                              ["lower is better"] if mm["higher_is_better"] is False else [],
-                              mm["description"]),
-                    fmt(mm["value"], "measure"),
-                    pct_cell(mm, "measure", measure_group(mm, group))) for mm in items]
-
-            g1, g2 = st.columns(2)
-            with g1:
-                st.markdown("##### Biggest gaps")
-                st.markdown(rank_table(title, subtitle, measure_rows(qp["biggest_gaps"]),
-                                       "Measure", compact=True), unsafe_allow_html=True)
-            with g2:
-                st.markdown("##### Strongest measures")
-                st.markdown(rank_table(title, subtitle, measure_rows(qp["top_strengths"]),
-                                       "Measure", compact=True), unsafe_allow_html=True)
-
-            st.markdown("##### Performance by domain")
-            st.markdown(rank_table(title, subtitle, [table_row(
-                name_cell(d["domain"]), str(d["n_measures"]),
-                f'<td class="pct" title="Average percentile of {d["n_measures"]} measures">'
-                f'<div class="rate">{"".join(rating(d["avg_performance_pct"]))}</div></td>')
-                for d in qp["domain_summary"]],
-                "Domain", "Measures"), unsafe_allow_html=True)
-
-            st.markdown("##### Quality determination")
-            st.caption("Laid out like Tables 1–2 of CMS's Quality Performance Report. "
-                       "Hover a row for what it means.")
-            st.markdown(determination_table(fmt(qs["value"], "%"), qfl, py), unsafe_allow_html=True)
-            if published(qfl.get("Report_CQM")) and qfl.get("Report_CQM"):
-                st.caption("† Caveat: CMS's PY2025 data dictionary doesn't define this flag (the "
-                           "file calls it \"CQM\"). \"MIPS CQM\" is inferred from the eCQM and "
-                           "Medicare CQM flags beside it.")
-
-            measures = [mm for mm in qp["measures"] if not mm["measure_id"].startswith("CAHPS")]
-            cahps = [mm for mm in qp["measures"] if mm["measure_id"].startswith("CAHPS")]
-            st.markdown("##### Measure results")
-            st.caption("Laid out like CMS Table 3. SSP ACO mean is the average rate of every ACO "
-                       "reporting the measure this year. Measures 001, 112, 134 and 236 can be reported "
-                       "several ways that aren't comparable, so their mean and rating use only ACOs "
-                       "that reported the same way. Outcome measures are the ones the alternative "
-                       "quality standard is judged on.")
-            st.markdown(measure_table(measures, title, subtitle, group, with_collection=True),
-                        unsafe_allow_html=True)
-            caveats = ["Only measures still in CMS's PY2025 file are shown, in every year; "
-                       "Measure 484 and the Web Interface-only measures (318, 110, 226, 113, "
-                       "438, 370) are left out."]
-            if py >= 2025:
-                caveats += ["CMS retired the Web Interface for PY2025, and most ACOs used it "
-                            "before, so most measure rates aren't comparable with PY2024 or "
-                            "earlier.",
-                            "Breast cancer screening (112) covers women 40–74 in CMS's PY2025 "
-                            "definition, up from 50–74."]
-            else:
-                caveats += ["Most ACOs reported through the CMS Web Interface this year; CMS "
-                            "retired it for PY2025, so these rates aren't directly comparable "
-                            "with PY2025."]
-            st.caption("Caveats: " + " ".join(caveats))
-            if cahps:
-                st.markdown("##### CAHPS for MIPS survey")
-                st.caption("Laid out like CMS Table 5: patient-experience summary survey measures.")
-                st.markdown(measure_table(cahps, title, subtitle, group, with_collection=False),
-                            unsafe_allow_html=True)
-                if py >= 2025:
-                    st.caption("Caveat: CMS did not score Health Status / Functional Status "
-                               "(CAHPS-7) for PY2025 because it had no benchmark; it is shown "
-                               "for reference only.")
-            st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
-            st.caption("Not in the public CMS file, so not shown: numerators and denominators, MIPS "
-                       "benchmarks and deciles, data completeness, measure-level detail of the "
-                       "eCQM / MIPS CQM incentive (CMS Table 4), and population and income bonus "
-                       "points (CMS Tables 6–7).")
-            rows = [{
-                "Measure #": mm["measure_id"],
-                "Measure": mm["label"],
-                "Domain": mm["domain"],
-                "Reported via": mm["collection"],
-                "Outcome measure": "Yes" if mm["outcome"] else "No",
-                "Direction": "lower is better" if mm["higher_is_better"] is False else "higher is better",
-                "This ACO": round(mm["value"], 2),
-                "SSP ACO mean": round(mm["aco_mean"], 2),
-                "Cohort p25": round(mm["cohort_p25"], 2),
-                "Median": round(mm["cohort_p50"], 2),
-                "Cohort p75": round(mm["cohort_p75"], 2),
-                "Performance": round(mm["performance_pct"], 1),
-                "n": mm["cohort_n"],
-            } for mm in qp["measures"]]
-            st.download_button("Download quality detail (CSV)",
-                               pd.DataFrame(rows).to_csv(index=False),
-                               file_name=f"quality_{aco_id}_{py}.csv", mime="text/csv")
-
-            st.markdown("##### Quality coaching narrative")
-            quq = st.text_input("Optional — focus the narrative on a question",
-                                placeholder="e.g. What are the two cheapest measures to move "
-                                            "us above the quality gate?", key="qual_q")
-            if st.button("Generate quality narrative", type="primary"):
-                if not os.environ.get("ANTHROPIC_API_KEY"):
-                    st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
-                else:
-                    prompt = load_prompt("quality_coach.md").format(
-                        aco_name=qp["aco"]["aco_name"],
-                        cohort_label=cohort_text(c),
-                        cohort_n=c["n_peers"],
-                        payload=json.dumps({"composite_quality_score": qp["aco"]["quality_score"],
-                                            "quality_flags": qp["aco"].get("quality_flags"),
-                                            "domain_summary": qp["domain_summary"],
-                                            "measures": qp["measures"]}, default=str)[:60000],
-                        user_question=(f"The reader specifically asks: {quq}" if quq else ""))
-                    with st.spinner("Generating…"):
-                        try:
-                            st.markdown(claude(prompt))
-                        except Exception as e:
-                            st.error(f"Narrative failed: {e}")
-
-# ================================================================ TAB 3
-with tabs[2]:
-    st.markdown("### Medical expense performance")
-    st.caption("Per-capita cost and utilization ranked against a peer cohort. Spend and acute "
-               "use rank lower-is-better; primary-care contact ranks higher-is-better, since "
-               "raising it is often how acute utilization comes down.")
-    if aco_id:
-        ep = engine.expense_profile(aco_id, cohort=focus, performance_year=py,
-                                    vintage_only=vintage_only)
-        if not ep:
-            st.warning("No expense data for this ACO.")
-        else:
-            c = ep["cohort"]
-            a = ep["aco"]
-            title, subtitle = cohort_header(c)
-            group = cohort_text(c)
-            st.markdown(expense_boxes(rep, pick), unsafe_allow_html=True)
-            st.markdown(expense_takeaway(rep, pick, ep, a["aco_name"], py), unsafe_allow_html=True)
-            if c["small_sample"]:
-                st.markdown('<div class="warnbox">Small peer cohort — treat these '
-                            'comparisons as directional.</div>', unsafe_allow_html=True)
-
-            def expense_rows(items: list[dict]) -> list[str]:
-                return [table_row(name_cell(mm["label"], title=mm["description"]),
-                                  fmt(mm["value"], mm["unit"]),
-                                  pct_cell(mm, mm["unit"], group))
-                        for mm in items]
-
-            g1, g2 = st.columns(2)
-            with g1:
-                st.markdown("##### Biggest gaps")
-                st.markdown(rank_table(title, subtitle, expense_rows(ep["biggest_gaps"]),
-                                       compact=True), unsafe_allow_html=True)
-            with g2:
-                st.markdown("##### Strongest areas")
-                st.markdown(rank_table(title, subtitle, expense_rows(ep["top_strengths"]),
-                                       compact=True), unsafe_allow_html=True)
-
-            for family, items in (("Cost", ep["cost"]), ("Utilization", ep["utilization"])):
-                st.markdown(f"##### {family}")
-                st.markdown(rank_table(title, subtitle, expense_rows(items)),
-                            unsafe_allow_html=True)
-            st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
-
-            all_rows = pd.DataFrame([{
-                "Family": mm["family"], "Metric": mm["label"], "Unit": mm["unit"],
-                "This ACO": mm["value"], "Cohort p25": mm.get("cohort_p25"),
-                "Median": mm.get("cohort_p50"), "Cohort p75": mm.get("cohort_p75"),
-                "Performance percentile": mm["performance_pct"], "n": mm["cohort_n"],
-            } for mm in ep["cost"] + ep["utilization"]])
-            st.download_button("Download expense detail (CSV)", all_rows.to_csv(index=False),
-                               file_name=f"expense_{aco_id}_{py}.csv", mime="text/csv")
-
-            st.markdown("##### Medical expense narrative")
-            expq = st.text_input("Optional — focus the narrative on a question",
-                                 placeholder="e.g. Where is our post-acute spend leaking, and "
-                                             "is it a SNF admission or a length-of-stay problem?",
-                                 key="exp_q")
-            if st.button("Generate expense narrative", type="primary"):
-                if not os.environ.get("ANTHROPIC_API_KEY"):
-                    st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
-                else:
-                    prompt = load_prompt("medical_expense.md").format(
-                        aco_name=a["aco_name"],
-                        cohort_label=cohort_text(c),
-                        cohort_n=c["n_peers"],
-                        payload=json.dumps({
-                            "total_per_capita_expenditure": a["per_capita_exp"],
-                            "by3_vintage": a["by3_vintage"],
-                            "by3_anchored_metrics": ep["by3_metrics"],
-                            "n_beneficiaries": a["n_beneficiaries"],
-                            "cost": ep["cost"],
-                            "utilization": ep["utilization"],
-                        }, default=str)[:60000],
-                        user_question=(f"The reader specifically asks: {expq}" if expq else ""))
-                    with st.spinner("Generating…"):
-                        try:
-                            st.markdown(claude(prompt))
-                        except Exception as e:
-                            st.error(f"Narrative failed: {e}")
-
-# ================================================================ TAB 4 (multi-year)
-with tabs[3]:
-    st.markdown("### Multi-year trends")
-    st.caption("Every performance year this ACO appears in. Each year is ranked against the "
-               "ACO's own group that year (its track, service area, revenue category or size "
-               "that year), so percentiles compare fairly even when values don't.")
-    if aco_id:
-        years = engine.multi_year_profile(aco_id, cohort=focus, vintage_only=vintage_only)
-        st.markdown(multi_year_takeaway(years, focus, a["aco_name"]), unsafe_allow_html=True)
-        st.markdown("##### Key metrics by year")
-        st.markdown(multi_year_table(years, focus), unsafe_allow_html=True)
-        st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
-        st.caption("Change compares the latest year with the one before. Its color follows the "
-                   "move in percentile (green = moved up against peers), and the gray line beneath "
-                   "is the raw change. 🔄 marks a new BY3 base (a new agreement period) or a "
-                   "different peer group than the year before. Quality measure rates (001, 112, "
-                   "134, 236) are left out: most ACOs changed reporting method when CMS retired "
-                   "the Web Interface for PY2025.")
-
-        if len(years) >= 2:
-            st.markdown("##### Trends")
-            dot = ('<i style="width:10px;height:10px;border-radius:50%;margin:0 2px 0 {m}px;'
-                   'background:{c}"></i>')
-            st.markdown('<div class="my-key"><i style="width:22px;height:3px;background:#2f86e8">'
-                        '</i>This ACO<i style="width:22px;border-top:2px dashed #8a94a3"></i>'
-                        'Peer median that year<i style="width:22px;height:11px;'
-                        'background:rgba(138,148,163,.3)"></i>Middle 50% of peers that year</div>'
-                        '<div class="my-key">Dots show the rating against that year\'s peers, '
-                        'labeled with the percentile:'
-                        + dot.format(m=12, c="#15803d") + 'Above Average / Excellent'
-                        + dot.format(m=12, c="#d97706") + 'Average'
-                        + dot.format(m=12, c="#dc2626") + 'Below Average / Poor</div>',
-                        unsafe_allow_html=True)
-            multi_year_charts(years)
-            st.caption("Shared savings is per beneficiary here so ACO size doesn't drive the "
-                       "comparison. BY3 lines break where a new agreement reset the base year.")
-
-        with st.expander("Cost and utilization by year"):
-            per_year = []
-            for y in years:
-                ep = engine.expense_profile(aco_id, cohort=focus, performance_year=y["year"],
-                                            vintage_only=vintage_only)
-                per_year.append((y, {m["key"]: m for m in ep["cost"] + ep["utilization"]}))
-            items = [(m["key"], m["label"], m["unit"], m["higher_is_better"])
-                     for m in engine.EXPENSE_DEFS.values()]
-            st.markdown(my_detail_table(per_year, items, focus), unsafe_allow_html=True)
-
-        with st.expander("Patient experience (CAHPS) by year"):
-            per_year = []
-            for y in years:
-                qp = engine.quality_profile(aco_id, cohort=focus, performance_year=y["year"],
-                                            vintage_only=vintage_only)
-                per_year.append((y, {m["key"]: m for m in qp["measures"]}))
-            items = [(k, d["label"].removeprefix("CAHPS: "), "measure", d["higher_is_better"])
-                     for k, d in engine.QUALITY_DEFS.items() if k.startswith("q_cahps_")]
-            st.markdown(my_detail_table(per_year, items, focus), unsafe_allow_html=True)
-            st.caption("CAHPS-7 (health status) was not scored by CMS for PY2025.")
-
-        if len(years) >= 2:
-            st.markdown("##### Year-over-year commentary")
-            myq = st.text_input("Optional — focus the commentary on a question", key="my_q",
-                                placeholder="e.g. What drove the change in our savings rate?")
-            if st.button("Generate commentary", type="primary", key="my_go"):
-                if not os.environ.get("ANTHROPIC_API_KEY"):
-                    st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
-                else:
-                    payload = [{
-                        "performance_year": y["year"],
-                        "peer_group": group_label(y["cohort"], y["group"]),
-                        "track": y["track"], "by3_year": y["by3_year"],
-                        "benchmark_adjustment_type": y["final_adj_type"],
-                        "met_quality_standard": y["met_qps"],
-                        "met_alternative_standard": y["met_alt_qps"],
-                        "pc_flex": y["pc_flex"],
-                        "shared_savings": {k: y["shared_savings"].get(k) for k in
-                                           ("total", "per_beneficiary", "performance_pct",
-                                            "cohort_p50", "cohort_n")},
-                        "metrics": {k: {f: m.get(f) for f in
-                                        ("value", "performance_pct", "cohort_p50", "cohort_n",
-                                         "same_vintage")}
-                                    for k, m in y["metrics"].items()},
-                    } for y in years]
-                    prompt = load_prompt("multi_year.md").format(
-                        aco_name=a["aco_name"],
-                        payload=json.dumps(payload, default=str),
-                        user_question=(f"The reader specifically asks: {myq}" if myq else ""))
-                    with st.spinner("Generating…"):
-                        try:
-                            st.markdown(no_math(claude(prompt)))
-                        except Exception as e:
-                            st.error(f"Commentary failed: {e}")
     else:
-        st.info("Pick an ACO above to see its history.")
-
-# ================================================================ TAB 5 (parent organization)
-with tabs[4]:
-    st.markdown("### Parent organization")
-    st.caption("ACOs grouped under the company or health system behind them, rolled up and "
-               "weighted by assigned beneficiaries. Uses the performance year and Compare "
-               "against choices above.")
+        st.info("Pick an ACO above to see its performance.")
+else:
+    aco_id = None
+    c1, c2 = st.columns([3, 1])
+    with c2:
+        py = st.selectbox("Performance year", engine.YEARS, key="py")
     groups, orgs, org_lives = org_options(py)
-    if not orgs:
-        st.info(f"No parent organizations with two or more ACOs in PY{py}.")
-    else:
-        mine = next((o for o in orgs if aco_id in groups[o]["acos"]), None) if aco_id else None
-        # Follow the ACO picked above: when it changes, open its parent organization.
-        if aco_id != st.session_state.get("_org_for_aco"):
-            st.session_state["_org_for_aco"] = aco_id
-            if mine:
-                st.session_state["org"] = st.session_state["_org"] = mine
-        order = st.radio("Sort organizations by", ["Beneficiaries", "Name"], horizontal=True,
-                         key="org_sort")
-        if order == "Name":
-            orgs = sorted(orgs, key=str.casefold)
-        org = st.selectbox(
-            "Parent organization", orgs,
-            format_func=lambda o: (f'{o} · {len(groups[o]["acos"])} ACOs · '
-                                   f'{org_lives[o]:,.0f} beneficiaries'),
-            **sticky("org", orgs, default=mine or orgs[0]))
+    org, acos = None, []
+    with c1:
+        if not orgs:
+            st.info(f"No parent organizations with two or more ACOs in PY{py}.")
+        else:
+            # Open the parent of the ACO last viewed in the Single ACO view.
+            last_aco = st.session_state.get("_sel")
+            mine = next((o for o in orgs if last_aco in groups[o]["acos"]), None)
+            if last_aco != st.session_state.get("_org_for_aco"):
+                st.session_state["_org_for_aco"] = last_aco
+                if mine:
+                    st.session_state["org"] = st.session_state["_org"] = mine
+            if st.session_state.get("org_sort") == "Name":
+                orgs = sorted(orgs, key=str.casefold)
+            org = st.selectbox(
+                "Parent organization", orgs,
+                format_func=lambda o: (f'{o} · {len(groups[o]["acos"])} ACOs · '
+                                       f'{org_lives[o]:,.0f} beneficiaries'),
+                **sticky("org", orgs, default=mine or orgs[0]))
+    if org:
+        st.radio("Sort organizations by", ["Beneficiaries", "Name"], horizontal=True,
+                 key="org_sort")
         g = groups[org]
         acos = list(g["acos"])
         for label, extra in g["optional"].items():
             if st.toggle(f"Include {label} ({', '.join(extra)})", key=f"org_opt_{label}",
                          value=False):
-                acos += [a for a in extra if a not in acos]
-        op = cached_org_profile(tuple(acos), py, focus, vintage_only, ENGINE_SIGNATURE)
+                acos += [a_ for a_ in extra if a_ not in acos]
+    focus, vintage_only = org_cohort_radio()
 
-        tracks = " · ".join(f"{track_name(t)}: {n} ACO{'s' if n != 1 else ''}"
-                            for t, n in op["tracks"].items())
-        st.markdown(f"**{op['n_acos']} ACOs** · **{op['n_beneficiaries']:,.0f}** assigned "
-                    f"beneficiaries")
-        st.markdown(f"**Tracks:** {tracks}")
-        notes = []
-        if g["private"]:
-            notes.append("Member list from this app's private settings.")
-        if g["missing"]:
-            notes.append(f"Not in the PY{py} results: {', '.join(g['missing'])}.")
-        if notes:
-            st.caption(" ".join(notes))
-        st.markdown(org_headline_boxes(op), unsafe_allow_html=True)
-        st.markdown(org_takeaway(org, op, py), unsafe_allow_html=True)
-        st.markdown(org_drivers(op), unsafe_allow_html=True)
+if ORG_VIEW:
+    _t = st.tabs(["🏢 Parent Organization", "📖 Methodology"])
+    TAB = {"org": _t[0], "method": _t[1]}
+else:
+    _t = st.tabs(["🔎 ACO Performance", "🩺 Quality Performance",
+                  "💵 Medical Expense Performance", "📈 Multi-Year Trends", "📖 Methodology"])
+    TAB = {"perf": _t[0], "quality": _t[1], "medex": _t[2], "multi": _t[3], "method": _t[4]}
 
-        st.markdown("#### Member ACOs")
-        st.markdown(org_member_table(op), unsafe_allow_html=True)
-        st.caption("Each member is rated against its own peer group for the Compare against "
-                   "choice (its track, region, revenue category or size). Hover a cell for that "
-                   "group's median and middle 50%.")
+if not ORG_VIEW:
+    # ================================================================ TAB 1
+    with TAB["perf"]:
+        if aco_id:
+            st.markdown(performance_takeaway(rep, pick, engine.shared_savings(aco_id, py, pick, vintage_only),
+                                             fl, a["aco_name"], py), unsafe_allow_html=True)
+            st.markdown("#### Financial benchmark")
+            qps = fl.get("Met_QPS", {}).get("state")
+            st.markdown(benchmark_table(rep, FIN_ORDER, focus, engine.cohort_sizes(aco_id, py), qps),
+                        unsafe_allow_html=True)
+            st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
+            st.write("")
 
-        st.markdown("#### Financial benchmark (weighted)")
-        st.markdown(org_benchmark_table(op), unsafe_allow_html=True)
-        st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
-        st.caption(ORG_WEIGHT_NOTE + " Assigned beneficiaries is the organization total. "
-                   "Grouping uses ACO names and the contact domain CMS lists for each ACO; "
-                   "corrections go in data/parent_org_overrides.csv. The Methodology tab lists "
-                   "every organization's ACOs.")
+            with st.expander("Quality determination flags — what drove the sharing rate"):
+                st.dataframe(pd.DataFrame([{
+                    "Flag": f["label"], "Value": f["state"],
+                    "Confidence": f["confidence"], "Meaning": f["description"],
+                } for f in a.get("quality_flags", []) if published(f)]), hide_index=True, width='stretch')
 
-        st.markdown("#### Organization commentary")
-        oq = st.text_input("Optional — focus the commentary on a question", key="org_q",
-                           placeholder="e.g. Why do some members lag, and what would close the gap?")
-        if st.button("Generate commentary", type="primary", key="org_go"):
-            if not os.environ.get("ANTHROPIC_API_KEY"):
-                st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
+            st.markdown("#### Narrative")
+            uq = st.text_input("Optional — focus the narrative on a question",
+                               placeholder="e.g. Is our risk score growth defensible?")
+            if st.button("Generate narrative", type="primary"):
+                if not os.environ.get("ANTHROPIC_API_KEY"):
+                    st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
+                else:
+                    focused = engine.focus_report(rep, focus)
+                    slim = {"aco": focused["aco"], "performance_year": focused["performance_year"],
+                            "focus_cohort": focus,
+                            "metrics": {k: {kk: vv for kk, vv in m.items() if kk != "source_col"}
+                                        for k, m in focused["metrics"].items()}}
+                    prompt = load_prompt("narrative.md").format(
+                        aco_name=a["aco_name"],
+                        focus_note=(f"The reader selected **{COHORT_LABELS.get(focus, focus)}** as the "
+                                    f"comparison cohort. Anchor the analysis there."
+                                    + (" The reader also chose to compare every metric against "
+                                       f"same-vintage ACOs only ({a['by3_vintage']})."
+                                       if vintage_only else "")),
+                        payload=json.dumps(slim, default=str)[:60000],
+                        user_question=(f"The reader specifically asks: {uq}" if uq else ""))
+                    with st.spinner("Generating…"):
+                        try:
+                            st.write(claude(prompt))
+                        except Exception as e:
+                            st.error(f"Narrative failed: {e}")
+
+    # ================================================================ TAB 2
+    with TAB["quality"]:
+        st.markdown("### Quality performance")
+        st.caption("Every reported quality measure ranked against a peer cohort, "
+                   "direction-adjusted so a high percentile always means good performance.")
+        if aco_id:
+            qp = engine.quality_profile(aco_id, cohort=focus, performance_year=py,
+                                        vintage_only=vintage_only)
+            if not qp:
+                st.warning("No quality data for this ACO.")
             else:
-                prompt = load_prompt("parent_org.md").format(
-                    org_name=org, cohort_label=COHORT_LABELS.get(focus, focus),
-                    payload=org_payload(org, op)[:90000],
-                    user_question=(f"The reader specifically asks: {oq}" if oq else ""))
-                with st.spinner("Generating…"):
-                    try:
-                        st.markdown(no_math(claude(prompt, max_tokens=1500)))
-                    except Exception as e:
-                        st.error(f"Commentary failed: {e}")
+                c = qp["cohort"]
+                qfl = flags_by_key(qp["aco"].get("quality_flags"))
+                # The gates matter more to the economics than the score does.
+                st.markdown(quality_boxes(rep, pick, qfl), unsafe_allow_html=True)
+                qs = rep["metrics"]["quality_score"]
+                qs_c = qs["comparisons"].get(pick)
+                st.markdown(quality_takeaway(
+                    a["aco_name"], py, qfl, {**qs_c, "value": qs["value"]} if qs_c else {},
+                    group_label(pick, qs_c["cohort_value"]) if qs_c else "its peers",
+                    qp["domain_summary"]), unsafe_allow_html=True)
+                m2, m3, m4 = st.columns(3)
+                m2.metric("Measures reported", len(qp["measures"]))
+                m3.metric("Below cohort median", len([x for x in qp["measures"]
+                                                      if x["performance_pct"] < 50]))
+                m4.metric("Peer cohort size", c["n_peers"])
+                if c["small_sample"]:
+                    st.markdown('<div class="warnbox">Small peer cohort — treat these '
+                                'comparisons as directional.</div>', unsafe_allow_html=True)
+
+                title, subtitle = cohort_header(c)
+                group = cohort_text(c)
+
+                def measure_rows(items: list[dict]) -> list[str]:
+                    return [table_row(
+                        name_cell(mm["label"],
+                                  ["lower is better"] if mm["higher_is_better"] is False else [],
+                                  mm["description"]),
+                        fmt(mm["value"], "measure"),
+                        pct_cell(mm, "measure", measure_group(mm, group))) for mm in items]
+
+                g1, g2 = st.columns(2)
+                with g1:
+                    st.markdown("##### Biggest gaps")
+                    st.markdown(rank_table(title, subtitle, measure_rows(qp["biggest_gaps"]),
+                                           "Measure", compact=True), unsafe_allow_html=True)
+                with g2:
+                    st.markdown("##### Strongest measures")
+                    st.markdown(rank_table(title, subtitle, measure_rows(qp["top_strengths"]),
+                                           "Measure", compact=True), unsafe_allow_html=True)
+
+                st.markdown("##### Performance by domain")
+                st.markdown(rank_table(title, subtitle, [table_row(
+                    name_cell(d["domain"]), str(d["n_measures"]),
+                    f'<td class="pct" title="Average percentile of {d["n_measures"]} measures">'
+                    f'<div class="rate">{"".join(rating(d["avg_performance_pct"]))}</div></td>')
+                    for d in qp["domain_summary"]],
+                    "Domain", "Measures"), unsafe_allow_html=True)
+
+                st.markdown("##### Quality determination")
+                st.caption("Laid out like Tables 1–2 of CMS's Quality Performance Report. "
+                           "Hover a row for what it means.")
+                st.markdown(determination_table(fmt(qs["value"], "%"), qfl, py), unsafe_allow_html=True)
+                if published(qfl.get("Report_CQM")) and qfl.get("Report_CQM"):
+                    st.caption("† Caveat: CMS's PY2025 data dictionary doesn't define this flag (the "
+                               "file calls it \"CQM\"). \"MIPS CQM\" is inferred from the eCQM and "
+                               "Medicare CQM flags beside it.")
+
+                measures = [mm for mm in qp["measures"] if not mm["measure_id"].startswith("CAHPS")]
+                cahps = [mm for mm in qp["measures"] if mm["measure_id"].startswith("CAHPS")]
+                st.markdown("##### Measure results")
+                st.caption("Laid out like CMS Table 3. SSP ACO mean is the average rate of every ACO "
+                           "reporting the measure this year. Measures 001, 112, 134 and 236 can be reported "
+                           "several ways that aren't comparable, so their mean and rating use only ACOs "
+                           "that reported the same way. Outcome measures are the ones the alternative "
+                           "quality standard is judged on.")
+                st.markdown(measure_table(measures, title, subtitle, group, with_collection=True),
+                            unsafe_allow_html=True)
+                caveats = ["Only measures still in CMS's PY2025 file are shown, in every year; "
+                           "Measure 484 and the Web Interface-only measures (318, 110, 226, 113, "
+                           "438, 370) are left out."]
+                if py >= 2025:
+                    caveats += ["CMS retired the Web Interface for PY2025, and most ACOs used it "
+                                "before, so most measure rates aren't comparable with PY2024 or "
+                                "earlier.",
+                                "Breast cancer screening (112) covers women 40–74 in CMS's PY2025 "
+                                "definition, up from 50–74."]
+                else:
+                    caveats += ["Most ACOs reported through the CMS Web Interface this year; CMS "
+                                "retired it for PY2025, so these rates aren't directly comparable "
+                                "with PY2025."]
+                st.caption("Caveats: " + " ".join(caveats))
+                if cahps:
+                    st.markdown("##### CAHPS for MIPS survey")
+                    st.caption("Laid out like CMS Table 5: patient-experience summary survey measures.")
+                    st.markdown(measure_table(cahps, title, subtitle, group, with_collection=False),
+                                unsafe_allow_html=True)
+                    if py >= 2025:
+                        st.caption("Caveat: CMS did not score Health Status / Functional Status "
+                                   "(CAHPS-7) for PY2025 because it had no benchmark; it is shown "
+                                   "for reference only.")
+                st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
+                st.caption("Not in the public CMS file, so not shown: numerators and denominators, MIPS "
+                           "benchmarks and deciles, data completeness, measure-level detail of the "
+                           "eCQM / MIPS CQM incentive (CMS Table 4), and population and income bonus "
+                           "points (CMS Tables 6–7).")
+                rows = [{
+                    "Measure #": mm["measure_id"],
+                    "Measure": mm["label"],
+                    "Domain": mm["domain"],
+                    "Reported via": mm["collection"],
+                    "Outcome measure": "Yes" if mm["outcome"] else "No",
+                    "Direction": "lower is better" if mm["higher_is_better"] is False else "higher is better",
+                    "This ACO": round(mm["value"], 2),
+                    "SSP ACO mean": round(mm["aco_mean"], 2),
+                    "Cohort p25": round(mm["cohort_p25"], 2),
+                    "Median": round(mm["cohort_p50"], 2),
+                    "Cohort p75": round(mm["cohort_p75"], 2),
+                    "Performance": round(mm["performance_pct"], 1),
+                    "n": mm["cohort_n"],
+                } for mm in qp["measures"]]
+                st.download_button("Download quality detail (CSV)",
+                                   pd.DataFrame(rows).to_csv(index=False),
+                                   file_name=f"quality_{aco_id}_{py}.csv", mime="text/csv")
+
+                st.markdown("##### Quality coaching narrative")
+                quq = st.text_input("Optional — focus the narrative on a question",
+                                    placeholder="e.g. What are the two cheapest measures to move "
+                                                "us above the quality gate?", key="qual_q")
+                if st.button("Generate quality narrative", type="primary"):
+                    if not os.environ.get("ANTHROPIC_API_KEY"):
+                        st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
+                    else:
+                        prompt = load_prompt("quality_coach.md").format(
+                            aco_name=qp["aco"]["aco_name"],
+                            cohort_label=cohort_text(c),
+                            cohort_n=c["n_peers"],
+                            payload=json.dumps({"composite_quality_score": qp["aco"]["quality_score"],
+                                                "quality_flags": qp["aco"].get("quality_flags"),
+                                                "domain_summary": qp["domain_summary"],
+                                                "measures": qp["measures"]}, default=str)[:60000],
+                            user_question=(f"The reader specifically asks: {quq}" if quq else ""))
+                        with st.spinner("Generating…"):
+                            try:
+                                st.markdown(claude(prompt))
+                            except Exception as e:
+                                st.error(f"Narrative failed: {e}")
+
+    # ================================================================ TAB 3
+    with TAB["medex"]:
+        st.markdown("### Medical expense performance")
+        st.caption("Per-capita cost and utilization ranked against a peer cohort. Spend and acute "
+                   "use rank lower-is-better; primary-care contact ranks higher-is-better, since "
+                   "raising it is often how acute utilization comes down.")
+        if aco_id:
+            ep = engine.expense_profile(aco_id, cohort=focus, performance_year=py,
+                                        vintage_only=vintage_only)
+            if not ep:
+                st.warning("No expense data for this ACO.")
+            else:
+                c = ep["cohort"]
+                a = ep["aco"]
+                title, subtitle = cohort_header(c)
+                group = cohort_text(c)
+                st.markdown(expense_boxes(rep, pick), unsafe_allow_html=True)
+                st.markdown(expense_takeaway(rep, pick, ep, a["aco_name"], py), unsafe_allow_html=True)
+                if c["small_sample"]:
+                    st.markdown('<div class="warnbox">Small peer cohort — treat these '
+                                'comparisons as directional.</div>', unsafe_allow_html=True)
+
+                def expense_rows(items: list[dict]) -> list[str]:
+                    return [table_row(name_cell(mm["label"], title=mm["description"]),
+                                      fmt(mm["value"], mm["unit"]),
+                                      pct_cell(mm, mm["unit"], group))
+                            for mm in items]
+
+                g1, g2 = st.columns(2)
+                with g1:
+                    st.markdown("##### Biggest gaps")
+                    st.markdown(rank_table(title, subtitle, expense_rows(ep["biggest_gaps"]),
+                                           compact=True), unsafe_allow_html=True)
+                with g2:
+                    st.markdown("##### Strongest areas")
+                    st.markdown(rank_table(title, subtitle, expense_rows(ep["top_strengths"]),
+                                           compact=True), unsafe_allow_html=True)
+
+                for family, items in (("Cost", ep["cost"]), ("Utilization", ep["utilization"])):
+                    st.markdown(f"##### {family}")
+                    st.markdown(rank_table(title, subtitle, expense_rows(items)),
+                                unsafe_allow_html=True)
+                st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
+
+                all_rows = pd.DataFrame([{
+                    "Family": mm["family"], "Metric": mm["label"], "Unit": mm["unit"],
+                    "This ACO": mm["value"], "Cohort p25": mm.get("cohort_p25"),
+                    "Median": mm.get("cohort_p50"), "Cohort p75": mm.get("cohort_p75"),
+                    "Performance percentile": mm["performance_pct"], "n": mm["cohort_n"],
+                } for mm in ep["cost"] + ep["utilization"]])
+                st.download_button("Download expense detail (CSV)", all_rows.to_csv(index=False),
+                                   file_name=f"expense_{aco_id}_{py}.csv", mime="text/csv")
+
+                st.markdown("##### Medical expense narrative")
+                expq = st.text_input("Optional — focus the narrative on a question",
+                                     placeholder="e.g. Where is our post-acute spend leaking, and "
+                                                 "is it a SNF admission or a length-of-stay problem?",
+                                     key="exp_q")
+                if st.button("Generate expense narrative", type="primary"):
+                    if not os.environ.get("ANTHROPIC_API_KEY"):
+                        st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
+                    else:
+                        prompt = load_prompt("medical_expense.md").format(
+                            aco_name=a["aco_name"],
+                            cohort_label=cohort_text(c),
+                            cohort_n=c["n_peers"],
+                            payload=json.dumps({
+                                "total_per_capita_expenditure": a["per_capita_exp"],
+                                "by3_vintage": a["by3_vintage"],
+                                "by3_anchored_metrics": ep["by3_metrics"],
+                                "n_beneficiaries": a["n_beneficiaries"],
+                                "cost": ep["cost"],
+                                "utilization": ep["utilization"],
+                            }, default=str)[:60000],
+                            user_question=(f"The reader specifically asks: {expq}" if expq else ""))
+                        with st.spinner("Generating…"):
+                            try:
+                                st.markdown(claude(prompt))
+                            except Exception as e:
+                                st.error(f"Narrative failed: {e}")
+
+    # ================================================================ TAB 4 (multi-year)
+    with TAB["multi"]:
+        st.markdown("### Multi-year trends")
+        st.caption("Every performance year this ACO appears in. Each year is ranked against the "
+                   "ACO's own group that year (its track, service area, revenue category or size "
+                   "that year), so percentiles compare fairly even when values don't.")
+        if aco_id:
+            years = engine.multi_year_profile(aco_id, cohort=focus, vintage_only=vintage_only)
+            st.markdown(multi_year_takeaway(years, focus, a["aco_name"]), unsafe_allow_html=True)
+            st.markdown("##### Key metrics by year")
+            st.markdown(multi_year_table(years, focus), unsafe_allow_html=True)
+            st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
+            st.caption("Change compares the latest year with the one before. Its color follows the "
+                       "move in percentile (green = moved up against peers), and the gray line beneath "
+                       "is the raw change. 🔄 marks a new BY3 base (a new agreement period) or a "
+                       "different peer group than the year before. Quality measure rates (001, 112, "
+                       "134, 236) are left out: most ACOs changed reporting method when CMS retired "
+                       "the Web Interface for PY2025.")
+
+            if len(years) >= 2:
+                st.markdown("##### Trends")
+                dot = ('<i style="width:10px;height:10px;border-radius:50%;margin:0 2px 0 {m}px;'
+                       'background:{c}"></i>')
+                st.markdown('<div class="my-key"><i style="width:22px;height:3px;background:#2f86e8">'
+                            '</i>This ACO<i style="width:22px;border-top:2px dashed #8a94a3"></i>'
+                            'Peer median that year<i style="width:22px;height:11px;'
+                            'background:rgba(138,148,163,.3)"></i>Middle 50% of peers that year</div>'
+                            '<div class="my-key">Dots show the rating against that year\'s peers, '
+                            'labeled with the percentile:'
+                            + dot.format(m=12, c="#15803d") + 'Above Average / Excellent'
+                            + dot.format(m=12, c="#d97706") + 'Average'
+                            + dot.format(m=12, c="#dc2626") + 'Below Average / Poor</div>',
+                            unsafe_allow_html=True)
+                multi_year_charts(years)
+                st.caption("Shared savings is per beneficiary here so ACO size doesn't drive the "
+                           "comparison. BY3 lines break where a new agreement reset the base year.")
+
+            with st.expander("Cost and utilization by year"):
+                per_year = []
+                for y in years:
+                    ep = engine.expense_profile(aco_id, cohort=focus, performance_year=y["year"],
+                                                vintage_only=vintage_only)
+                    per_year.append((y, {m["key"]: m for m in ep["cost"] + ep["utilization"]}))
+                items = [(m["key"], m["label"], m["unit"], m["higher_is_better"])
+                         for m in engine.EXPENSE_DEFS.values()]
+                st.markdown(my_detail_table(per_year, items, focus), unsafe_allow_html=True)
+
+            with st.expander("Patient experience (CAHPS) by year"):
+                per_year = []
+                for y in years:
+                    qp = engine.quality_profile(aco_id, cohort=focus, performance_year=y["year"],
+                                                vintage_only=vintage_only)
+                    per_year.append((y, {m["key"]: m for m in qp["measures"]}))
+                items = [(k, d["label"].removeprefix("CAHPS: "), "measure", d["higher_is_better"])
+                         for k, d in engine.QUALITY_DEFS.items() if k.startswith("q_cahps_")]
+                st.markdown(my_detail_table(per_year, items, focus), unsafe_allow_html=True)
+                st.caption("CAHPS-7 (health status) was not scored by CMS for PY2025.")
+
+            if len(years) >= 2:
+                st.markdown("##### Year-over-year commentary")
+                myq = st.text_input("Optional — focus the commentary on a question", key="my_q",
+                                    placeholder="e.g. What drove the change in our savings rate?")
+                if st.button("Generate commentary", type="primary", key="my_go"):
+                    if not os.environ.get("ANTHROPIC_API_KEY"):
+                        st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
+                    else:
+                        payload = [{
+                            "performance_year": y["year"],
+                            "peer_group": group_label(y["cohort"], y["group"]),
+                            "track": y["track"], "by3_year": y["by3_year"],
+                            "benchmark_adjustment_type": y["final_adj_type"],
+                            "met_quality_standard": y["met_qps"],
+                            "met_alternative_standard": y["met_alt_qps"],
+                            "pc_flex": y["pc_flex"],
+                            "shared_savings": {k: y["shared_savings"].get(k) for k in
+                                               ("total", "per_beneficiary", "performance_pct",
+                                                "cohort_p50", "cohort_n")},
+                            "metrics": {k: {f: m.get(f) for f in
+                                            ("value", "performance_pct", "cohort_p50", "cohort_n",
+                                             "same_vintage")}
+                                        for k, m in y["metrics"].items()},
+                        } for y in years]
+                        prompt = load_prompt("multi_year.md").format(
+                            aco_name=a["aco_name"],
+                            payload=json.dumps(payload, default=str),
+                            user_question=(f"The reader specifically asks: {myq}" if myq else ""))
+                        with st.spinner("Generating…"):
+                            try:
+                                st.markdown(no_math(claude(prompt)))
+                            except Exception as e:
+                                st.error(f"Commentary failed: {e}")
+        else:
+            st.info("Pick an ACO above to see its history.")
+
+if ORG_VIEW:
+    # ================================================================ TAB 5 (parent organization)
+    with TAB["org"]:
+        st.markdown("### Parent organization")
+        st.caption("ACOs grouped under the company or health system behind them, rolled up and "
+                   "weighted by assigned beneficiaries. Uses the performance year, organization "
+                   "and Compare against choices above.")
+        if not org:
+            st.info(f"No parent organizations with two or more ACOs in PY{py}.")
+        else:
+            op = cached_org_profile(tuple(acos), py, focus, vintage_only, ENGINE_SIGNATURE)
+
+            tracks = " · ".join(f"{track_name(t)}: {n} ACO{'s' if n != 1 else ''}"
+                                for t, n in op["tracks"].items())
+            st.markdown(f"**{op['n_acos']} ACOs** · **{op['n_beneficiaries']:,.0f}** assigned "
+                        f"beneficiaries")
+            st.markdown(f"**Tracks:** {tracks}")
+            notes = []
+            if g["private"]:
+                notes.append("Member list from this app's private settings.")
+            if g["missing"]:
+                notes.append(f"Not in the PY{py} results: {', '.join(g['missing'])}.")
+            if notes:
+                st.caption(" ".join(notes))
+            st.markdown(org_headline_boxes(op), unsafe_allow_html=True)
+            st.markdown(org_takeaway(org, op, py), unsafe_allow_html=True)
+            st.markdown(org_drivers(op), unsafe_allow_html=True)
+
+            st.markdown("#### Member ACOs")
+            st.markdown(org_member_table(op), unsafe_allow_html=True)
+            st.caption("Each member is rated against its own peer group for the Compare against "
+                       "choice (its track, region, revenue category or size). Hover a cell for that "
+                       "group's median and middle 50%.")
+
+            st.markdown("#### Financial benchmark (weighted)")
+            st.markdown(org_benchmark_table(op), unsafe_allow_html=True)
+            st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
+            st.caption(ORG_WEIGHT_NOTE + " Assigned beneficiaries is the organization total. "
+                       "Grouping uses ACO names and the contact domain CMS lists for each ACO; "
+                       "corrections go in data/parent_org_overrides.csv. The Methodology tab lists "
+                       "every organization's ACOs.")
+
+            st.markdown("#### Organization commentary")
+            oq = st.text_input("Optional — focus the commentary on a question", key="org_q",
+                               placeholder="e.g. Why do some members lag, and what would close the gap?")
+            if st.button("Generate commentary", type="primary", key="org_go"):
+                if not os.environ.get("ANTHROPIC_API_KEY"):
+                    st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
+                else:
+                    prompt = load_prompt("parent_org.md").format(
+                        org_name=org, cohort_label=COHORT_LABELS.get(focus, focus),
+                        payload=org_payload(org, op)[:90000],
+                        user_question=(f"The reader specifically asks: {oq}" if oq else ""))
+                    with st.spinner("Generating…"):
+                        try:
+                            st.markdown(no_math(claude(prompt, max_tokens=1500)))
+                        except Exception as e:
+                            st.error(f"Commentary failed: {e}")
 
 # ================================================================ TAB 6 (methodology)
-with tabs[5]:
+with TAB["method"]:
     mm = engine.meta()
     st.markdown("### Methodology")
     st.markdown(f"**Data vintage:** {mm.get('data_vintage')}")
