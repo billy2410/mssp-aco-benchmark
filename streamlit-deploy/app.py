@@ -1068,6 +1068,7 @@ def multi_year_charts(years: list[dict]):
                 "p25": None if r.get("cohort_p25") is None else r["cohort_p25"] * scale,
                 "p75": None if r.get("cohort_p75") is None else r["cohort_p75"] * scale,
                 "rating": f"{perf_word(p)} · p{p:.0f}" if p is not None else "No comparison",
+                "tier": perf_tier(p), "plabel": f"p{p:.0f}" if p is not None else "",
                 "group": group_label(y["cohort"], y["group"]),
             })
     if not recs:
@@ -1089,14 +1090,21 @@ def multi_year_charts(years: list[dict]):
                alt.Tooltip("p75:Q", title="Peer p75", format=fmt_),
                alt.Tooltip("rating:N", title="Rating"), alt.Tooltip("group:N", title="Peer group")]
         base = alt.Chart(d).encode(x=x)
+        # Pixel padding keeps the percentile labels above the top point inside the plot.
         band = base.mark_area(opacity=0.16, color="#8a94a3").encode(
-            y=alt.Y("p25:Q", title=y_title, scale=alt.Scale(zero=False)), y2="p75:Q")
+            y=alt.Y("p25:Q", title=y_title, scale=alt.Scale(zero=False, padding=16)), y2="p75:Q")
         med = base.mark_line(strokeDash=[4, 3], strokeWidth=2, color="#8a94a3").encode(y="median:Q")
         line = base.mark_line(strokeWidth=2, color="#2f86e8").encode(y="aco:Q", detail="seg:N")
-        pts = base.mark_circle(size=90, color="#2f86e8", opacity=1,
-                               stroke="white", strokeWidth=2).encode(y="aco:Q", tooltip=tip)
+        # Each point takes its rating color (same as the table's pills) and is labeled with
+        # its percentile, so the rating never rests on color alone.
+        tiers = alt.Scale(domain=["good", "mid", "bad", "neut"],
+                          range=["#15803d", "#d97706", "#dc2626", "#64748b"])
+        pts = base.mark_circle(size=130, opacity=1, stroke="white", strokeWidth=2).encode(
+            y="aco:Q", color=alt.Color("tier:N", scale=tiers, legend=None), tooltip=tip)
+        lbl = base.mark_text(dy=-15, fontSize=11, fontWeight="bold", color="#64748b").encode(
+            y="aco:Q", text="plabel:N")
         hit = base.mark_circle(size=600, opacity=0).encode(y="aco:Q", tooltip=tip)
-        chart = (band + med + line + pts + hit).properties(
+        chart = (band + med + line + pts + lbl + hit).properties(
             title=labels[key] + suffix, height=190)
         with cols[i % 3]:
             st.altair_chart(chart, width="stretch", theme="streamlit")
@@ -1463,11 +1471,18 @@ with tabs[3]:
 
         if len(years) >= 2:
             st.markdown("##### Trends")
+            dot = ('<i style="width:10px;height:10px;border-radius:50%;margin:0 2px 0 {m}px;'
+                   'background:{c}"></i>')
             st.markdown('<div class="my-key"><i style="width:22px;height:3px;background:#2f86e8">'
                         '</i>This ACO<i style="width:22px;border-top:2px dashed #8a94a3"></i>'
                         'Peer median that year<i style="width:22px;height:11px;'
-                        'background:rgba(138,148,163,.3)"></i>Middle 50% of peers that year'
-                        '</div>', unsafe_allow_html=True)
+                        'background:rgba(138,148,163,.3)"></i>Middle 50% of peers that year</div>'
+                        '<div class="my-key">Dots show the rating against that year\'s peers, '
+                        'labeled with the percentile:'
+                        + dot.format(m=12, c="#15803d") + 'Above Average / Excellent'
+                        + dot.format(m=12, c="#d97706") + 'Average'
+                        + dot.format(m=12, c="#dc2626") + 'Below Average / Poor</div>',
+                        unsafe_allow_html=True)
             multi_year_charts(years)
             st.caption("Shared savings is per beneficiary here so ACO size doesn't drive the "
                        "comparison. BY3 lines break where a new agreement reset the base year.")
