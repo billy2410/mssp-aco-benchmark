@@ -118,6 +118,18 @@ st.markdown("""
     letter-spacing:.05em;color:#64748b;padding-top:14px}
   .my-key{font-size:.8rem;color:#64748b;margin:4px 0 6px}
   .swipe{display:none;font-size:.76rem;color:#64748b;margin:0 0 4px}
+  .step{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:#64748b;margin:16px 0 6px}
+  .st-key-view_aco button,.st-key-view_org button{min-height:74px;border-radius:12px;
+    border-width:2px;justify-content:flex-start;text-align:left;padding:12px 18px}
+  .st-key-view_aco button p,.st-key-view_org button p{font-size:1.02rem;line-height:1.4}
+  .st-key-view_aco button *,.st-key-view_org button *{white-space:normal!important;
+    overflow:visible!important;text-overflow:clip!important}
+  .st-key-view_aco button[kind="primary"],.st-key-view_org button[kind="primary"]{
+    background:rgba(47,134,232,.14);border-color:#2f86e8;color:inherit;
+    box-shadow:0 0 0 3px rgba(47,134,232,.18)}
+  .st-key-view_aco button[kind="secondary"],.st-key-view_org button[kind="secondary"]{
+    background:transparent;border-color:rgba(128,128,128,.35);opacity:.8}
   table.bm.my.org{min-width:1280px;max-width:none} table.bm.my.org td:first-child{white-space:normal;min-width:200px}
   table.bm.my tr.tot td{border-bottom:2px solid rgba(128,128,128,.35)}
   .my-key i{display:inline-block;vertical-align:middle;margin:0 5px 0 12px}
@@ -1799,12 +1811,29 @@ FIN_ORDER = ["savings_rate", "risk_ratio_by3_py", "expense_trend_by3_py", "final
 
 # ---------------------------------------------------------------- view + selection
 VIEWS = ["Single ACO", "Parent organization"]
-view = st.radio("View", VIEWS, horizontal=True, help="Single ACO: one ACO's results. Parent "
-                "organization: every ACO run by one company or health system, rolled up.",
-                **sticky("view", VIEWS, default=VIEWS[0]))
+st.session_state.setdefault("view_choice", VIEWS[0])
+
+
+def _set_view(v: str):
+    st.session_state["view_choice"] = v
+
+
+st.markdown('<div class="step">① Choose a view</div>', unsafe_allow_html=True)
+v1, v2 = st.columns(2)
+for col, v, key, label in (
+        (v1, VIEWS[0], "view_aco",
+         "🔎 **Single ACO** · one ACO's results against its peers"),
+        (v2, VIEWS[1], "view_org",
+         "🏢 **Parent Organization** · every ACO run by one company or health system, rolled up")):
+    with col:
+        st.button(label, key=key, width="stretch", on_click=_set_view, args=(v,),
+                  type="primary" if st.session_state["view_choice"] == v else "secondary")
+view = st.session_state["view_choice"]
 ORG_VIEW = view == VIEWS[1]
 
 if not ORG_VIEW:
+    st.markdown('<div class="step">② Pick an ACO and performance year</div>',
+                unsafe_allow_html=True)
     c1, c2 = st.columns([3, 1])
     with c2:
         py = st.selectbox("Performance year", engine.YEARS, key="py")
@@ -1814,7 +1843,9 @@ if not ORG_VIEW:
         aco_id = st.selectbox("ACO", list(names), format_func=names.get, index=None,
                               placeholder="Start typing an ACO name or ID…",
                               **sticky("sel", list(names)))
+    st.markdown('<div class="step">③ Choose who to compare against</div>', unsafe_allow_html=True)
     focus, vintage_only = cohort_radio(aco_id, py)
+    st.divider()
 
     if aco_id:
         rep = engine.benchmark_aco(aco_id, performance_year=py, vintage_only=vintage_only)
@@ -1850,6 +1881,8 @@ if not ORG_VIEW:
         st.info("Pick an ACO above to see its performance.")
 else:
     aco_id = None
+    st.markdown('<div class="step">② Pick a parent organization and performance year</div>',
+                unsafe_allow_html=True)
     c1, c2 = st.columns([3, 1])
     with c2:
         py = st.selectbox("Performance year", engine.YEARS, key="py")
@@ -1882,7 +1915,10 @@ else:
             if st.toggle(f"Include {label} ({', '.join(extra)})", key=f"org_opt_{label}",
                          value=False):
                 acos += [a_ for a_ in extra if a_ not in acos]
+    st.markdown('<div class="step">③ Choose who to compare each member against</div>',
+                unsafe_allow_html=True)
     focus, vintage_only = org_cohort_radio()
+    st.divider()
 
 if ORG_VIEW:
     _t = st.tabs(["🔎 ACO Performance", "📈 Multi-Year Trends", "📖 Methodology"])
