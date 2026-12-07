@@ -288,54 +288,8 @@ def cohort_text(c: dict) -> str:
     return f"{text}, same BY3 vintage only" if c.get("same_vintage") else text
 
 
-def preferred_for(metric: dict, focus: str | None):
-    if focus:
-        return (focus, "track", "regional", "rev_cat", "size_band", "all")
-    return ("regional", "track", "rev_cat", "size_band", "all")
-
-
 def flags_by_key(flags: list[dict]) -> dict:
     return {f["key"]: f for f in (flags or [])}
-
-
-def metric_card(m: dict, preferred=None, focus=None, extra_badge: str = ""):
-    if preferred is None:
-        preferred = preferred_for(m, focus)
-    st.markdown(f'<div class="lbl">{m["label"]}</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="big-num">{fmt(m["value"], m["unit"])}</div>', unsafe_allow_html=True)
-    if extra_badge:
-        st.markdown(extra_badge, unsafe_allow_html=True)
-    # A value-less card explains itself rather than showing a bare dash.
-    if m.get("unavailable"):
-        st.markdown(f'<span class="muted">{m["unavailable"]}</span>',
-                    unsafe_allow_html=True)
-        with st.expander("Cohort detail"):
-            st.caption(m["description"])
-        return
-    pick = next((c for c in preferred if c in m["comparisons"]), None)
-    if pick:
-        c = m["comparisons"][pick]
-        small = " ⚠︎ small cohort" if c.get("small_sample") else ""
-        vint = ", same BY3 vintage" if c.get("same_vintage") else ""
-        st.markdown(
-            perf_pill(c)
-            + f'<span class="muted"> vs {COHORT_LABELS.get(pick, pick)}'
-              f' ({c["cohort_value"]}{vint}, n={c["cohort_n"]}){small}</span>',
-            unsafe_allow_html=True)
-    with st.expander("Cohort detail"):
-        rows = []
-        for cn, c in m["comparisons"].items():
-            rows.append({
-                "Cohort": cohort_text({"name": cn, **c, "value": c["cohort_value"]}),
-                "n": c["cohort_n"],
-                "This ACO": fmt(m["value"], m["unit"]),
-                "p25": fmt(c.get("cohort_p25"), m["unit"]),
-                "Median": fmt(c.get("cohort_p50"), m["unit"]),
-                "p75": fmt(c.get("cohort_p75"), m["unit"]),
-                "Performance": f'p{c["performance_pct"]:.0f}' if c.get("performance_pct") is not None else "—",
-            })
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width='stretch')
-        st.caption(m["description"])
 
 
 def rank_tip(r: dict, unit, group: str) -> str:
@@ -1265,6 +1219,52 @@ def org_member_table(op: dict) -> str:
             f'<tbody>{"".join(rows)}</tbody></table></div>').replace("$", "&#36;")
 
 
+def org_options(py: int) -> tuple[dict, list[str], dict[str, float]]:
+    """(groups, organizations largest first, total beneficiaries per organization)."""
+    groups = engine.org_members(py, private_orgs())
+    lives = {o: sum(engine._num((engine.get_aco(a, py) or {}).get("N_AB")) or 0
+                    for a in g["acos"]) for o, g in groups.items()}
+    orgs = sorted((o for o, g in groups.items() if len(g["acos"]) >= 2 or g["private"]),
+                  key=lambda o: -lives[o])
+    return groups, orgs, lives
+
+
+ORG_BASIS = {"name": "ACO name", "override": "Manual override"}
+
+
+def org_roster(py: int) -> pd.DataFrame:
+    """Every grouped ACO with its organization, name, region and how it was grouped."""
+    groups, orgs, lives = org_options(py)
+    pmap, states = engine.parent_org_map(), engine.aco_states(py)
+    rows = []
+
+    def add(org: str, aid: str, basis: str, optional: bool = False):
+        row = engine.get_aco(aid, py) or {}
+        rows.append({"Parent organization": org, "_optional": optional,
+                     "Organization beneficiaries": lives[org],
+                     "ACO ID": aid, "ACO name": row.get("ACO_Name"),
+                     "Region (service-area states)": ", ".join(states.get(aid, [])),
+                     "Beneficiaries": engine._num(row.get("N_AB")),
+                     "Grouped by": basis})
+    for org in orgs:
+        g = groups[org]
+        for aid in g["acos"]:
+            b = pmap.get(aid, {}).get("basis", "")
+            basis = ("Private list" if g["private"] else
+                     ORG_BASIS.get(b, "Contact domain " + b.removeprefix("domain ").strip()))
+            add(org, aid, basis)
+        for label, extra in g["optional"].items():
+            for aid in extra:
+                add(org, aid, f"Optional: {label} (toggle)", optional=True)
+    df = pd.DataFrame(rows)
+    if df.empty:
+        return df
+    # Members largest first, then any optional add-ons, organizations largest first.
+    return (df.sort_values(["Organization beneficiaries", "Parent organization", "_optional",
+                            "Beneficiaries"], ascending=[False, True, True, False])
+              .drop(columns=["Organization beneficiaries", "_optional"]))
+
+
 @st.cache_data(show_spinner="Rolling up member ACOs…", max_entries=64)
 def cached_org_profile(acos: tuple, py: int, cohort: str, vintage_only: bool) -> dict:
     return engine.parent_org_profile(list(acos), py, cohort, vintage_only)
@@ -1333,8 +1333,7 @@ else:
     st.info("Pick an ACO above to see its performance.")
 
 tabs = st.tabs(["🔎 ACO Performance", "🩺 Quality Performance", "💵 Medical Expense Performance",
-                "📈 Multi-Year Trends", "🏢 Parent Organization", "📐 Benchmark My Numbers",
-                "💬 Ask the Data", "📖 Methodology"])
+                "📈 Multi-Year Trends", "🏢 Parent Organization", "📖 Methodology"])
 
 # ================================================================ TAB 1
 with tabs[0]:
@@ -1710,10 +1709,7 @@ with tabs[4]:
     st.caption("ACOs grouped under the company or health system behind them, rolled up and "
                "weighted by assigned beneficiaries. Uses the performance year and Compare "
                "against choices above.")
-    groups = engine.org_members(py, private_orgs())
-    orgs = sorted((o for o, g in groups.items() if len(g["acos"]) >= 2 or g["private"]),
-                  key=lambda o: -sum(engine._num((engine.get_aco(a, py) or {}).get("N_AB")) or 0
-                                     for a in groups[o]["acos"]))
+    groups, orgs, org_lives = org_options(py)
     if not orgs:
         st.info(f"No parent organizations with two or more ACOs in PY{py}.")
     else:
@@ -1725,7 +1721,8 @@ with tabs[4]:
                 st.session_state["org"] = st.session_state["_org"] = mine
         org = st.selectbox(
             "Parent organization", orgs,
-            format_func=lambda o: f'{o} · {len(groups[o]["acos"])} ACOs',
+            format_func=lambda o: (f'{o} · {len(groups[o]["acos"])} ACOs · '
+                                   f'{org_lives[o]:,.0f} beneficiaries'),
             **sticky("org", orgs, default=mine or orgs[0]))
         g = groups[org]
         acos = list(g["acos"])
@@ -1759,71 +1756,11 @@ with tabs[4]:
         st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
         st.caption(ORG_WEIGHT_NOTE + " Assigned beneficiaries is the organization total. "
                    "Grouping uses ACO names and the contact domain CMS lists for each ACO; "
-                   "corrections go in data/parent_org_overrides.csv.")
+                   "corrections go in data/parent_org_overrides.csv. The Methodology tab lists "
+                   "every organization's ACOs.")
 
-# ================================================================ TAB 4
+# ================================================================ TAB 6 (methodology)
 with tabs[5]:
-    st.markdown("### Benchmark my numbers")
-    st.caption("Enter values and pick a peer cohort. Nothing is stored; the computation "
-               "runs locally.")
-    opts = engine.list_cohort_options()
-    c1, c2, c3 = st.columns(3)
-    track = c1.selectbox("Track", ["(any)"] + opts.get("track", []))
-    rev = c2.selectbox("Revenue category", ["(any)"] + opts.get("rev_cat", []))
-    size = c3.selectbox("Size band", ["(any)"] + opts.get("size_band", []))
-    filters = {}
-    if track != "(any)": filters["track"] = track
-    if rev != "(any)":   filters["rev_cat"] = rev
-    if size != "(any)":  filters["size_band"] = size
-    if not filters:      filters["all"] = "All ACOs"
-
-    st.markdown("##### Your numbers")
-    inputs = {}
-    mets = engine.list_metrics()
-    cols = st.columns(3)
-    for i, m in enumerate(mets):
-        with cols[i % 3]:
-            v = st.number_input(f'{m["label"]} ({m["unit"]})', value=None,
-                                format="%f", placeholder="—", key=f"syn_{m['key']}")
-            if v is not None:
-                inputs[m["key"]] = v
-    if inputs:
-        rep = engine.benchmark_synthetic(inputs, cohort_filters=filters)
-        st.markdown("##### Where you stand")
-        cols = st.columns(3)
-        for i, k in enumerate(rep["metrics"]):
-            with cols[i % 3]:
-                metric_card(rep["metrics"][k], preferred=tuple(filters))
-                st.write("")
-
-# ================================================================ TAB 5
-with tabs[6]:
-    st.markdown("### Ask the data")
-    st.caption("Free-form questions grounded in the cohort statistics. The model sees "
-               "cohort distributions and measure definitions — not per-ACO records.")
-    q = st.text_area("Question", height=90,
-                     placeholder="e.g. Which quality domains separate top-quartile "
-                                 "ENHANCED ACOs from the rest?")
-    py_a = st.selectbox("Performance year", engine.YEARS, key="qa_py")
-    if st.button("Ask", type="primary") and q.strip():
-        if not os.environ.get("ANTHROPIC_API_KEY"):
-            st.error("Set ANTHROPIC_API_KEY to enable Q&A.")
-        else:
-            ctx = {"performance_year": py_a,
-                   "data_vintage": engine.meta().get("data_vintage"),
-                   "cohorts": engine.cohort_stats()[f"PY{py_a}"]["cohorts"],
-                   "metric_definitions": engine.meta()["metric_definitions"],
-                   "quality_measures": engine.meta()["quality_measures"]}
-            prompt = load_prompt("qa.md").format(
-                payload=json.dumps(ctx, default=str)[:120000], question=q.strip())
-            with st.spinner("Thinking…"):
-                try:
-                    st.markdown(claude(prompt))
-                except Exception as e:
-                    st.error(f"Q&A failed: {e}")
-
-# ================================================================ TAB 6
-with tabs[7]:
     mm = engine.meta()
     st.markdown("### Methodology")
     st.markdown(f"**Data vintage:** {mm.get('data_vintage')}")
@@ -1847,6 +1784,30 @@ with tabs[7]:
         "Direction": "lower is better" if q["higher_is_better"] is False else "higher is better",
         "PUF fields": ", ".join(q["variants"]),
     } for q in mm["quality_measures"]]), hide_index=True, width='stretch')
+    st.markdown(f"#### Parent organizations (PY{py})")
+    st.markdown(
+        "CMS doesn't publish parent organizations. ACOs are grouped by their name (e.g. "
+        "\"Aledade 101 …\") or by the contact email / website domain CMS lists for them in the "
+        "ACO Participants file (e.g. Caravan Health's ACOs list cvshealth.com). Private member "
+        "lists come from the app's settings, and corrections go in "
+        "`data/parent_org_overrides.csv`.\n\n"
+        "**How organization ratings work.** Each member ACO is first ranked against its own "
+        "peer group, the Compare against choice (its track, region, revenue category or size; "
+        "BY3 ratios only against ACOs with the same BY3 year). The organization's percentile is "
+        "the average of those member percentiles, weighted by assigned beneficiaries, so p77 "
+        "means the typical beneficiary is in a member ACO at p77 among its peers. It is not a "
+        "rank among organizations. The value shown beside it is the beneficiary-weighted "
+        "average of the members' values.")
+    roster = org_roster(py)
+    if roster.empty:
+        st.caption("No parent organizations this year.")
+    else:
+        st.dataframe(roster, hide_index=True, width="stretch", column_config={
+            "Beneficiaries": st.column_config.NumberColumn(format="%d")})
+        st.caption(f"{roster['Parent organization'].nunique()} organizations, "
+                   f"{len(roster)} ACOs. Use the column headers to sort; the search icon in the "
+                   f"table's toolbar filters.")
+
     st.markdown("#### Limitations")
     st.markdown("""
 - FFS-only. Comparisons exclude Medicare Advantage populations.
