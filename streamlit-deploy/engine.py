@@ -416,7 +416,7 @@ def benchmark_synthetic(metric_values: dict[str, float],
 # ---------------------------------------------------------------------------
 def shared_savings(aco_id: str, performance_year: int = LATEST_YEAR, cohort: str = "track",
                    vintage_only: bool = False) -> dict | None:
-    """Earned shared savings (losses negative), ranked per beneficiary so ACO size doesn't
+    """Earned shared savings (losses negative), ranked per person-year (PMPY) so ACO size doesn't
     drive the percentile."""
     row = get_aco(aco_id, performance_year)
     if not row:
@@ -430,6 +430,10 @@ def shared_savings(aco_id: str, performance_year: int = LATEST_YEAR, cohort: str
         total, n = _num(r.get("EarnSaveLoss")), _num(r.get("N_AB"))
         return total / n if total is not None and n else None
 
+    def per_person_year(r: dict) -> float | None:
+        total, n = _num(r.get("EarnSaveLoss")), _num(r.get("N_AB_Year_PY"))
+        return total / n if total is not None and n else None
+
     mine = per_beneficiary(row)
     total, py_years = _num(row.get("EarnSaveLoss")), _num(row.get("N_AB_Year_PY"))
     # PMPY / PMPM use CMS person-years: beneficiaries counted only for months assigned.
@@ -437,7 +441,8 @@ def shared_savings(aco_id: str, performance_year: int = LATEST_YEAR, cohort: str
     return {"total": total, "per_beneficiary": mine, "person_years": py_years,
             "pmpy": pmpy, "pmpm": pmpy / 12 if pmpy is not None else None,
             "cohort": {"name": cohort, "value": cvalue}, "same_vintage": vintage_only,
-            **_rank_exact(mine, [per_beneficiary(p) for p in peers], True)}
+            # Ranked on PMPY so the rating, its label and the hover share one basis.
+            **_rank_exact(pmpy, [per_person_year(p) for p in peers], True)}
 
 
 # Outcome measures in the APP measure set; the alternative quality standard is judged on these.

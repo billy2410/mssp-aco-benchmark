@@ -168,7 +168,7 @@ def claude(prompt: str, max_tokens: int = 1100) -> str:
 def fmt(v, unit):
     if v is None:
         return "—"
-    if unit == "$":     return f"{'-' if v < 0 else ''}${abs(v):,.0f}"
+    if unit in ("$", "$pmpy"): return f"{'-' if v < 0 else ''}${abs(v):,.0f}"
     if unit == "%":     return f"{v:.2f}%"
     if unit == "lives": return f"{v:,.0f}"
     if unit == "days":  return f"{v:.1f}"
@@ -196,6 +196,16 @@ def perf_word(p: float) -> str:
     return words[0 if p < 10 else 1 if p < 40 else 2 if p < 60 else 3 if p < 90 else 4]
 
 
+def beats(p: float) -> str:
+    """Short, plain form of a direction-adjusted percentile for pills and chart labels."""
+    return f"beats {round(p)}%"
+
+
+def better(p: float, who: str = "peers") -> str:
+    """Sentence form: 'better than 68% of peers'."""
+    return f"better than {round(p)}% of {who}"
+
+
 def fmt_money_short(v) -> str:
     if v is None:
         return "—"
@@ -211,7 +221,7 @@ def perf_pill(c: dict) -> str:
     p = c.get("performance_pct")
     if p is None:
         return '<span class="pill p-neut">no data</span>'
-    return f'<span class="pill p-{perf_tier(p)}">{perf_word(p)} · p{p:.0f}</span>'
+    return f'<span class="pill p-{perf_tier(p)}">{perf_word(p)} · {beats(p)}</span>'
 
 
 COHORT_LABELS = {"track": "Track", "risk_model": "Risk model", "rev_cat": "Revenue category",
@@ -340,9 +350,16 @@ def rank_tip(r: dict, unit, group: str) -> str:
     tip = [f'{group}{", same BY3 vintage" if r.get("same_vintage") else ""} (n={r["cohort_n"]})',
            f'Median: {fmt(r.get("cohort_p50"), unit)}',
            f'Middle 50%: {fmt(r.get("cohort_p25"), unit)} – {fmt(r.get("cohort_p75"), unit)}']
+    if unit == "$pmpy" and r.get("value") is not None:
+        tip.append(f'PMPM: {pmpm(r["value"])} (median {pmpm(r.get("cohort_p50"))})')
     if r["cohort_n"] < engine.MIN_REGIONAL_N:
         tip.append(f"Fewer than {engine.MIN_REGIONAL_N} ACOs: directional only")
     return "&#10;".join(html.escape(t) for t in tip)
+
+
+def pmpm(v) -> str:
+    """A PMPY dollar amount as per member per month."""
+    return "—" if v is None else f"{'-' if v < 0 else ''}${abs(v) / 12:,.2f}"
 
 
 def rating(p: float, small: bool = False) -> tuple[str, str]:
@@ -350,7 +367,7 @@ def rating(p: float, small: bool = False) -> tuple[str, str]:
     tier = perf_tier(p)
     track = (f'<div class="k-track"><span class="k-mid"></span><span class="k-dot t-{tier}" '
              f'style="left:{min(max(p, 0), 100):.0f}%"></span></div>')
-    word = (f'<span class="k-word t-{tier}">{perf_word(p)} · p{p:.0f}'
+    word = (f'<span class="k-word t-{tier}">{perf_word(p)} · {beats(p)}'
             f'{" !" if small else ""}</span>')
     return track, word
 
@@ -394,10 +411,11 @@ def cohort_header(c: dict) -> tuple[str, str]:
 
 TABLE_LEGEND = (
     '<div class="muted legend">The dot shows where this ACO sits in the group; the tick is the '
-    'median. Percentiles are direction-adjusted, so higher is always better.'
-    '<span style="background:#dc2626"></span>Poor (below p10) / Below Average (p10–40)'
-    '<span style="background:#d97706"></span>Average (p40–60)'
-    '<span style="background:#15803d"></span>Above Average (p60–90) / Excellent (p90+).'
+    'median. "Beats 68%" means it did better than 68% of the comparison group on that metric '
+    '(lower cost counts as better), so a higher number is always better.'
+    '<span style="background:#dc2626"></span>Poor (beats under 10%) / Below Average (beats 10–39%)'
+    '<span style="background:#d97706"></span>Average (beats 40–59%)'
+    '<span style="background:#15803d"></span>Above Average (beats 60–89%) / Excellent (beats 90%+).'
     ' Hover a metric name for how its direction is judged, and a row for the group median and middle 50%; ! marks a group under '
     f'{engine.MIN_REGIONAL_N} ACOs.</div>')
 
@@ -465,7 +483,7 @@ def adjustment_box(rep: dict, pick: str) -> str:
     """Benchmark adjustment CMS applied (largest of regional / prior savings / population)."""
     key = adjustment_key(rep)
     if key == "reg_adj":
-        return metric_box(rep, key, "Regional Adjustment / Beneficiary", pick,
+        return metric_box(rep, key, "Regional Adjustment ($ PMPY)", pick,
                           "Applied adjustment not published this year",
                           ["CMS did not publish which adjustment it applied this year."])
     kind = rep["aco"].get("final_adj_type") or ""
@@ -479,7 +497,7 @@ def adjustment_box(rep: dict, pick: str) -> str:
             "adjustments (agreements from 2024; earlier ones always get the regional one)."]
            + (["This ACO — " + ", ".join(parts)] if parts else []))
     lead = "No adjustment applied" if kind.startswith("No") else f"{kind} applied"
-    return metric_box(rep, key, "Benchmark Adjustment / Beneficiary", pick, lead, tip)
+    return metric_box(rep, key, "Benchmark Adjustment ($ PMPY)", pick, lead, tip)
 
 
 def pc_flex_text(flex: dict | None) -> str:
@@ -572,8 +590,9 @@ def quality_takeaway(name: str, py: int, flags: dict, score: dict, group: str,
     where = ""
     if len(domains) >= 2:
         weak, strong = domains[0], domains[-1]
-        where = (f"weakest in {weak['domain'].lower()} (p{weak['avg_performance_pct']:.0f}) and "
-                 f"strongest in {strong['domain'].lower()} (p{strong['avg_performance_pct']:.0f})")
+        where = (f"weakest in {weak['domain'].lower()} ({better(weak['avg_performance_pct'])} "
+                 f"on average) and strongest in {strong['domain'].lower()} "
+                 f"({better(strong['avg_performance_pct'])})")
     p = score.get("performance_pct") if score else None
     if euc and where:
         second = (f"Because that score is a floor, its own measure results say more: against "
@@ -582,7 +601,7 @@ def quality_takeaway(name: str, py: int, flags: dict, score: dict, group: str,
         second = "That score is a floor rather than a measured result, and no measure results were reported."
     elif p is not None:
         second = (f"Its composite score of {fmt(score['value'], '%')} is "
-                  f"{perf_word(p).lower()} (p{p:.0f}) against {group}"
+                  f"{perf_word(p).lower()} against {group} ({better(p, 'them')})"
                   f"{'; it is ' + where if where else ''}.")
     else:
         second = ""
@@ -590,11 +609,12 @@ def quality_takeaway(name: str, py: int, flags: dict, score: dict, group: str,
 
 
 def _rank_phrase(c: dict | None, pick: str) -> str:
-    """'above average (p71) against Regional peers (CA)', or '' without a comparison."""
+    """'above average against Regional peers (CA) (better than 71% of them)', or ''."""
     if not c or c.get("performance_pct") is None:
         return ""
     p = c["performance_pct"]
-    return f"{perf_word(p).lower()} (p{p:.0f}) against {group_label(pick, c['cohort_value'])}"
+    return (f"{perf_word(p).lower()} against {group_label(pick, c['cohort_value'])} "
+            f"({better(p, 'them')})")
 
 
 def performance_takeaway(rep: dict, pick: str, savings: dict | None, flags: dict, name: str,
@@ -625,8 +645,8 @@ def performance_takeaway(rep: dict, pick: str, savings: dict | None, flags: dict
     if len(others) >= 2:
         (lo, lo_name), (hi, hi_name) = min(others), max(others)
         second = (f"Of its other headline results, the strongest is {hi_name} "
-                  f"({perf_word(hi).lower()}, p{hi:.0f}) and the weakest is {lo_name} "
-                  f"({perf_word(lo).lower()}, p{lo:.0f}).")
+                  f"({perf_word(hi).lower()}, {better(hi)}) and the weakest is {lo_name} "
+                  f"({perf_word(lo).lower()}, {better(lo)}).")
     flex = rep["aco"].get("pc_flex") or {}
     if flex.get("adjustment"):
         after = flex.get("total_after")
@@ -641,7 +661,7 @@ def performance_takeaway(rep: dict, pick: str, savings: dict | None, flags: dict
 
 
 def expense_boxes(rep: dict, pick: str) -> str:
-    boxes = [metric_box(rep, "per_capita_exp", "Total Per-Capita Expenditure", pick),
+    boxes = [metric_box(rep, "per_capita_exp", "Total Per-Capita Expenditure ($ PMPY)", pick),
              metric_box(rep, "expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)", pick),
              metric_box(rep, "risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)", pick)]
     return f'<div class="kpis">{"".join(boxes)}</div>'.replace("$", "&#36;")
@@ -671,7 +691,7 @@ def expense_takeaway(rep: dict, pick: str, ep: dict, name: str, py: int) -> str:
 
     def items(ms: list[dict]) -> str:
         return " and ".join(f"{m['label']} ({fmt(m['value'], m['unit'])} vs a "
-                            f"{fmt(m['cohort_p50'], m['unit'])} median, p{m['performance_pct']:.0f})"
+                            f"{fmt(m['cohort_p50'], m['unit'])} median, {better(m['performance_pct'])})"
                             for m in ms)
     gaps = [m for m in ep["biggest_gaps"] if m["performance_pct"] < 40][:2]
     strong = [m for m in ep["top_strengths"] if m["performance_pct"] >= 60][:2]
@@ -783,7 +803,7 @@ def headline_boxes(rep: dict, pick: str, savings: dict | None) -> str:
             group = group_label(pick, savings["cohort"]["value"])
             vint = ", same BY3 vintage" if savings.get("same_vintage") else ""
             sub = ("No shared savings earned" if not total else
-                   f'{fmt(abs(savings["per_beneficiary"]), "$")} per beneficiary'
+                   f'{fmt(abs(savings["pmpy"]), "$")} PMPY'
                    f'{"" if total > 0 else " owed"} vs {group}{vint} · '
                    f'{savings["cohort_n"]} ACOs')
             flex = rep["aco"].get("pc_flex") or {}
@@ -807,9 +827,9 @@ def headline_boxes(rep: dict, pick: str, savings: dict | None) -> str:
 MY_ROWS = [
     ("savings_rate", "Savings Rate", "%", True, "Financial"),
     ("shared_savings", "Shared Savings / Losses", "$", True, "Financial"),
-    ("final_adj", "Benchmark Adjustment / Beneficiary", "$", True, "Financial"),
-    ("reg_adj", "Regional Adjustment / Beneficiary", "$", True, "Financial"),
-    ("per_capita_exp", "Per-Capita Expenditure", "$", False, "Financial"),
+    ("final_adj", "Benchmark Adjustment ($ PMPY)", "$pmpy", True, "Financial"),
+    ("reg_adj", "Regional Adjustment ($ PMPY)", "$pmpy", True, "Financial"),
+    ("per_capita_exp", "Per-Capita Expenditure ($ PMPY)", "$pmpy", False, "Financial"),
     ("n_beneficiaries", "Assigned Beneficiaries", "lives", True, "Financial"),
     ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)", "pct_ratio", True, "BY3"),
     ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)", "pct_ratio", False, "BY3"),
@@ -819,7 +839,7 @@ MY_ROWS = [
     ("cahps_avg", "Patient Experience (CAHPS average)", "measure", True, "Quality"),
 ]
 MY_DESC = {
-    "shared_savings": "Earned shared savings (losses negative). Ranked per beneficiary so ACO "
+    "shared_savings": "Earned shared savings (losses negative). Ranked per person-year (PMPY) so ACO "
                       "size doesn't drive the percentile.",
     "final_adj": "The benchmark adjustment CMS applied: the largest of regional, prior savings "
                  "and population for agreements from 2024. Not published for PY2023.",
@@ -829,7 +849,7 @@ MY_DESC = {
                  "which CMS did not score for PY2025.",
 }
 # Names used in the multi-year summary sentence.
-MY_SHORT = {"savings_rate": "savings rate", "shared_savings": "shared savings per beneficiary",
+MY_SHORT = {"savings_rate": "savings rate", "shared_savings": "shared savings PMPY",
             "final_adj": "benchmark adjustment", "reg_adj": "regional adjustment",
             "per_capita_exp": "per-capita expenditure", "n_beneficiaries": "assigned beneficiaries",
             "risk_ratio_by3_py": "risk score ratio", "expense_trend_by3_py": "medical expense trend",
@@ -837,13 +857,10 @@ MY_SHORT = {"savings_rate": "savings rate", "shared_savings": "shared savings pe
             "cahps_avg": "patient experience (CAHPS)"}
 # Smallest percentile move the summary calls out.
 MY_MIN_MOVE = 5
-# Six headline trends drawn as small multiples.
-MY_CHARTS = ["savings_rate", "shared_savings", "quality_score", "expense_trend_by3_py",
-             "risk_ratio_by3_py", "reg_adj"]
 
 
 def my_cell_r(y: dict, key: str) -> dict | None:
-    """The ranked comparison for one metric in one year (shared savings ranks per beneficiary)."""
+    """The ranked comparison for one metric in one year (shared savings ranks PMPY)."""
     if key == "shared_savings":
         s = y.get("shared_savings")
         return {**s, "value": s["total"]} if s else None
@@ -862,7 +879,7 @@ def my_delta(key: str, unit, prev: float | None, last: float | None) -> str:
         return f"{sign}{abs(d):.2f} pts"
     if unit == "pct_ratio":
         return f"{sign}{abs(d) * 100:.2f} pts"
-    if unit == "$":
+    if unit in ("$", "$pmpy"):
         return f"{sign}${abs(d):,.0f}"
     if unit == "lives":
         return f"{sign}{abs(d):,.0f}"
@@ -882,7 +899,8 @@ def my_change_cell(key: str, unit, prev: dict | None, last: dict | None,
         return f'<td class="chg"><span class="chg-n">{raw or "—"}</span></td>'
     d = round(lp) - round(pp)
     tier, arrow = (("good", "▲") if d > 0 else ("bad", "▼") if d < 0 else ("neut", "▬"))
-    pct = f"{'+' if d > 0 else ''}{d} pctl" if d else "same pctl"
+    pct = (f"up {d} vs peers" if d > 0 else f"down {-d} vs peers" if d < 0
+           else "no change vs peers")
     return (f'<td class="chg"><span class="k-word t-{tier}">{arrow} {pct}</span>'
             f'<div class="chg-raw">{raw}</div></td>')
 
@@ -1011,7 +1029,7 @@ def multi_year_takeaway(years: list[dict], pick: str, name: str) -> str:
     def sr(y):
         r = y["metrics"]["savings_rate"]
         p = r.get("performance_pct")
-        return fmt(r.get("value"), "%") + (f" ({perf_word(p).lower()}, p{p:.0f})" if p is not None else "")
+        return fmt(r.get("value"), "%") + (f" ({perf_word(p).lower()}, {better(p)})" if p is not None else "")
 
     lp = last["metrics"]["savings_rate"].get("performance_pct")
     fp = first["metrics"]["savings_rate"].get("performance_pct")
@@ -1045,9 +1063,9 @@ def multi_year_takeaway(years: list[dict], pick: str, name: str) -> str:
         up, down = max(moves), min(moves)
         parts = []
         if up[0] >= MY_MIN_MOVE:
-            parts.append(f"the biggest gain is {up[1]} (p{up[2]:.0f} → p{up[3]:.0f})")
+            parts.append(f"the biggest gain is {up[1]} (better than {up[2]:.0f}% → {up[3]:.0f}% of peers)")
         if down[0] <= -MY_MIN_MOVE:
-            parts.append(f"the biggest drop is {down[1]} (p{down[2]:.0f} → p{down[3]:.0f})")
+            parts.append(f"the biggest drop is {down[1]} (better than {down[2]:.0f}% → {down[3]:.0f}% of peers)")
         if parts:
             s3 = f"Since PY{prev['year']}, " + " and ".join(parts) + "."
     if prev["by3_year"] != last["by3_year"]:
@@ -1055,71 +1073,6 @@ def multi_year_takeaway(years: list[dict], pick: str, name: str) -> str:
                f"and risk score ratio restart from a new base in PY{last['year']}.")
     return f'<div class="takeaway t-{tone}">{s1} {s2} {s3}</div>'.replace("$", "&#36;")
 
-
-def multi_year_charts(years: list[dict]):
-    """Small multiples: the ACO's line against each year's peer median and middle 50%."""
-    import altair as alt
-    labels = {k: l for k, l, *_ in MY_ROWS}
-    units = {k: u for k, _l, u, *_ in MY_ROWS}
-    recs = []
-    for key in MY_CHARTS:
-        for y in years:
-            r = my_cell_r(y, key)
-            if not r:
-                continue
-            unit = units[key]
-            val = r.get("per_beneficiary") if key == "shared_savings" else r.get("value")
-            scale = 100 if unit == "pct_ratio" else 1
-            # Segments break the line where the BY3 base reset, so a new base isn't read as a trend.
-            seg = y["by3_year"] if key in ("risk_ratio_by3_py", "expense_trend_by3_py") else 0
-            p = r.get("performance_pct")
-            recs.append({
-                "metric": key, "year": str(y["year"]), "seg": str(seg),
-                "aco": None if val is None else val * scale,
-                "median": None if r.get("cohort_p50") is None else r["cohort_p50"] * scale,
-                "p25": None if r.get("cohort_p25") is None else r["cohort_p25"] * scale,
-                "p75": None if r.get("cohort_p75") is None else r["cohort_p75"] * scale,
-                "rating": f"{perf_word(p)} · p{p:.0f}" if p is not None else "No comparison",
-                "tier": perf_tier(p), "plabel": f"p{p:.0f}" if p is not None else "",
-                "group": group_label(y["cohort"], y["group"]),
-            })
-    if not recs:
-        return
-    df = pd.DataFrame(recs)
-    cols = st.columns(3)
-    for i, key in enumerate(MY_CHARTS):
-        d = df[df["metric"] == key]
-        if d["aco"].notna().sum() == 0:
-            continue
-        unit = units[key]
-        suffix = " per beneficiary" if key == "shared_savings" else ""
-        fmt_ = "$,.0f" if unit == "$" else ",.2f"
-        x = alt.X("year:O", title=None, axis=alt.Axis(labelAngle=0, labelExpr="'PY' + datum.label"))
-        y_title = {"%": "%", "pct_ratio": "% of BY3", "$": "$"}.get(unit, "")
-        tip = [alt.Tooltip("year:N", title="Year"), alt.Tooltip("aco:Q", title="This ACO", format=fmt_),
-               alt.Tooltip("median:Q", title="Peer median", format=fmt_),
-               alt.Tooltip("p25:Q", title="Peer p25", format=fmt_),
-               alt.Tooltip("p75:Q", title="Peer p75", format=fmt_),
-               alt.Tooltip("rating:N", title="Rating"), alt.Tooltip("group:N", title="Peer group")]
-        base = alt.Chart(d).encode(x=x)
-        # Pixel padding keeps the percentile labels above the top point inside the plot.
-        band = base.mark_area(opacity=0.16, color="#8a94a3").encode(
-            y=alt.Y("p25:Q", title=y_title, scale=alt.Scale(zero=False, padding=16)), y2="p75:Q")
-        med = base.mark_line(strokeDash=[4, 3], strokeWidth=2, color="#8a94a3").encode(y="median:Q")
-        line = base.mark_line(strokeWidth=2, color="#2f86e8").encode(y="aco:Q", detail="seg:N")
-        # Each point takes its rating color (same as the table's pills) and is labeled with
-        # its percentile, so the rating never rests on color alone.
-        tiers = alt.Scale(domain=["good", "mid", "bad", "neut"],
-                          range=["#15803d", "#d97706", "#dc2626", "#64748b"])
-        pts = base.mark_circle(size=130, opacity=1, stroke="white", strokeWidth=2).encode(
-            y="aco:Q", color=alt.Color("tier:N", scale=tiers, legend=None), tooltip=tip)
-        lbl = base.mark_text(dy=-15, fontSize=11, fontWeight="bold", color="#64748b").encode(
-            y="aco:Q", text="plabel:N")
-        hit = base.mark_circle(size=600, opacity=0).encode(y="aco:Q", tooltip=tip)
-        chart = (band + med + line + pts + lbl + hit).properties(
-            title=labels[key] + suffix, height=190)
-        with cols[i % 3]:
-            st.altair_chart(chart, width="stretch", theme="streamlit")
 
 
 # ---------------------------------------------------------------- parent organization view
@@ -1158,17 +1111,17 @@ def org_headline_boxes(op: dict) -> str:
     boxes = [org_box("Savings Rate", fmt(m["savings_rate"]["value"], "%"),
                      m["savings_rate"]["performance_pct"], f"Weighted · {n} ACOs", ORG_WEIGHT_NOTE),
              org_box("Shared Savings / Losses", fmt_money_short(sav["total"]), sav["performance_pct"],
-                     f'{fmt(sav["per_beneficiary"], "$")} per beneficiary · {sav["earned"]} of {n} '
+                     f'{fmt(sav["pmpy"], "$")} PMPY · {sav["earned"]} of {n} '
                      f'earned', "\n".join(pm_lines(sav) + [
                          "Member ACOs' earned shared savings minus any shared losses they owe "
-                         "(CMS payments, not gross savings). Rated on each member's savings per "
-                         "beneficiary. " + ORG_WEIGHT_NOTE]))]
+                         "(CMS payments, not gross savings). Rated on each member's savings PMPY. "
+                         + ORG_WEIGHT_NOTE]))]
     for key, label in (("quality_score", "Quality Score"),
                        ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)"),
                        ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)"),
-                       ("final_adj", "Benchmark Adjustment / Beneficiary")):
+                       ("final_adj", "Benchmark Adjustment ($ PMPY)")):
         if key == "final_adj" and m["final_adj"]["value"] is None:
-            key, label = "reg_adj", "Regional Adjustment / Beneficiary"
+            key, label = "reg_adj", "Regional Adjustment ($ PMPY)"
         sub = (f'{op["met_qps"]} of {n} met the standard' if key == "quality_score"
                else "Same-vintage ranks · weighted" if "by3" in key else f"Weighted · {n} ACOs")
         boxes.append(org_box(label, fmt(m[key]["value"], m[key]["unit"]),
@@ -1180,7 +1133,7 @@ def org_takeaway(org: str, op: dict, py: int) -> str:
     """Two sentences: the money and the weighted rank, then the quality gate and the spread."""
     o, m, sav, n = html.escape(org), op["metrics"], op["shared_savings"], op["n_acos"]
     p = m["savings_rate"]["performance_pct"]
-    rank = f", {perf_word(p).lower()} (p{p:.0f})" if p is not None else ""
+    rank = f", {perf_word(p).lower()} and {better(p)}" if p is not None else ""
     total = sav["total"]
     if sav["owed"]:
         money = (f"earned {fmt_money_short(sav['earned_total'])} in shared savings while "
@@ -1193,15 +1146,15 @@ def org_takeaway(org: str, op: dict, py: int) -> str:
     tone = perf_tier(p) if p is not None else "neut"
     first = (f"<b>{o}'s {n} ACOs ({op['n_beneficiaries']:,.0f} assigned beneficiaries) {money} "
              f"for PY{py}</b>, on a weighted savings rate of {fmt(m['savings_rate']['value'], '%')}"
-             f"{rank} against their peers.")
+             f"{rank}.")
     ranked = [(mm["metrics"]["savings_rate"].get("performance_pct"), mm["aco_name"])
               for mm in op["members"]
               if mm["metrics"]["savings_rate"].get("performance_pct") is not None]
     spread = ""
     if len(ranked) >= 2:
         (lo, lo_n), (hi, hi_n) = min(ranked), max(ranked)
-        spread = (f" Savings rates range from {html.escape(lo_n)} (p{lo:.0f}) to "
-                  f"{html.escape(hi_n)} (p{hi:.0f}).")
+        spread = (f" Savings rates range from {html.escape(lo_n)} ({better(lo)}) to "
+                  f"{html.escape(hi_n)} ({better(hi)}).")
     second = (f"{sav['earned']} of {n} earned shared savings and {op['met_qps']} of {n} met "
               f"CMS's quality performance standard.{spread}")
     return f'<div class="takeaway t-{tone}">{first} {second}</div>'.replace("$", "&#36;")
@@ -1257,7 +1210,7 @@ def org_member_table(op: dict) -> str:
     states = engine.aco_states(py)
     all_states = sorted({s_ for mm in op["members"] for s_ in states.get(mm["aco_id"], [])})
     cols = (["Beneficiaries", "Track", "BY3", "Savings Rate", "Shared Savings",
-             "Benchmark Adjustment"] + [l for k, l, _u in ORG_MEMBER_COLS
+             "Benchmark Adjustment ($&nbsp;PMPY)"] + [l for k, l, _u in ORG_MEMBER_COLS
                                         if k not in ("savings_rate", "shared_savings")]
             + ["Met quality standard"])
     head = '<tr><th class="txt">ACO</th>' + "".join(f"<th>{c}</th>" for c in cols) + "</tr>"
@@ -1325,7 +1278,7 @@ def org_member_table(op: dict) -> str:
                  my_year_cell({**s, "value": s["total"]} if s else None, "$", group,
                               fmt_money_short(s["total"]) if s else None,
                               extra=pm_lines(s) if s else []),
-                 my_year_cell(adj_m, "$", group, tag=ADJ_SHORT.get(adj_type, adj_type))]
+                 my_year_cell(adj_m, "$pmpy", group, tag=ADJ_SHORT.get(adj_type, adj_type))]
         for key, _l, unit in ORG_MEMBER_COLS:
             if key not in ("savings_rate", "shared_savings"):
                 cells.append(my_year_cell(mm["metrics"][key], unit, group))
@@ -1336,23 +1289,102 @@ def org_member_table(op: dict) -> str:
             f'<tbody>{"".join(rows)}</tbody></table></div>').replace("$", "&#36;")
 
 
-# Levers behind savings, as (metric key, plain name) for the drivers section.
-ORG_LEVERS = [("final_adj", "benchmark adjustment"), ("per_capita_exp", "per-capita cost"),
-              ("expense_trend_by3_py", "expense growth since BY3"),
-              ("risk_ratio_by3_py", "risk score growth"), ("quality_score", "quality score"),
-              ("admits_per_1000", "inpatient admissions"), ("ed_visits_per_1000", "ED visits"),
-              ("snf_admits_per_1000", "SNF admissions"), ("snf_los", "SNF length of stay"),
-              ("readmits_proxy", "readmissions")]
+# The four metrics that move shared-savings dollars, and the medical expense detail behind them.
+DOLLAR_DRIVERS = [("final_adj", "benchmark adjustment"), ("expense_trend_by3_py", "medical expense trend"),
+                  ("risk_ratio_by3_py", "risk score ratio"), ("quality_score", "quality score")]
+MEDEX_LEVERS = [("per_capita_exp", "per-capita cost"), ("admits_per_1000", "inpatient admissions"),
+                ("ed_visits_per_1000", "ED visits"), ("snf_admits_per_1000", "SNF admissions"),
+                ("snf_los", "SNF length of stay"), ("readmits_proxy", "readmissions"),
+                ("pc_services_per_1000", "primary care visits")]
+# Kept for the organization commentary payload.
+ORG_LEVERS = DOLLAR_DRIVERS + MEDEX_LEVERS
+
+
+def _driver_bullets(get, adj_key: str) -> list[str]:
+    """Dollar drivers and medical expense levers. `get(key)` returns a dict with value, unit
+    and performance_pct (direction-adjusted)."""
+    bullets, rated = [], []
+    parts = []
+    for key, name in DOLLAR_DRIVERS:
+        k = adj_key if key == "final_adj" else key
+        r = get(k)
+        if not r or r.get("value") is None:
+            continue
+        p = r.get("performance_pct")
+        rating_txt = f" ({perf_word(p).lower()}, {better(p)})" if p is not None else ""
+        parts.append(f"{name} {fmt(r['value'], r.get('unit'))}"
+                     f"{' PMPY' if r.get('unit') == '$pmpy' else ''}{rating_txt}")
+        if p is not None:
+            rated.append((p, name))
+    if parts:
+        tail = ""
+        if len(rated) >= 2:
+            (lo, lo_n), (hi, hi_n) = min(rated), max(rated)
+            if round(hi) - round(lo) >= 10:
+                tail = f" The biggest help is the {hi_n}; the biggest drag is the {lo_n}."
+        bullets.append("<b>Dollar drivers:</b> " + "; ".join(parts) + "." + tail)
+    levers = [(get(k).get("performance_pct"), name) for k, name in MEDEX_LEVERS
+              if get(k) and get(k).get("performance_pct") is not None]
+    strong = sorted((x for x in levers if round(x[0]) >= 60), reverse=True)[:3]
+    weak = sorted(x for x in levers if round(x[0]) < 40)[:3]
+    lev = lambda xs: ", ".join(f"{name} ({better(p)})" for p, name in xs)
+    if strong or weak:
+        bits = ([f"ahead of peers on {lev(strong)}"] if strong else []) + \
+               ([f"behind on {lev(weak)}"] if weak else [])
+        bullets.append("<b>Medical expense:</b> " + "; ".join(bits) + ".")
+    return bullets
+
+
+def _driver_box(bullets: list[str]) -> str:
+    if not bullets:
+        return ""
+    items = "".join(f"<li>{b}</li>" for b in bullets)
+    return (f'<div class="takeaway t-neut"><b>What\'s Driving Performance</b><ul style="margin:6px '
+            f'0 0 18px;padding:0">{items}</ul></div>').replace("$", "&#36;")
+
+
+def aco_drivers(rep: dict, pick: str, savings: dict | None, aco_id: str, py: int) -> str:
+    """Single ACO: the dollar drivers, medical expense levers, how much it keeps, the benchmark."""
+    def get(key):
+        m = rep["metrics"].get(key)
+        if not m:
+            return None
+        return {**(m["comparisons"].get(pick) or {}), "value": m["value"], "unit": m["unit"]}
+    bullets = _driver_bullets(get, adjustment_key(rep))
+    row = engine.get_aco(aco_id, py) or {}
+    total = (savings or {}).get("total")
+    a = rep["aco"]
+    if total is not None and total < 0:
+        rate = engine._num(row.get("FinalLossRate"))
+        keep = (f"it is liable for {rate:.0f}% of its losses" if rate is not None else "")
+    else:
+        rate = rep["metrics"]["share_rate"]["value"]
+        keep = (f"it keeps {rate:.0f}% of any savings it generates" if rate is not None else "")
+    if keep:
+        bullets.append(f"<b>Sharing:</b> {keep} ({track_name(a.get('track') or '')} track, "
+                       f"after CMS's quality adjustment).")
+    kind = a.get("final_adj_type")
+    if kind and kind != "Not published":
+        comps = [(lbl, rep["metrics"][k]["value"]) for k, lbl in
+                 (("reg_adj", "regional"), ("prior_sav_adj", "prior savings"),
+                  ("pop_adj", "population")) if rep["metrics"][k]["value"] is not None]
+        listed = ", ".join(f"{lbl} {fmt(v, '$')}" for lbl, v in comps)
+        bullets.append(f"<b>Benchmark:</b> CMS applied the {kind.lower()}"
+                       + (f" (this ACO's amounts, PMPY: {listed})." if listed else "."))
+    flex = a.get("pc_flex") or {}
+    if flex.get("adjustment"):
+        bullets.append(f"<b>PC Flex:</b> a {fmt_money_short(flex['adjustment'])} settlement "
+                       f"adjustment is paid on top of its shared savings.")
+    return _driver_box(bullets)
 
 
 def org_drivers(op: dict) -> str:
-    """Rule-based read of what drives the organization's result: where the dollars come from,
-    which levers sit above or below peers, how CMS set the benchmarks, and who lags."""
+    """Organization: where the dollars come from, the weighted dollar drivers and medical expense
+    levers, how CMS set the benchmarks, and which members lag."""
     m, sav, n = op["metrics"], op["shared_savings"], op["n_acos"]
     bullets = []
-    earners = sorted((mm for mm in op["members"] if (mm["shared_savings"] or {}).get("total")),
-                     key=lambda mm: -mm["shared_savings"]["total"])
-    pos = [mm for mm in earners if mm["shared_savings"]["total"] > 0]
+    pos = sorted((mm for mm in op["members"] if ((mm["shared_savings"] or {}).get("total") or 0) > 0),
+                 key=lambda mm: -mm["shared_savings"]["total"])
     if len(pos) >= 2 and sav["earned_total"]:
         top = pos[:3]
         share = sum(mm["shared_savings"]["total"] for mm in top) / sav["earned_total"]
@@ -1362,60 +1394,36 @@ def org_drivers(op: dict) -> str:
         bullets.append(f"<b>Where the dollars come from:</b> the top {len(top)} members, {names}, "
                        f"earned {share:.0%} of the shared savings with {size:.0%} of the "
                        f"beneficiaries.")
-    levers = [(m[k]["performance_pct"], name, k) for k, name in ORG_LEVERS
-              if m.get(k, {}).get("performance_pct") is not None]
-    strong = sorted((x for x in levers if round(x[0]) >= 60), reverse=True)[:3]
-    weak = sorted(x for x in levers if round(x[0]) < 40)[:3]
-    lev = lambda xs: ", ".join(f"{name} (p{p:.0f})" for p, name, _k in xs)
-    if strong or weak:
-        parts = []
-        if strong:
-            parts.append(f"ahead of peers on {lev(strong)}")
-        if weak:
-            parts.append(f"behind on {lev(weak)}")
-        bullets.append("<b>Levers vs peers:</b> weighted across members, it is "
-                       + "; ".join(parts) + ".")
+    adj_key = "final_adj" if m["final_adj"]["value"] is not None else "reg_adj"
+    bullets += [b.replace("<b>Dollar drivers:</b> ", "<b>Dollar drivers (weighted):</b> ", 1)
+                for b in _driver_bullets(lambda k: m.get(k), adj_key)]
     adj = op["adj_types"]
     if adj and "Not published" not in adj:
         phrase = {"Regional Adjustment": "the regional adjustment",
                   "Prior Savings Adjustment": "the prior savings adjustment",
                   "Population Adjustment": "the population adjustment"}
         applied = [(phrase[t], c) for t, c in adj.items() if t in phrase]
-        mix = ", ".join(f"{p} to {c} member{'s' if c != 1 else ''}" for p, c in applied)
-        none_n = adj.get("No Adjustment", 0)
-        if none_n:
-            mix += f"{', and ' if mix else ''}none to {none_n}"
-        val = m["final_adj"]["value"]
-        bullets.append(f"<b>Benchmark:</b> CMS applied {mix}; "
-                       f"the weighted adjustment is {fmt(val, '$')} per beneficiary"
-                       + (f" (p{m['final_adj']['performance_pct']:.0f})."
-                          if m["final_adj"]["performance_pct"] is not None else "."))
+        mix = ", ".join(f"{p_} to {c} member{'s' if c != 1 else ''}" for p_, c in applied)
+        if adj.get("No Adjustment"):
+            mix += f"{', and ' if mix else ''}none to {adj['No Adjustment']}"
+        bullets.append(f"<b>Benchmark:</b> CMS applied {mix}.")
     lag = sorted((mm for mm in op["members"]
                   if (mm["metrics"]["savings_rate"].get("performance_pct") or 100) < 25),
                  key=lambda mm: mm["metrics"]["savings_rate"]["performance_pct"])
     if lag:
         def why(mm):
-            cands = [(mm["metrics"][k].get("performance_pct"), name) for k, name in ORG_LEVERS[:4]]
+            k_adj = "final_adj" if mm["metrics"]["final_adj"].get("value") is not None else "reg_adj"
+            cands = [(mm["metrics"][k_adj if k == "final_adj" else k].get("performance_pct"), name)
+                     for k, name in DOLLAR_DRIVERS]
             cands = [c for c in cands if c[0] is not None]
-            return f"; weakest lever {min(cands)[1]} p{min(cands)[0]:.0f}" if cands else ""
-        names = "; ".join(f'{html.escape(mm["aco_name"])} (savings rate p'
-                          f'{mm["metrics"]["savings_rate"]["performance_pct"]:.0f}{why(mm)})'
+            return f"; weakest driver: {min(cands)[1]}, {better(min(cands)[0])}" if cands else ""
+        names = "; ".join(f'{html.escape(mm["aco_name"])} (savings rate '
+                          f'{better(mm["metrics"]["savings_rate"]["performance_pct"])}{why(mm)})'
                           for mm in lag[:3])
-        bullets.append(f"<b>Lagging members:</b> {len(lag)} of {n} sit in the bottom quartile of "
+        bullets.append(f"<b>Lagging members:</b> {len(lag)} of {n} sit in the bottom quarter of "
                        f"their peers on savings rate: {names}"
                        + (f", and {len(lag) - 3} more." if len(lag) > 3 else "."))
-    q = m["quality_score"]["performance_pct"]
-    if q is not None and round(q) < 40:
-        low = sum(1 for mm in op["members"]
-                  if (mm["metrics"]["quality_score"].get("performance_pct") or 100) < 25)
-        bullets.append(f"<b>Quality:</b> the weighted quality score is {perf_word(q).lower()} "
-                       f"(p{q:.0f}); {low} of {n} members are in their peers' bottom quartile, "
-                       f"though {op['met_qps']} of {n} met CMS's standard.")
-    if not bullets:
-        return ""
-    items = "".join(f"<li>{b}</li>" for b in bullets)
-    return (f'<div class="takeaway t-neut"><b>What\'s driving it</b><ul style="margin:6px 0 0 '
-            f'18px;padding:0">{items}</ul></div>').replace("$", "&#36;")
+    return _driver_box(bullets)
 
 
 def org_payload(org: str, op: dict) -> str:
@@ -1450,9 +1458,9 @@ ORG_TREND_ROWS = [
     ("n_beneficiaries", "Assigned Beneficiaries", "lives", None, "count", "Membership"),
     ("savings_rate", "Savings Rate", "%", True, "metric", "Financial"),
     ("shared_savings", "Shared Savings / Losses", "$", True, "savings", "Financial"),
-    ("final_adj", "Benchmark Adjustment / Beneficiary", "$", True, "metric", "Financial"),
-    ("reg_adj", "Regional Adjustment / Beneficiary", "$", True, "metric", "Financial"),
-    ("per_capita_exp", "Per-Capita Expenditure", "$", False, "metric", "Financial"),
+    ("final_adj", "Benchmark Adjustment ($ PMPY)", "$pmpy", True, "metric", "Financial"),
+    ("reg_adj", "Regional Adjustment ($ PMPY)", "$pmpy", True, "metric", "Financial"),
+    ("per_capita_exp", "Per-Capita Expenditure ($ PMPY)", "$pmpy", False, "metric", "Financial"),
     ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)", "pct_ratio", True, "by3", "BY3"),
     ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)", "pct_ratio", False, "by3", "BY3"),
     ("quality_score", "Quality Score", "%", True, "metric", "Quality"),
@@ -1460,8 +1468,6 @@ ORG_TREND_ROWS = [
     ("readmits_proxy", "Readmissions (Measure 479)", "%", False, "metric", "Quality"),
     ("cahps_avg", "Patient Experience (CAHPS average)", "measure", True, "metric", "Quality"),
 ]
-ORG_TREND_CHARTS = ["savings_rate", "shared_savings", "quality_score", "expense_trend_by3_py",
-                    "risk_ratio_by3_py", "reg_adj"]
 
 
 def org_years(org: str, optional_on: list[str], cohort: str, vintage_only: bool) -> list[tuple]:
@@ -1570,7 +1576,7 @@ def org_trend_takeaway(org: str, years: list[tuple]) -> str:
 
     def sr(m):
         p = m.get("performance_pct")
-        return fmt(m.get("value"), "%") + (f" ({perf_word(p).lower()}, p{p:.0f})" if p is not None else "")
+        return fmt(m.get("value"), "%") + (f" ({perf_word(p).lower()}, {better(p)})" if p is not None else "")
     moved = (None if a.get("performance_pct") is None or b.get("performance_pct") is None
              else round(b["performance_pct"]) - round(a["performance_pct"]))
     tone = ("neut" if moved is None else "good" if moved >= MY_MIN_MOVE
@@ -1587,52 +1593,138 @@ def org_trend_takeaway(org: str, years: list[tuple]) -> str:
     return f'<div class="takeaway t-{tone}">{s1} {s2}</div>'.replace("$", "&#36;")
 
 
-def org_trend_charts(years: list[tuple]):
-    """The organization's weighted value by year; each point colored by its weighted rating."""
+
+# ---------------------------------------------------------------- trend charts (both views)
+# Rows of small multiples: membership and dollars first, then the six headline trends.
+TREND_LAYOUT = [["n_beneficiaries", "shared_total"],
+                ["savings_rate", "shared_savings", "quality_score"],
+                ["expense_trend_by3_py", "risk_ratio_by3_py", "reg_adj"]]
+TREND_TITLES = {"n_beneficiaries": "Assigned Beneficiaries",
+                "shared_total": "Shared Savings / Losses ($ total)",
+                "savings_rate": "Savings Rate (%)",
+                "shared_savings": "Shared Savings / Losses ($ PMPY)",
+                "quality_score": "Quality Score (%)",
+                "expense_trend_by3_py": "Medical Expense Trend (BY3 → PY)",
+                "risk_ratio_by3_py": "Risk Score Ratio (BY3 → PY)",
+                "reg_adj": "Regional Adjustment ($ PMPY)"}
+TREND_UNITS = {"n_beneficiaries": "lives", "shared_total": "$total", "savings_rate": "%",
+               "shared_savings": "$pmpy", "quality_score": "%",
+               "expense_trend_by3_py": "pct_ratio", "risk_ratio_by3_py": "pct_ratio",
+               "reg_adj": "$pmpy"}
+TIER_SCALE = (["good", "mid", "bad", "neut"], ["#15803d", "#d97706", "#dc2626", "#64748b"])
+
+
+def _trend_record(key: str, year: int, value, r: dict | None, group: str = "",
+                  seg: str = "0") -> dict | None:
+    """One chart point; peer median / middle 50% come along when the comparison has them."""
+    if value is None:
+        return None
+    unit = TREND_UNITS[key]
+    scale = 100 if unit == "pct_ratio" else 1
+    r = r or {}
+    p = r.get("performance_pct")
+
+    def sc(v):
+        return None if v is None else v * scale
+    return {"metric": key, "year": str(year), "seg": seg, "value": value * scale,
+            "median": sc(r.get("cohort_p50")), "p25": sc(r.get("cohort_p25")),
+            "p75": sc(r.get("cohort_p75")), "tier": perf_tier(p),
+            "plabel": beats(p) if p is not None else "",
+            "rating": f"{perf_word(p)} · {beats(p)} of peers" if p is not None else "No rating",
+            "group": group, "pmpm": pmpm(value) if unit == "$pmpy" else ""}
+
+
+def trend_charts(recs: list[dict], who: str):
+    """Draw TREND_LAYOUT from records; points colored by rating and labeled 'beats N%'."""
     import altair as alt
-    labels = {k: l for k, l, *_ in ORG_TREND_ROWS}
-    units = {k: u for k, _l, u, *_ in ORG_TREND_ROWS}
-    recs = []
-    for key in ORG_TREND_CHARTS:
-        for y, op, _ids in years:
-            r = _org_r(op, key)
-            val = r.get("per_beneficiary") if key == "shared_savings" else r.get("value")
-            if val is None:
-                continue
-            p = r.get("performance_pct")
-            scale = 100 if units[key] == "pct_ratio" else 1
-            recs.append({"metric": key, "year": str(y), "value": val * scale,
-                         "tier": perf_tier(p), "plabel": f"p{p:.0f}" if p is not None else "",
-                         "rating": f"{perf_word(p)} · p{p:.0f}" if p is not None else "No rating",
-                         "acos": op["n_acos"]})
+    recs = [r for r in recs if r]
     if not recs:
         return
     df = pd.DataFrame(recs)
-    tiers = alt.Scale(domain=["good", "mid", "bad", "neut"],
-                      range=["#15803d", "#d97706", "#dc2626", "#64748b"])
-    cols = st.columns(3)
-    for i, key in enumerate(ORG_TREND_CHARTS):
-        d = df[df["metric"] == key]
-        if d.empty:
-            continue
-        unit = units[key]
-        fmt_ = "$,.0f" if unit == "$" else ",.2f"
-        y_title = {"%": "%", "pct_ratio": "% of BY3", "$": "$"}.get(unit, "")
-        tip = [alt.Tooltip("year:N", title="Year"), alt.Tooltip("value:Q", title="Weighted value", format=fmt_),
-               alt.Tooltip("rating:N", title="Weighted rating"), alt.Tooltip("acos:Q", title="Member ACOs")]
-        base = alt.Chart(d).encode(x=alt.X("year:O", title=None, axis=alt.Axis(
-            labelAngle=0, labelExpr="'PY' + datum.label")))
-        yenc = alt.Y("value:Q", title=y_title, scale=alt.Scale(zero=False, padding=16))
-        line = base.mark_line(strokeWidth=2, color="#2f86e8").encode(y=yenc)
-        pts = base.mark_circle(size=130, opacity=1, stroke="white", strokeWidth=2).encode(
-            y=yenc, color=alt.Color("tier:N", scale=tiers, legend=None), tooltip=tip)
-        lbl = base.mark_text(dy=-15, fontSize=11, fontWeight="bold", color="#64748b").encode(
-            y=yenc, text="plabel:N")
-        hit = base.mark_circle(size=600, opacity=0).encode(y=yenc, tooltip=tip)
-        title = labels[key] + (" per beneficiary" if key == "shared_savings" else "")
-        with cols[i % 3]:
-            st.altair_chart((line + pts + lbl + hit).properties(title=title, height=190),
-                            width="stretch", theme="streamlit")
+    tiers = alt.Scale(domain=TIER_SCALE[0], range=TIER_SCALE[1])
+    for row in TREND_LAYOUT:
+        cols = st.columns(3)
+        for i, key in enumerate(row):
+            d = df[df["metric"] == key]
+            if d.empty:
+                continue
+            unit = TREND_UNITS[key]
+            num = "$,.0f" if unit in ("$pmpy", "$total") else ",.0f" if unit == "lives" else ",.2f"
+            axis_fmt = "$~s" if unit == "$total" else "~s" if unit == "lives" else None
+            y_title = {"%": "%", "pct_ratio": "% of BY3", "$pmpy": "$ PMPY", "$total": "$",
+                       "lives": "Beneficiaries"}[unit]
+            tip = [alt.Tooltip("year:N", title="Year"),
+                   alt.Tooltip("value:Q", title=who, format=num)]
+            if unit == "$pmpy":
+                tip.append(alt.Tooltip("pmpm:N", title="PMPM"))
+            band_ok = d["p25"].notna().any() and d["p75"].notna().any()
+            if band_ok:
+                tip += [alt.Tooltip("median:Q", title="Peer median", format=num),
+                        alt.Tooltip("p25:Q", title="Peer p25", format=num),
+                        alt.Tooltip("p75:Q", title="Peer p75", format=num)]
+            tip.append(alt.Tooltip("rating:N", title="Rating"))
+            if d["group"].astype(bool).any():
+                tip.append(alt.Tooltip("group:N", title="Peer group"))
+            base = alt.Chart(d).encode(x=alt.X("year:O", title=None, axis=alt.Axis(
+                labelAngle=0, labelExpr="'PY' + datum.label")))
+            yaxis = alt.Axis(format=axis_fmt) if axis_fmt else alt.Axis()
+            yenc = alt.Y("value:Q", title=y_title, axis=yaxis,
+                         scale=alt.Scale(zero=False, padding=16))
+            layers = []
+            if band_ok:
+                layers += [base.mark_area(opacity=0.16, color="#8a94a3").encode(
+                               y=alt.Y("p25:Q", title=y_title, axis=yaxis,
+                                       scale=alt.Scale(zero=False, padding=16)), y2="p75:Q"),
+                           base.mark_line(strokeDash=[4, 3], strokeWidth=2,
+                                          color="#8a94a3").encode(y="median:Q")]
+            layers += [base.mark_line(strokeWidth=2, color="#2f86e8").encode(y=yenc, detail="seg:N"),
+                       base.mark_circle(size=130, opacity=1, stroke="white", strokeWidth=2).encode(
+                           y=yenc, color=alt.Color("tier:N", scale=tiers, legend=None),
+                           tooltip=tip),
+                       base.mark_text(dy=-15, fontSize=11, fontWeight="bold",
+                                      color="#64748b").encode(y=yenc, text="plabel:N"),
+                       base.mark_circle(size=600, opacity=0).encode(y=yenc, tooltip=tip)]
+            with cols[i]:
+                st.altair_chart(alt.layer(*layers).properties(title=TREND_TITLES[key], height=190),
+                                width="stretch", theme="streamlit")
+
+
+def multi_year_charts(years: list[dict]):
+    """Single ACO: each year against that year's peers (band = peer middle 50%)."""
+    recs = []
+    for y in years:
+        g = group_label(y["cohort"], y["group"])
+        s = y.get("shared_savings") or {}
+        for key in [k for row in TREND_LAYOUT for k in row]:
+            if key == "shared_total":
+                recs.append(_trend_record(key, y["year"], s.get("total"),
+                                          {"performance_pct": s.get("performance_pct")}, g))
+            elif key == "shared_savings":
+                recs.append(_trend_record(key, y["year"], s.get("pmpy"), s, g))
+            else:
+                r = y["metrics"].get(key) or {}
+                seg = str(y["by3_year"]) if key in ("risk_ratio_by3_py", "expense_trend_by3_py") else "0"
+                recs.append(_trend_record(key, y["year"], r.get("value"), r, g, seg))
+    trend_charts(recs, "This ACO")
+
+
+def org_trend_charts(years: list[tuple]):
+    """Organization: weighted values, each point colored by the weighted rating."""
+    recs = []
+    for y, op, _ids in years:
+        s = op["shared_savings"]
+        for key in [k for row in TREND_LAYOUT for k in row]:
+            if key == "shared_total":
+                recs.append(_trend_record(key, y, s.get("total"), {"performance_pct": s.get("performance_pct")}))
+            elif key == "shared_savings":
+                recs.append(_trend_record(key, y, s.get("pmpy"), {"performance_pct": s.get("performance_pct")}))
+            elif key == "n_beneficiaries":
+                recs.append(_trend_record(key, y, op["n_beneficiaries"], None))
+            else:
+                r = op["metrics"].get(key) or {}
+                recs.append(_trend_record(key, y, r.get("value"),
+                                          {"performance_pct": r.get("performance_pct")}))
+    trend_charts(recs, "Organization (weighted)")
 
 
 def org_options(py: int) -> tuple[dict, list[str], dict[str, float]]:
@@ -1793,8 +1885,8 @@ else:
     focus, vintage_only = org_cohort_radio()
 
 if ORG_VIEW:
-    _t = st.tabs(["🏢 Parent Organization", "📖 Methodology"])
-    TAB = {"org": _t[0], "method": _t[1]}
+    _t = st.tabs(["🔎 ACO Performance", "📈 Multi-Year Trends", "📖 Methodology"])
+    TAB = {"org": _t[0], "org_trends": _t[1], "method": _t[2]}
 else:
     _t = st.tabs(["🔎 ACO Performance", "🩺 Quality Performance",
                   "💵 Medical Expense Performance", "📈 Multi-Year Trends", "📖 Methodology"])
@@ -1806,6 +1898,8 @@ if not ORG_VIEW:
         if aco_id:
             st.markdown(performance_takeaway(rep, pick, engine.shared_savings(aco_id, py, pick, vintage_only),
                                              fl, a["aco_name"], py), unsafe_allow_html=True)
+            st.markdown(aco_drivers(rep, pick, engine.shared_savings(aco_id, py, pick, vintage_only),
+                                    aco_id, py), unsafe_allow_html=True)
             st.markdown("#### Financial benchmark")
             qps = fl.get("Met_QPS", {}).get("state")
             st.markdown(benchmark_table(rep, FIN_ORDER, focus, engine.cohort_sizes(aco_id, py), qps),
@@ -2103,13 +2197,13 @@ if not ORG_VIEW:
                             'Peer median that year<i style="width:22px;height:11px;'
                             'background:rgba(138,148,163,.3)"></i>Middle 50% of peers that year</div>'
                             '<div class="my-key">Dots show the rating against that year\'s peers, '
-                            'labeled with the percentile:'
+                            'labeled with the share of peers it beats:'
                             + dot.format(m=12, c="#15803d") + 'Above Average / Excellent'
                             + dot.format(m=12, c="#d97706") + 'Average'
                             + dot.format(m=12, c="#dc2626") + 'Below Average / Poor</div>',
                             unsafe_allow_html=True)
                 multi_year_charts(years)
-                st.caption("Shared savings is per beneficiary here so ACO size doesn't drive the "
+                st.caption("Shared savings is PMPY here so ACO size doesn't drive the "
                            "comparison. BY3 lines break where a new agreement reset the base year.")
 
             with st.expander("Cost and utilization by year"):
@@ -2150,7 +2244,7 @@ if not ORG_VIEW:
                             "met_alternative_standard": y["met_alt_qps"],
                             "pc_flex": y["pc_flex"],
                             "shared_savings": {k: y["shared_savings"].get(k) for k in
-                                               ("total", "per_beneficiary", "performance_pct",
+                                               ("total", "pmpy", "pmpm", "performance_pct",
                                                 "cohort_p50", "cohort_n")},
                             "metrics": {k: {f: m.get(f) for f in
                                             ("value", "performance_pct", "cohort_p50", "cohort_n",
@@ -2172,7 +2266,7 @@ if not ORG_VIEW:
 if ORG_VIEW:
     # ================================================================ TAB 5 (parent organization)
     with TAB["org"]:
-        st.markdown("### Parent organization")
+        st.markdown(f"### {html.escape(org) if org else 'Parent organization'}: ACO performance")
         st.caption("ACOs grouped under the company or health system behind them, rolled up and "
                    "weighted by assigned beneficiaries. Uses the performance year, organization "
                    "and Compare against choices above.")
@@ -2211,31 +2305,6 @@ if ORG_VIEW:
                        "corrections go in data/parent_org_overrides.csv. The Methodology tab lists "
                        "every organization's ACOs.")
 
-            st.markdown("#### Multi-year trends (weighted)")
-            optional_on = [lbl for lbl in g["optional"] if st.session_state.get(f"org_opt_{lbl}")]
-            oyears = org_years(org, optional_on, focus, vintage_only)
-            if len(oyears) < 2:
-                st.caption(f"{org} has member ACOs in one performance year only, so there is no "
-                           "history yet.")
-            else:
-                st.markdown(org_trend_takeaway(org, oyears), unsafe_allow_html=True)
-                st.markdown(org_trend_table(oyears), unsafe_allow_html=True)
-                st.caption("Each year uses the ACOs in the organization that year (🔄 marks "
-                           "ACOs joining or leaving); add-ons toggled above apply in every year. "
-                           "Change compares the latest year with the one before, colored by the "
-                           "move in weighted percentile, with the raw change beneath. BY3 ratios "
-                           "mix members with different BY3 years, so a member's new agreement "
-                           "(🔄 BY3 reset) can move them.")
-                st.markdown('<div class="my-key">Dots show the weighted rating that year, '
-                            'labeled with the percentile:<i style="width:10px;height:10px;'
-                            'border-radius:50%;margin:0 2px 0 12px;background:#15803d"></i>Above '
-                            'Average / Excellent<i style="width:10px;height:10px;border-radius:'
-                            '50%;margin:0 2px 0 12px;background:#d97706"></i>Average<i style="'
-                            'width:10px;height:10px;border-radius:50%;margin:0 2px 0 12px;'
-                            'background:#dc2626"></i>Below Average / Poor</div>',
-                            unsafe_allow_html=True)
-                org_trend_charts(oyears)
-
             st.markdown("#### Organization commentary")
             oq = st.text_input("Optional — focus the commentary on a question", key="org_q",
                                placeholder="e.g. Why do some members lag, and what would close the gap?")
@@ -2252,6 +2321,38 @@ if ORG_VIEW:
                             st.markdown(no_math(claude(prompt, max_tokens=1500)))
                         except Exception as e:
                             st.error(f"Commentary failed: {e}")
+
+    # ================================================================ TAB (organization trends)
+    with TAB["org_trends"]:
+        st.markdown(f"### {html.escape(org) if org else 'Parent organization'}: multi-year trends")
+        st.caption("Organization-level results by year, weighted by assigned beneficiaries. Uses "
+                   "the organization, add-on and Compare against choices above.")
+        if not org:
+            st.info(f"No parent organizations with two or more ACOs in PY{py}.")
+        else:
+            optional_on = [lbl for lbl in g["optional"] if st.session_state.get(f"org_opt_{lbl}")]
+            oyears = org_years(org, optional_on, focus, vintage_only)
+            if len(oyears) < 2:
+                st.caption(f"{org} has member ACOs in one performance year only, so there is no "
+                           "history yet.")
+            else:
+                st.markdown(org_trend_takeaway(org, oyears), unsafe_allow_html=True)
+                st.markdown(org_trend_table(oyears), unsafe_allow_html=True)
+                st.caption("Each year uses the ACOs in the organization that year (🔄 marks "
+                           "ACOs joining or leaving); add-ons toggled above apply in every year. "
+                           "Change compares the latest year with the one before, colored by the "
+                           "move in weighted percentile, with the raw change beneath. BY3 ratios "
+                           "mix members with different BY3 years, so a member's new agreement "
+                           "(🔄 BY3 reset) can move them.")
+                st.markdown('<div class="my-key">Dots show the weighted rating that year, '
+                            'labeled with the share of peers it beats:<i style="width:10px;height:10px;'
+                            'border-radius:50%;margin:0 2px 0 12px;background:#15803d"></i>Above '
+                            'Average / Excellent<i style="width:10px;height:10px;border-radius:'
+                            '50%;margin:0 2px 0 12px;background:#d97706"></i>Average<i style="'
+                            'width:10px;height:10px;border-radius:50%;margin:0 2px 0 12px;'
+                            'background:#dc2626"></i>Below Average / Poor</div>',
+                            unsafe_allow_html=True)
+                org_trend_charts(oyears)
 
 # ================================================================ TAB 6 (methodology)
 with TAB["method"]:
@@ -2288,8 +2389,9 @@ with TAB["method"]:
         "**How organization ratings work.** Each member ACO is first ranked against its own "
         "peer group, the Compare against choice (its track, region, revenue category or size; "
         "BY3 ratios only against ACOs with the same BY3 year). The organization's percentile is "
-        "the average of those member percentiles, weighted by assigned beneficiaries, so p77 "
-        "means the typical beneficiary is in a member ACO at p77 among its peers. It is not a "
+        "the average of those member percentiles, weighted by assigned beneficiaries, so "
+        "\"beats 77%\" means the typical beneficiary is in a member ACO that does better than "
+        "77% of its peers. It is not a "
         "rank among organizations. The value shown beside it is the beneficiary-weighted "
         "average of the members' values.")
     roster = org_roster(py)

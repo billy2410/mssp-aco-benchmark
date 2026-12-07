@@ -136,6 +136,9 @@ Both ratios are in the payload when available — compare them.
 
 - `performance_pct` is already direction-adjusted: **90 always means good, 10
   always means poor**, on every metric and measure. Prefer it over `rank_pct`.
+- **Say percentiles in plain words.** Write "better than 68% of peers" (or "beats
+  68% of peers"), never "p68" or "68th percentile". Name the peer group when it
+  matters ("better than 68% of ENHANCED-track ACOs").
 - `higher_is_better = false` marks inverse metrics (cost, admits, ED visits,
   SNF LOS, readmissions, HbA1c poor control, expense trend). A low raw value
   is good. Never report these backwards.

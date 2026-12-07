@@ -79,7 +79,7 @@ SEGMENTS = [
 METRICS = [
     ("savings_rate", "Savings Rate", "Sav_rate", "%", True,
      "Generated savings or losses as a percent of the updated benchmark."),
-    ("per_capita_exp", "Per-Capita Expenditure (Total PY)", "Per_Capita_Exp_TOTAL_PY", "$",
+    ("per_capita_exp", "Per-Capita Expenditure (Total PY, $ PMPY)", "Per_Capita_Exp_TOTAL_PY", "$pmpy",
      False, "Total Medicare per-capita expenditure for assigned beneficiaries in the PY."),
     ("quality_score", "Quality Score", "QualScore", "%", True,
      "Composite ACO quality score used to determine the final shared-savings payment."),
@@ -109,7 +109,7 @@ METRICS = [
      "Percent of assigned beneficiaries who are long-term institutionalized. Lower is ranked "
      "as better: these are among the costliest beneficiaries to manage. It mainly describes "
      "the population served."),
-    ("benchmark_per_capita", "Updated Benchmark / Beneficiary", "UpdatedBnchmk", "$", True,
+    ("benchmark_per_capita", "Updated Benchmark ($ PMPY)", "UpdatedBnchmk", "$pmpy", True,
      "Per-capita updated benchmark used for the performance year. Higher is ranked as "
      "better: a higher benchmark leaves more room to generate savings."),
     ("n_beneficiaries", "Assigned Beneficiaries", "N_AB", "lives", True,
@@ -128,18 +128,18 @@ METRICS = [
      False, "Membership-weighted per-capita expenditure in the performance year divided by "
      "the membership-weighted per-capita expenditure in benchmark year 3. Below 1.00 means "
      "per-capita cost fell relative to the benchmark period."),
-    ("final_adj", "Final Benchmark Adjustment / Beneficiary", "final_adj", "$", True,
+    ("final_adj", "Final Benchmark Adjustment ($ PMPY)", "final_adj", "$pmpy", True,
      "The benchmark adjustment CMS actually applied, per FinalAdjCat. For agreements starting "
      "in 2024 or later it is the largest positive of the regional, prior savings and "
      "population adjustments (none if all are zero or negative); earlier agreements always "
      "get the regional adjustment, even when negative. Higher raises the benchmark."),
-    ("reg_adj", "Regional Adjustment / Beneficiary", "RegAdj", "$", True,
+    ("reg_adj", "Regional Adjustment ($ PMPY)", "RegAdj", "$pmpy", True,
      "Regional efficiency adjustment to the benchmark, before CMS picks the largest of the "
      "regional, prior savings and population adjustments."),
-    ("prior_sav_adj", "Prior Savings Adjustment / Beneficiary", "PriorSavAdj", "$", True,
+    ("prior_sav_adj", "Prior Savings Adjustment ($ PMPY)", "PriorSavAdj", "$pmpy", True,
      "Credit for savings in the three years before the current agreement (agreements starting "
      "2024 or later), before CMS picks the largest of the three adjustments."),
-    ("pop_adj", "Population Adjustment / Beneficiary", "PopulationAdj", "$", True,
+    ("pop_adj", "Population Adjustment ($ PMPY)", "PopulationAdj", "$pmpy", True,
      "New for PY2025, for agreements starting 2025 or later: an adjustment for the assigned "
      "population, distinct from the regional and prior savings adjustments. CMS applies the "
      "largest of the three."),
@@ -167,32 +167,32 @@ METRICS = [
 # ---------------------------------------------------------------------------
 EXPENSE_METRICS = [
     # ---- Cost: per-capita annualized spend ($) ----
-    ("cap_inp_all", "Inpatient — All", "CapAnn_INP_All", "$", False, True, "cost",
+    ("cap_inp_all", "Inpatient — All ($ PMPY)", "CapAnn_INP_All", "$pmpy", False, True, "cost",
      "Per-capita annualized inpatient spend, all inpatient settings combined."),
-    ("cap_inp_short", "Inpatient — Short-Term", "CapAnn_INP_S_trm", "$", False, False, "cost",
+    ("cap_inp_short", "Inpatient — Short-Term ($ PMPY)", "CapAnn_INP_S_trm", "$pmpy", False, False, "cost",
      "Per-capita annualized short-term acute inpatient spend."),
-    ("cap_inp_long", "Inpatient — Long-Term", "CapAnn_INP_L_trm", "$", False, False, "cost",
+    ("cap_inp_long", "Inpatient — Long-Term ($ PMPY)", "CapAnn_INP_L_trm", "$pmpy", False, False, "cost",
      "Per-capita annualized long-term care hospital spend."),
-    ("cap_inp_rehab", "Inpatient — Rehab", "CapAnn_INP_Rehab", "$", False, False, "cost",
+    ("cap_inp_rehab", "Inpatient — Rehab ($ PMPY)", "CapAnn_INP_Rehab", "$pmpy", False, False, "cost",
      "Per-capita annualized inpatient rehabilitation facility spend."),
-    ("cap_inp_psych", "Inpatient — Psych", "CapAnn_INP_Psych", "$", False, False, "cost",
+    ("cap_inp_psych", "Inpatient — Psych ($ PMPY)", "CapAnn_INP_Psych", "$pmpy", False, False, "cost",
      "Per-capita annualized inpatient psychiatric facility spend."),
-    ("cap_hospice", "Hospice", "CapAnn_HSP", "$", False, False, "cost",
+    ("cap_hospice", "Hospice ($ PMPY)", "CapAnn_HSP", "$pmpy", False, False, "cost",
      "Per-capita annualized hospice spend. Lower is ranked as better, as for other spend; "
      "read it with inpatient spend, since hospice can displace costlier end-of-life care."),
-    ("cap_snf", "Skilled Nursing Facility", "CapAnn_SNF", "$", False, True, "cost",
+    ("cap_snf", "Skilled Nursing Facility ($ PMPY)", "CapAnn_SNF", "$pmpy", False, True, "cost",
      "Per-capita annualized SNF spend — a primary post-acute lever in value-based care."),
-    ("cap_opd", "Hospital Outpatient", "CapAnn_OPD", "$", False, True, "cost",
+    ("cap_opd", "Hospital Outpatient ($ PMPY)", "CapAnn_OPD", "$pmpy", False, True, "cost",
      "Per-capita annualized hospital outpatient department spend."),
-    ("cap_pb", "Physician / Professional", "CapAnn_PB", "$", False, True, "cost",
+    ("cap_pb", "Physician / Professional ($ PMPY)", "CapAnn_PB", "$pmpy", False, True, "cost",
      "Per-capita annualized Part B professional services spend. Lower is ranked as better, "
      "as for other spend; read it with E&M visits, since strong primary-care access raises it."),
-    ("cap_ambulance", "Ambulance", "CapAnn_AmbPay", "$", False, False, "cost",
+    ("cap_ambulance", "Ambulance ($ PMPY)", "CapAnn_AmbPay", "$pmpy", False, False, "cost",
      "Per-capita annualized ambulance spend."),
-    ("cap_hha", "Home Health", "CapAnn_HHA", "$", False, False, "cost",
+    ("cap_hha", "Home Health ($ PMPY)", "CapAnn_HHA", "$pmpy", False, False, "cost",
      "Per-capita annualized home health spend. Lower is ranked as better, as for other "
      "spend; read it with SNF spend, since home health often substitutes for costlier SNF days."),
-    ("cap_dme", "Durable Medical Equipment", "CapAnn_DME", "$", False, True, "cost",
+    ("cap_dme", "Durable Medical Equipment ($ PMPY)", "CapAnn_DME", "$pmpy", False, True, "cost",
      "Per-capita annualized DME spend."),
     # ---- Utilization: per 1,000 person-years unless noted ----
     ("util_adm", "Inpatient Discharges / 1000", "ADM", "per 1k", False, True, "utilization",
@@ -233,6 +233,9 @@ EXPENSE_METRICS = [
     ("util_snf_pay", "SNF Payment per Stay", "SNF_PayperStay", "$", False, False, "utilization",
      "Average Medicare payment per SNF stay."),
 ]
+
+# Unit "$pmpy": CMS per-capita dollars are annualized per assigned-beneficiary person-year,
+# i.e. per member per year. The app shows them as "$ PMPY" with the PMPM equivalent on hover.
 
 # Metrics CMS publishes as a proportion (0.1647) where every sibling metric on
 # the same unit is published on a 0-100 scale. Rescaled once, at build time, so
