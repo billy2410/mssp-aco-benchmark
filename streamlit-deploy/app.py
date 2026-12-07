@@ -656,7 +656,7 @@ def performance_takeaway(rep: dict, pick: str, savings: dict | None, flags: dict
     second = ""
     if len(others) >= 2:
         (lo, lo_name), (hi, hi_name) = min(others), max(others)
-        second = (f"Of its other headline results, the strongest is {hi_name} "
+        second = (f"Out of the key performance metrics, the strongest is {hi_name} "
                   f"({perf_word(hi).lower()}, {better(hi)}) and the weakest is {lo_name} "
                   f"({perf_word(lo).lower()}, {better(lo)}).")
     flex = rep["aco"].get("pc_flex") or {}
@@ -1312,29 +1312,47 @@ MEDEX_LEVERS = [("per_capita_exp", "per-capita cost"), ("admits_per_1000", "inpa
 ORG_LEVERS = DOLLAR_DRIVERS + MEDEX_LEVERS
 
 
-def _driver_bullets(get, adj_key: str) -> list[str]:
-    """Dollar drivers and medical expense levers. `get(key)` returns a dict with value, unit
-    and performance_pct (direction-adjusted)."""
-    bullets, rated = [], []
-    parts = []
+# What each dollar driver means for savings when it is ahead of (tailwind) or behind (headwind)
+# peers. Percentiles are direction-adjusted, so "ahead" is always the favorable side.
+DRIVER_MEANING = {
+    "benchmark adjustment": ("a larger adjustment than most peers raises the spending target",
+                             "a smaller adjustment than most peers leaves less room to save"),
+    "medical expense trend": ("cost has grown more slowly than peers' since BY3",
+                              "cost has grown faster than peers' since BY3, eating into savings"),
+    "risk score ratio": ("documented risk grew more than peers', lifting the benchmark",
+                         "documented risk grew less than peers', holding the benchmark down"),
+    "quality score": ("strong quality protects the full sharing rate",
+                      "weak quality relative to peers puts the sharing rate at risk"),
+}
+
+
+def _driver_bullets(get, adj_key: str, weighted: bool = False) -> list[str]:
+    """Executive read of the four dollar drivers: tailwinds (ahead of peers), headwinds (behind),
+    and what is in line, then the medical expense levers. `get(key)` returns a dict with value,
+    unit and performance_pct (direction-adjusted)."""
+    tail, head, even = [], [], []
     for key, name in DOLLAR_DRIVERS:
-        k = adj_key if key == "final_adj" else key
-        r = get(k)
-        if not r or r.get("value") is None:
+        r = get(adj_key if key == "final_adj" else key)
+        p = (r or {}).get("performance_pct")
+        if not r or r.get("value") is None or p is None:
             continue
-        p = r.get("performance_pct")
-        rating_txt = f" ({perf_word(p).lower()}, {better(p)})" if p is not None else ""
-        parts.append(f"{name} {fmt(r['value'], r.get('unit'))}"
-                     f"{' PMPY' if r.get('unit') == '$pmpy' else ''}{rating_txt}")
-        if p is not None:
-            rated.append((p, name))
-    if parts:
-        tail = ""
-        if len(rated) >= 2:
-            (lo, lo_n), (hi, hi_n) = min(rated), max(rated)
-            if round(hi) - round(lo) >= 10:
-                tail = f" The biggest help is the {hi_n}; the biggest drag is the {lo_n}."
-        bullets.append("<b>Dollar drivers:</b> " + "; ".join(parts) + "." + tail)
+        val = fmt(r["value"], r.get("unit")) + (" PMPY" if r.get("unit") == "$pmpy" else "")
+        good, bad = DRIVER_MEANING[name]
+        tier = perf_tier(p)
+        if tier == "good":
+            tail.append(f"<b>{name}</b> ({val}, {better(p)}): {good}")
+        elif tier == "bad":
+            head.append(f"<b>{name}</b> ({val}, {better(p)}): {bad}")
+        else:
+            even.append(f"{name} ({val}, {better(p)})")
+    w = " (weighted)" if weighted else ""
+    bullets = []
+    if tail:
+        bullets.append(f"<b>Tailwinds{w}:</b> " + "; ".join(tail) + ".")
+    if head:
+        bullets.append(f"<b>Headwinds{w}:</b> " + "; ".join(head) + ".")
+    if even:
+        bullets.append(f"<b>In line with peers{w}:</b> " + "; ".join(even) + ".")
     levers = [(get(k).get("performance_pct"), name) for k, name in MEDEX_LEVERS
               if get(k) and get(k).get("performance_pct") is not None]
     strong = sorted((x for x in levers if round(x[0]) >= 60), reverse=True)[:3]
@@ -1343,7 +1361,7 @@ def _driver_bullets(get, adj_key: str) -> list[str]:
     if strong or weak:
         bits = ([f"ahead of peers on {lev(strong)}"] if strong else []) + \
                ([f"behind on {lev(weak)}"] if weak else [])
-        bullets.append("<b>Medical expense:</b> " + "; ".join(bits) + ".")
+        bullets.append("<b>Medical expense detail:</b> " + "; ".join(bits) + ".")
     return bullets
 
 
@@ -1353,6 +1371,59 @@ def _driver_box(bullets: list[str]) -> str:
     items = "".join(f"<li>{b}</li>" for b in bullets)
     return (f'<div class="takeaway t-neut"><b>What\'s Driving Performance</b><ul style="margin:6px '
             f'0 0 18px;padding:0">{items}</ul></div>').replace("$", "&#36;")
+
+
+ADJ_PARTS = (("reg_adj", "regional"), ("prior_sav_adj", "prior savings"), ("pop_adj", "population"))
+
+
+def benchmark_sentence(rep: dict, pick: str) -> str:
+    """Which adjustment CMS applied and why, and how the applied and regional adjustments rank."""
+    mets, kind = rep["metrics"], rep["aco"].get("final_adj_type") or "Not published"
+
+    def ranked(key: str) -> str:
+        c = mets[key]["comparisons"].get(pick) or {}
+        p = c.get("performance_pct")
+        return f"{perf_word(p).lower()}, {better(p)}" if p is not None else ""
+    vals = {lbl: mets[k]["value"] for k, lbl in ADJ_PARTS if mets[k]["value"] is not None}
+    money = lambda v: fmt(v, "$") + " PMPY"
+    reg = vals.get("regional")
+    if kind == "Not published":
+        if reg is None:
+            return ""
+        r = ranked("reg_adj")
+        return (f"CMS didn't publish which adjustment it applied this year; the regional "
+                f"adjustment is {money(reg)}" + (f" ({r})." if r else "."))
+    if kind == "No Adjustment":
+        items = [f"its {lbl} adjustment ({money(v)})" for lbl, v in vals.items()]
+        if len(items) >= 2:
+            first = (f"CMS applied no adjustment, since neither {', '.join(items[:-1])} nor "
+                     f"{items[-1]} was positive.")
+        elif items:
+            first = f"CMS applied no adjustment, since {items[0]} was not positive."
+        else:
+            first = "CMS applied no adjustment."
+    else:
+        chosen = kind.replace(" Adjustment", "").lower().replace("prior savings", "prior savings")
+        amount = vals.get(chosen)
+        others = [(lbl, v) for lbl, v in vals.items() if lbl != chosen]
+        if not others:
+            first = (f"CMS applied the {chosen} adjustment ({money(amount)}), the only one "
+                     f"available to this ACO" + (" (agreements that started before 2024 get only "
+                                                 "the regional adjustment)." if chosen == "regional"
+                                                 else "."))
+        else:
+            vs = " and ".join(f"the {lbl} adjustment ({money(v)})" for lbl, v in others)
+            first = (f"CMS applied the {chosen} adjustment ({money(amount)}) because it is larger "
+                     f"than {vs}.")
+    applied, r = ranked("final_adj"), (ranked("reg_adj") if reg is not None else "")
+    if kind == "Regional Adjustment" and applied and r:
+        second = (f" As applied, it is {applied}; on the regional adjustment alone, it is {r}.")
+    else:
+        second = (f" The applied adjustment is {applied}." if applied and kind != "No Adjustment"
+                  else "")
+        if r:
+            second += f" Its regional adjustment on its own is {r}."
+    return first + second
 
 
 def aco_drivers(rep: dict, pick: str, savings: dict | None, aco_id: str, py: int) -> str:
@@ -1375,14 +1446,9 @@ def aco_drivers(rep: dict, pick: str, savings: dict | None, aco_id: str, py: int
     if keep:
         bullets.append(f"<b>Sharing:</b> {keep} ({track_name(a.get('track') or '')} track, "
                        f"after CMS's quality adjustment).")
-    kind = a.get("final_adj_type")
-    if kind and kind != "Not published":
-        comps = [(lbl, rep["metrics"][k]["value"]) for k, lbl in
-                 (("reg_adj", "regional"), ("prior_sav_adj", "prior savings"),
-                  ("pop_adj", "population")) if rep["metrics"][k]["value"] is not None]
-        listed = ", ".join(f"{lbl} {fmt(v, '$')}" for lbl, v in comps)
-        bullets.append(f"<b>Benchmark:</b> CMS applied the {kind.lower()}"
-                       + (f" (this ACO's amounts, PMPY: {listed})." if listed else "."))
+    bench = benchmark_sentence(rep, pick)
+    if bench:
+        bullets.append(f"<b>Benchmark:</b> {bench}")
     flex = a.get("pc_flex") or {}
     if flex.get("adjustment"):
         bullets.append(f"<b>PC Flex:</b> a {fmt_money_short(flex['adjustment'])} settlement "
@@ -1407,9 +1473,14 @@ def org_drivers(op: dict) -> str:
                        f"earned {share:.0%} of the shared savings with {size:.0%} of the "
                        f"beneficiaries.")
     adj_key = "final_adj" if m["final_adj"]["value"] is not None else "reg_adj"
-    bullets += [b.replace("<b>Dollar drivers:</b> ", "<b>Dollar drivers (weighted):</b> ", 1)
-                for b in _driver_bullets(lambda k: m.get(k), adj_key)]
+    bullets += _driver_bullets(lambda k: m.get(k), adj_key, weighted=True)
     adj = op["adj_types"]
+    ra = m["reg_adj"]
+    if adj and "Not published" in adj and ra.get("value") is not None \
+            and ra.get("performance_pct") is not None:
+        bullets.append(f"<b>Benchmark:</b> CMS didn't publish which adjustment it applied this "
+                       f"year; the weighted regional adjustment is {fmt(ra['value'], '$')} PMPY "
+                       f"({perf_word(ra['performance_pct']).lower()}, {better(ra['performance_pct'])}).")
     if adj and "Not published" not in adj:
         phrase = {"Regional Adjustment": "the regional adjustment",
                   "Prior Savings Adjustment": "the prior savings adjustment",
@@ -1418,7 +1489,15 @@ def org_drivers(op: dict) -> str:
         mix = ", ".join(f"{p_} to {c} member{'s' if c != 1 else ''}" for p_, c in applied)
         if adj.get("No Adjustment"):
             mix += f"{', and ' if mix else ''}none to {adj['No Adjustment']}"
-        bullets.append(f"<b>Benchmark:</b> CMS applied {mix}.")
+        text = f"CMS applied {mix}."
+        fa, ra = m["final_adj"], m["reg_adj"]
+        if fa.get("value") is not None and fa.get("performance_pct") is not None:
+            text += (f" The weighted applied adjustment is {fmt(fa['value'], '$')} PMPY "
+                     f"({perf_word(fa['performance_pct']).lower()}, {better(fa['performance_pct'])}).")
+        if ra.get("value") is not None and ra.get("performance_pct") is not None:
+            text += (f" The weighted regional adjustment on its own is {fmt(ra['value'], '$')} PMPY "
+                     f"({perf_word(ra['performance_pct']).lower()}, {better(ra['performance_pct'])}).")
+        bullets.append(f"<b>Benchmark:</b> {text}")
     lag = sorted((mm for mm in op["members"]
                   if (mm["metrics"]["savings_rate"].get("performance_pct") or 100) < 25),
                  key=lambda mm: mm["metrics"]["savings_rate"]["performance_pct"])
