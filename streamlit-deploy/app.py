@@ -107,6 +107,7 @@ st.markdown("""
   .swipe{display:none;font-size:.76rem;color:#64748b;margin:0 0 4px}
   table.bm.my.org{min-width:980px} table.bm.my.org td:first-child{white-space:normal;min-width:200px}
   table.bm.my tr.tot td{border-bottom:2px solid rgba(128,128,128,.35)}
+  table.bm.my td.st{font-size:.8rem;color:#64748b;max-width:140px;white-space:normal}
   .my-key i{display:inline-block;vertical-align:middle;margin:0 5px 0 12px}
   @media (max-width:640px){table.bm td.pct,table.bm.compact td.pct{width:auto}
     .rate .k-track{display:none} table.bm th,table.bm td{padding:6px 6px} .swipe{display:block}}
@@ -1175,6 +1176,13 @@ def org_benchmark_table(op: dict) -> str:
     return rank_table("Weighted percentile", f'{op["n_acos"]} member ACOs', rows)
 
 
+def track_name(t: str) -> str:
+    """'ENHANCED' -> 'Enhanced', 'BASIC-A' -> 'Basic A'."""
+    if t == "ENHANCED":
+        return "Enhanced"
+    return t.replace("BASIC-", "Basic ") if t.startswith("BASIC-") else t
+
+
 ORG_MEMBER_COLS = [("savings_rate", "Savings Rate", "%"), ("shared_savings", "Shared Savings", "$"),
                    ("quality_score", "Quality Score", "%"),
                    ("expense_trend_by3_py", "Expense Trend", "pct_ratio"),
@@ -1183,10 +1191,13 @@ ORG_MEMBER_COLS = [("savings_rate", "Savings Rate", "%"), ("shared_savings", "Sh
 
 def org_member_table(op: dict) -> str:
     """One row per member ACO (largest first), each metric rated against its own peers."""
-    head = ('<tr><th class="txt">ACO</th><th>Beneficiaries</th>'
+    states = engine.aco_states(op["performance_year"])
+    all_states = sorted({s_ for mm in op["members"] for s_ in states.get(mm["aco_id"], [])})
+    head = ('<tr><th class="txt">ACO</th><th class="txt">States</th><th>Beneficiaries</th>'
             + "".join(f"<th>{l}</th>" for _k, l, _u in ORG_MEMBER_COLS)
             + '<th>Met quality standard</th></tr>')
     total = ['<td><b>Organization (weighted)</b></td>',
+             f'<td class="st">{len(all_states)} state{"s" if len(all_states) != 1 else ""}</td>',
              f'<td class="yr"><div class="yr-v">{op["n_beneficiaries"]:,.0f}</div></td>']
     for key, _l, unit in ORG_MEMBER_COLS:
         if key == "shared_savings":
@@ -1204,6 +1215,7 @@ def org_member_table(op: dict) -> str:
         cells = [f'<td title="{html.escape(mm["track"] or "")} · {html.escape(mm["by3_vintage"] or "")}">'
                  f'{html.escape(mm["aco_name"])}<div class="yr-tag">{mm["aco_id"]} · '
                  f'{html.escape(mm["track"] or "")}</div></td>',
+                 f'<td class="st">{html.escape(", ".join(states.get(mm["aco_id"], [])) or "—")}</td>',
                  f'<td class="yr"><div class="yr-v">{fmt(mm["n"], "lives")}</div></td>']
         for key, _l, unit in ORG_MEMBER_COLS:
             if key == "shared_savings":
@@ -1719,6 +1731,10 @@ with tabs[4]:
             st.session_state["_org_for_aco"] = aco_id
             if mine:
                 st.session_state["org"] = st.session_state["_org"] = mine
+        order = st.radio("Sort organizations by", ["Beneficiaries", "Name"], horizontal=True,
+                         key="org_sort")
+        if order == "Name":
+            orgs = sorted(orgs, key=str.casefold)
         org = st.selectbox(
             "Parent organization", orgs,
             format_func=lambda o: (f'{o} · {len(groups[o]["acos"])} ACOs · '
@@ -1732,9 +1748,11 @@ with tabs[4]:
                 acos += [a for a in extra if a not in acos]
         op = cached_org_profile(tuple(acos), py, focus, vintage_only)
 
-        tracks = " · ".join(f"{t} {n}" for t, n in op["tracks"].items())
+        tracks = " · ".join(f"{track_name(t)}: {n} ACO{'s' if n != 1 else ''}"
+                            for t, n in op["tracks"].items())
         st.markdown(f"**{op['n_acos']} ACOs** · **{op['n_beneficiaries']:,.0f}** assigned "
-                    f"beneficiaries · Tracks: {tracks}")
+                    f"beneficiaries")
+        st.markdown(f"**Tracks:** {tracks}")
         notes = []
         if g["private"]:
             notes.append("Member list from this app's private settings.")
