@@ -105,6 +105,8 @@ st.markdown("""
     letter-spacing:.05em;color:#64748b;padding-top:14px}
   .my-key{font-size:.8rem;color:#64748b;margin:4px 0 6px}
   .swipe{display:none;font-size:.76rem;color:#64748b;margin:0 0 4px}
+  table.bm.my.org{min-width:980px} table.bm.my.org td:first-child{white-space:normal;min-width:200px}
+  table.bm.my tr.tot td{border-bottom:2px solid rgba(128,128,128,.35)}
   .my-key i{display:inline-block;vertical-align:middle;margin:0 5px 0 12px}
   @media (max-width:640px){table.bm td.pct,table.bm.compact td.pct{width:auto}
     .rate .k-track{display:none} table.bm th,table.bm td{padding:6px 6px} .swipe{display:block}}
@@ -1110,6 +1112,164 @@ def multi_year_charts(years: list[dict]):
             st.altair_chart(chart, width="stretch", theme="streamlit")
 
 
+# ---------------------------------------------------------------- parent organization view
+def private_orgs() -> dict:
+    """Parent-organization lists kept out of the public repo, from Streamlit secrets:
+
+    [parent_orgs."Org name"]
+    acos = ["A1234", ...]
+    optional = { "Label" = ["A5678", ...] }
+    """
+    try:
+        raw = st.secrets.get("parent_orgs", {})
+    except Exception:
+        return {}
+    return json.loads(json.dumps(raw, default=dict))
+
+
+ORG_WEIGHT_NOTE = ("Values are averages weighted by assigned beneficiaries. Percentiles are the "
+                   "beneficiary-weighted average of each member ACO's percentile against its own "
+                   "peer group (the Compare against choice above; BY3 ratios against same-vintage "
+                   "peers).")
+
+
+def org_box(label: str, value: str, pct: float | None, sub: str, tip: str) -> str:
+    """Headline box for a rolled-up metric; the rating comes from the weighted percentile."""
+    rating_html = ("".join(rating(pct)) if pct is not None
+                   else '<div class="k-sub">No comparison available</div>')
+    return (f'<div class="kpi" title="{html.escape(tip)}"><div class="k-lbl">{html.escape(label)}'
+            f'</div><div class="k-val">{value}</div>{rating_html}'
+            f'<div class="k-sub">{html.escape(sub)}</div></div>')
+
+
+def org_headline_boxes(op: dict) -> str:
+    m, n = op["metrics"], op["n_acos"]
+    sav = op["shared_savings"]
+    boxes = [org_box("Savings Rate", fmt(m["savings_rate"]["value"], "%"),
+                     m["savings_rate"]["performance_pct"], f"Weighted · {n} ACOs", ORG_WEIGHT_NOTE),
+             org_box("Shared Savings / Losses", fmt_money_short(sav["total"]), sav["performance_pct"],
+                     f'{fmt(sav["per_beneficiary"], "$")} per beneficiary · {sav["earned"]} of {n} '
+                     f'earned', "Member ACOs' earned shared savings minus any shared losses "
+                     "they owe (CMS payments, not gross savings). Rated on each member's "
+                     "savings per beneficiary. " + ORG_WEIGHT_NOTE)]
+    for key, label in (("quality_score", "Quality Score"),
+                       ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)"),
+                       ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)"),
+                       ("final_adj", "Benchmark Adjustment / Beneficiary")):
+        if key == "final_adj" and m["final_adj"]["value"] is None:
+            key, label = "reg_adj", "Regional Adjustment / Beneficiary"
+        sub = (f'{op["met_qps"]} of {n} met the standard' if key == "quality_score"
+               else "Same-vintage ranks · weighted" if "by3" in key else f"Weighted · {n} ACOs")
+        boxes.append(org_box(label, fmt(m[key]["value"], m[key]["unit"]),
+                             m[key]["performance_pct"], sub, ORG_WEIGHT_NOTE))
+    return f'<div class="kpis">{"".join(boxes)}</div>'.replace("$", "&#36;")
+
+
+def org_takeaway(org: str, op: dict, py: int) -> str:
+    """Two sentences: the money and the weighted rank, then the quality gate and the spread."""
+    o, m, sav, n = html.escape(org), op["metrics"], op["shared_savings"], op["n_acos"]
+    p = m["savings_rate"]["performance_pct"]
+    rank = f", {perf_word(p).lower()} (p{p:.0f})" if p is not None else ""
+    total = sav["total"]
+    if sav["owed"]:
+        money = (f"earned {fmt_money_short(sav['earned_total'])} in shared savings while "
+                 f"{sav['owed']} member{'s' if sav['owed'] > 1 else ''} owed "
+                 f"{fmt_money_short(sav['owed_total'])} in shared losses, "
+                 f"{fmt_money_short(total)} combined")
+    else:
+        money = (f"earned {fmt_money_short(total)} in shared savings" if total > 0
+                 else "earned no shared savings")
+    tone = perf_tier(p) if p is not None else "neut"
+    first = (f"<b>{o}'s {n} ACOs ({op['n_beneficiaries']:,.0f} assigned beneficiaries) {money} "
+             f"for PY{py}</b>, on a weighted savings rate of {fmt(m['savings_rate']['value'], '%')}"
+             f"{rank} against their peers.")
+    ranked = [(mm["metrics"]["savings_rate"].get("performance_pct"), mm["aco_name"])
+              for mm in op["members"]
+              if mm["metrics"]["savings_rate"].get("performance_pct") is not None]
+    spread = ""
+    if len(ranked) >= 2:
+        (lo, lo_n), (hi, hi_n) = min(ranked), max(ranked)
+        spread = (f" Savings rates range from {html.escape(lo_n)} (p{lo:.0f}) to "
+                  f"{html.escape(hi_n)} (p{hi:.0f}).")
+    second = (f"{sav['earned']} of {n} earned shared savings and {op['met_qps']} of {n} met "
+              f"CMS's quality performance standard.{spread}")
+    return f'<div class="takeaway t-{tone}">{first} {second}</div>'.replace("$", "&#36;")
+
+
+def org_pct_td(pct: float | None, note: str = "") -> str:
+    if pct is None:
+        return (f'<td class="pct" title="{html.escape(note or "No comparison")}">'
+                f'<span class="k-word t-neut">{"Total" if note == "total" else "No data"}</span></td>')
+    track, word = rating(pct)
+    return f'<td class="pct" title="{html.escape(ORG_WEIGHT_NOTE)}"><div class="rate">{track}{word}</div></td>'
+
+
+def org_benchmark_table(op: dict) -> str:
+    """ACO Performance's financial table, rolled up."""
+    rows = []
+    for key in FIN_ORDER:
+        m = op["metrics"].get(key)
+        if not m:
+            continue
+        tags = ["BY3"] if m.get("vintage_sensitive") else []
+        if m["n_reporting"] < op["n_acos"] and key != "n_beneficiaries":
+            tags.append(f'{m["n_reporting"]} of {op["n_acos"]} ACOs')
+        rows.append(table_row(name_cell(m["label"], tags, m["description"]),
+                              fmt(m["value"], m["unit"]),
+                              org_pct_td(m["performance_pct"],
+                                         "total" if key == "n_beneficiaries" else "")))
+    return rank_table("Weighted percentile", f'{op["n_acos"]} member ACOs', rows)
+
+
+ORG_MEMBER_COLS = [("savings_rate", "Savings Rate", "%"), ("shared_savings", "Shared Savings", "$"),
+                   ("quality_score", "Quality Score", "%"),
+                   ("expense_trend_by3_py", "Expense Trend", "pct_ratio"),
+                   ("risk_ratio_by3_py", "Risk Ratio", "pct_ratio")]
+
+
+def org_member_table(op: dict) -> str:
+    """One row per member ACO (largest first), each metric rated against its own peers."""
+    head = ('<tr><th class="txt">ACO</th><th>Beneficiaries</th>'
+            + "".join(f"<th>{l}</th>" for _k, l, _u in ORG_MEMBER_COLS)
+            + '<th>Met quality standard</th></tr>')
+    total = ['<td><b>Organization (weighted)</b></td>',
+             f'<td class="yr"><div class="yr-v">{op["n_beneficiaries"]:,.0f}</div></td>']
+    for key, _l, unit in ORG_MEMBER_COLS:
+        if key == "shared_savings":
+            s = op["shared_savings"]
+            r, text = {"performance_pct": s["performance_pct"]}, fmt_money_short(s["total"])
+        else:
+            r, text = op["metrics"][key], fmt(op["metrics"][key]["value"], unit)
+        word = rating(r["performance_pct"])[1] if r.get("performance_pct") is not None else ""
+        total.append(f'<td class="yr" title="{html.escape(ORG_WEIGHT_NOTE)}">'
+                     f'<div class="yr-v">{text}</div>{word}</td>')
+    total.append(f'<td class="yr"><div class="yr-v">{op["met_qps"]} of {op["n_acos"]}</div></td>')
+    rows = [f'<tr class="tot">{"".join(total)}</tr>']
+    for mm in sorted(op["members"], key=lambda x: -(x["n"] or 0)):
+        group = group_label(mm["cohort"], mm["metrics"]["savings_rate"].get("cohort_value") or "")
+        cells = [f'<td title="{html.escape(mm["track"] or "")} · {html.escape(mm["by3_vintage"] or "")}">'
+                 f'{html.escape(mm["aco_name"])}<div class="yr-tag">{mm["aco_id"]} · '
+                 f'{html.escape(mm["track"] or "")}</div></td>',
+                 f'<td class="yr"><div class="yr-v">{fmt(mm["n"], "lives")}</div></td>']
+        for key, _l, unit in ORG_MEMBER_COLS:
+            if key == "shared_savings":
+                s = mm["shared_savings"]
+                cells.append(my_year_cell({**s, "value": s["total"]} if s else None, "$", group,
+                                          fmt_money_short(s["total"]) if s else None))
+            else:
+                cells.append(my_year_cell(mm["metrics"][key], unit, group))
+        cells.append(f'<td class="yr">{yes_no(mm["met_qps"])}</td>')
+        rows.append(f'<tr>{"".join(cells)}</tr>')
+    return (f'<div class="swipe">Swipe the table sideways to see every column →</div>'
+            f'<div class="mywrap"><table class="bm my org"><thead>{head}</thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>').replace("$", "&#36;")
+
+
+@st.cache_data(show_spinner="Rolling up member ACOs…", max_entries=64)
+def cached_org_profile(acos: tuple, py: int, cohort: str, vintage_only: bool) -> dict:
+    return engine.parent_org_profile(list(acos), py, cohort, vintage_only)
+
+
 # ---------------------------------------------------------------- header
 st.title("ACO Benchmark")
 _meta = engine.meta()
@@ -1173,8 +1333,8 @@ else:
     st.info("Pick an ACO above to see its performance.")
 
 tabs = st.tabs(["🔎 ACO Performance", "🩺 Quality Performance", "💵 Medical Expense Performance",
-                "📈 Multi-Year Trends", "📐 Benchmark My Numbers", "💬 Ask the Data",
-                "📖 Methodology"])
+                "📈 Multi-Year Trends", "🏢 Parent Organization", "📐 Benchmark My Numbers",
+                "💬 Ask the Data", "📖 Methodology"])
 
 # ================================================================ TAB 1
 with tabs[0]:
@@ -1544,8 +1704,65 @@ with tabs[3]:
     else:
         st.info("Pick an ACO above to see its history.")
 
-# ================================================================ TAB 4
+# ================================================================ TAB 5 (parent organization)
 with tabs[4]:
+    st.markdown("### Parent organization")
+    st.caption("ACOs grouped under the company or health system behind them, rolled up and "
+               "weighted by assigned beneficiaries. Uses the performance year and Compare "
+               "against choices above.")
+    groups = engine.org_members(py, private_orgs())
+    orgs = sorted((o for o, g in groups.items() if len(g["acos"]) >= 2 or g["private"]),
+                  key=lambda o: -sum(engine._num((engine.get_aco(a, py) or {}).get("N_AB")) or 0
+                                     for a in groups[o]["acos"]))
+    if not orgs:
+        st.info(f"No parent organizations with two or more ACOs in PY{py}.")
+    else:
+        mine = next((o for o in orgs if aco_id in groups[o]["acos"]), None) if aco_id else None
+        # Follow the ACO picked above: when it changes, open its parent organization.
+        if aco_id != st.session_state.get("_org_for_aco"):
+            st.session_state["_org_for_aco"] = aco_id
+            if mine:
+                st.session_state["org"] = st.session_state["_org"] = mine
+        org = st.selectbox(
+            "Parent organization", orgs,
+            format_func=lambda o: f'{o} · {len(groups[o]["acos"])} ACOs',
+            **sticky("org", orgs, default=mine or orgs[0]))
+        g = groups[org]
+        acos = list(g["acos"])
+        for label, extra in g["optional"].items():
+            if st.toggle(f"Include {label} ({', '.join(extra)})", key=f"org_opt_{label}",
+                         value=False):
+                acos += [a for a in extra if a not in acos]
+        op = cached_org_profile(tuple(acos), py, focus, vintage_only)
+
+        tracks = " · ".join(f"{t} {n}" for t, n in op["tracks"].items())
+        st.markdown(f"**{op['n_acos']} ACOs** · **{op['n_beneficiaries']:,.0f}** assigned "
+                    f"beneficiaries · Tracks: {tracks}")
+        notes = []
+        if g["private"]:
+            notes.append("Member list from this app's private settings.")
+        if g["missing"]:
+            notes.append(f"Not in the PY{py} results: {', '.join(g['missing'])}.")
+        if notes:
+            st.caption(" ".join(notes))
+        st.markdown(org_headline_boxes(op), unsafe_allow_html=True)
+        st.markdown(org_takeaway(org, op, py), unsafe_allow_html=True)
+
+        st.markdown("#### Member ACOs")
+        st.markdown(org_member_table(op), unsafe_allow_html=True)
+        st.caption("Each member is rated against its own peer group for the Compare against "
+                   "choice (its track, region, revenue category or size). Hover a cell for that "
+                   "group's median and middle 50%.")
+
+        st.markdown("#### Financial benchmark (weighted)")
+        st.markdown(org_benchmark_table(op), unsafe_allow_html=True)
+        st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
+        st.caption(ORG_WEIGHT_NOTE + " Assigned beneficiaries is the organization total. "
+                   "Grouping uses ACO names and the contact domain CMS lists for each ACO; "
+                   "corrections go in data/parent_org_overrides.csv.")
+
+# ================================================================ TAB 4
+with tabs[5]:
     st.markdown("### Benchmark my numbers")
     st.caption("Enter values and pick a peer cohort. Nothing is stored; the computation "
                "runs locally.")
@@ -1580,7 +1797,7 @@ with tabs[4]:
                 st.write("")
 
 # ================================================================ TAB 5
-with tabs[5]:
+with tabs[6]:
     st.markdown("### Ask the data")
     st.caption("Free-form questions grounded in the cohort statistics. The model sees "
                "cohort distributions and measure definitions — not per-ACO records.")
@@ -1606,7 +1823,7 @@ with tabs[5]:
                     st.error(f"Q&A failed: {e}")
 
 # ================================================================ TAB 6
-with tabs[6]:
+with tabs[7]:
     mm = engine.meta()
     st.markdown("### Methodology")
     st.markdown(f"**Data vintage:** {mm.get('data_vintage')}")

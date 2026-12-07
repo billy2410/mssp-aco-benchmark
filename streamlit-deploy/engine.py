@@ -690,6 +690,106 @@ def multi_year_profile(aco_id: str, cohort: str = "track",
     return years
 
 
+# ---------------------------------------------------------------------------
+# Parent organizations
+# ---------------------------------------------------------------------------
+PARENT_ORGS_PATH = DATA / "parent_orgs.json"
+
+
+def parent_org_map() -> dict[str, dict]:
+    """aco_id -> {org, basis, name}, as grouped by build_data.build_parent_orgs."""
+    if not hasattr(parent_org_map, "_c"):
+        try:
+            parent_org_map._c = _load_json(PARENT_ORGS_PATH)
+        except FileNotFoundError:
+            parent_org_map._c = {}
+    return parent_org_map._c
+
+
+def org_members(performance_year: int, private: dict | None = None) -> dict[str, dict]:
+    """org -> {acos, optional: {label: [ids]}, missing: [ids], private} for one year.
+
+    `private` layers lists kept out of the public data (e.g. from Streamlit secrets):
+    {org: {"acos": [...], "optional": {label: [...]}}}. A private org's ACOs move to it
+    from any public group; its optional sets are add-ons the reader can toggle and stay
+    in their own groups too. `missing` lists private IDs with no results this year."""
+    ids = {r["ACO_ID"] for r in aco_index().get(f"PY{performance_year}", [])}
+    groups: dict[str, dict] = {}
+    for aid, v in parent_org_map().items():
+        if aid in ids:
+            groups.setdefault(v["org"], {"acos": [], "optional": {}, "missing": [],
+                                         "private": False})["acos"].append(aid)
+    for org, spec in (private or {}).items():
+        listed = [str(a).strip() for a in spec.get("acos", [])]
+        present = [a for a in listed if a in ids]
+        for g in groups.values():
+            g["acos"] = [a for a in g["acos"] if a not in present]
+        optional = {label: [a for a in (str(x).strip() for x in lst) if a in ids]
+                    for label, lst in (spec.get("optional") or {}).items()}
+        groups[org] = {"acos": present, "optional": {k: v for k, v in optional.items() if v},
+                       "missing": [a for a in listed if a not in ids], "private": True}
+    return {o: g for o, g in groups.items() if g["acos"]}
+
+
+def _wavg(pairs: list[tuple[float | None, float | None]]) -> float | None:
+    """Weighted mean of (value, weight) pairs, skipping missing values or weights."""
+    use = [(v, w) for v, w in pairs if v is not None and w]
+    tw = sum(w for _v, w in use)
+    return sum(v * w for v, w in use) / tw if tw else None
+
+
+def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
+                       cohort: str = "track", vintage_only: bool = False) -> dict:
+    """A group of ACOs rolled up, weighted by assigned beneficiaries.
+
+    Each metric's value is the membership-weighted average of the member ACOs' values.
+    Its percentile is the membership-weighted average of each member's percentile against
+    its own peer group (BY3-anchored ratios against same-vintage peers, as everywhere)."""
+    members = []
+    for aid in acos:
+        rep = benchmark_aco(aid, performance_year=performance_year, vintage_only=vintage_only)
+        if not rep:
+            continue
+        pick = cohort if cohort in rep["metrics"]["savings_rate"]["comparisons"] else "all"
+        flags = {f["key"]: f["state"] for f in rep["aco"]["quality_flags"]}
+        members.append({
+            "aco_id": aid, "aco_name": rep["aco"]["aco_name"], "cohort": pick,
+            "n": _num(rep["aco"]["n_beneficiaries"]), "track": rep["aco"]["track"],
+            "by3_vintage": rep["aco"]["by3_vintage"], "met_qps": flags.get("Met_QPS"),
+            "pc_flex": rep["aco"]["pc_flex"],
+            "metrics": {k: {**m["comparisons"].get(pick, {}), "value": m["value"],
+                            "unavailable": m["unavailable"]}
+                        for k, m in rep["metrics"].items()},
+            "shared_savings": shared_savings(aid, performance_year, pick, vintage_only),
+        })
+    total_n = sum(m["n"] or 0 for m in members)
+    metrics = {}
+    for key, mdef in METRIC_DEFS.items():
+        vals = [(m["metrics"][key].get("value"), m["n"]) for m in members]
+        pcts = [(m["metrics"][key].get("performance_pct"), m["n"]) for m in members]
+        reported = [v for v, _w in vals if v is not None]
+        metrics[key] = {**mdef, "value": _wavg(vals), "performance_pct": _wavg(pcts),
+                        "n_reporting": len(reported)}
+    # A total, not an average: no rating.
+    metrics["n_beneficiaries"].update(value=total_n, performance_pct=None)
+    totals = [_num(m["shared_savings"]["total"]) for m in members if m["shared_savings"]]
+    sav_total = sum(t for t in totals if t is not None)
+    sav = {"total": sav_total, "per_beneficiary": sav_total / total_n if total_n else None,
+           "performance_pct": _wavg([(m["shared_savings"].get("performance_pct"), m["n"])
+                                     for m in members if m["shared_savings"]]),
+           "earned": sum(1 for t in totals if t and t > 0),
+           "earned_total": sum(t for t in totals if t and t > 0),
+           "owed_total": -sum(t for t in totals if t and t < 0),
+           "owed": sum(1 for t in totals if t and t < 0)}
+    tracks: dict[str, int] = {}
+    for m in members:
+        tracks[m["track"] or "Unknown"] = tracks.get(m["track"] or "Unknown", 0) + 1
+    return {"performance_year": performance_year, "members": members, "n_acos": len(members),
+            "n_beneficiaries": total_n, "metrics": metrics, "shared_savings": sav,
+            "tracks": dict(sorted(tracks.items(), key=lambda kv: -kv[1])),
+            "met_qps": sum(1 for m in members if m["met_qps"] == "Yes")}
+
+
 def focus_report(report: dict, focus: str | None) -> dict:
     """Narrow a report's comparisons to one cohort so the narrative can hone in."""
     if not focus or focus == "all_cohorts":

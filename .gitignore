@@ -1,0 +1,4 @@
+# Local Streamlit secrets (API keys, private parent-organization lists) never go in git.
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+__pycache__/

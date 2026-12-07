@@ -725,6 +725,110 @@ def build_cohort_stats(df: pd.DataFrame, py_label: str) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Parent organizations
+#
+# CMS publishes no parent organization, so ACOs are grouped by evidence in the
+# public files, in this order:
+#   1. data/parent_org_overrides.csv (aco_id, parent_org): hand corrections;
+#      a blank parent_org removes an ACO from every group.
+#   2. Name patterns for enablers that brand their ACOs ("Aledade 101 ...").
+#   3. The ACO's contact domain in the ACO Participants files (the domain of its
+#      executive / public contact email or reporting website), for domains that
+#      several ACOs share. Only the domain is kept, never the contact itself.
+# A private list (e.g. a company's own ACOs) can be layered on at runtime through
+# Streamlit secrets; see engine.org_members.
+# ---------------------------------------------------------------------------
+PARENT_NAME_RULES = [
+    (r"\baledade\b", "Aledade"),
+    (r"\bcaravan\b|^collaborative aco \d", "Caravan Health (CVS Health)"),
+    (r"\bchspsc\b", "CHSPSC (Community Health Systems)"),
+    (r"main street rural health", "Main Street Health"),
+    (r"\bprivia\b|^pqn\b", "Privia Health"),
+    (r"^emergent aco\b", "Emergent"),
+    (r"\bimperium\b", "Imperium Health"),
+    (r"\bwellvana\b", "Wellvana"),
+    (r"\bvytalize\b", "Vytalize Health"),
+    (r"^pearl care\b", "Pearl Health"),
+    (r"^advantagepoint health alliance", "LifePoint Health"),
+    (r"\boptum|\bwellmed\b", "Optum Health"),
+    (r"^accountable care coalition\b", "Collaborative Health Systems (Centene)"),
+    (r"^psw aco\b", "PSW"),
+    (r"^centrus health\b", "Centrus Health"),
+    (r"^senior health connect aco\b", "agilon health"),
+]
+PARENT_DOMAINS = {
+    "aledade.com": "Aledade", "cvshealth.com": "Caravan Health (CVS Health)",
+    "chs.net": "CHSPSC (Community Health Systems)", "mainstreetruralhealth.com": "Main Street Health",
+    "priviahealth.com": "Privia Health", "myhmg.com": "Emergent", "imperiumhealth.com": "Imperium Health",
+    "wellvana.com": "Wellvana", "vytalizehealth.com": "Vytalize Health", "pearlhealth.com": "Pearl Health",
+    "lpnt.net": "LifePoint Health", "lifepointhealth.net": "LifePoint Health",
+    "optum.com": "Optum Health", "optum.optumcare.com": "Optum Health",
+    "wellcare.com": "Collaborative Health Systems (Centene)", "pswipa.com": "PSW",
+    "agilonhealth.com": "agilon health", "ascension.org": "Ascension",
+    "commonspirit.org": "CommonSpirit Health", "trinity-health.org": "Trinity Health",
+    "pbaco.org": "Palm Beach ACO (PBACO)", "tandigm.com": "Tandigm Health", "vumc.org": "Vanderbilt (VUMC)",
+    "uhsinc.com": "Universal Health Services", "bannerhealth.com": "Banner Health",
+    "mhnchicago.org": "Medical Home Network", "bilh.org": "Beth Israel Lahey Health",
+    "ssmhealth.com": "SSM Health", "fmolhs.org": "FMOL Health", "hcahealthcare.com": "HCA Healthcare",
+    "essentiahealth.org": "Essentia Health", "caremax.com": "CareMax", "ccf.org": "Cleveland Clinic",
+    "prospectmedical.com": "Prospect Medical", "innovista-health.com": "Innovista Health",
+    "chesshealthsolutions.com": "CHESS Health Solutions", "prismahealth.org": "Prisma Health",
+    "soundphysicians.com": "Sound Physicians", "solutionhealth.org": "SolutionHealth",
+    "hfhs.org": "Henry Ford Health", "nm.org": "Northwestern Medicine",
+    "uchospitals.edu": "UChicago Medicine", "ochsner.org": "Ochsner Health",
+    "novanthealth.org": "Novant Health", "avera.org": "Avera Health", "bellin.org": "Bellin Gundersen",
+    "akiramso.com": "Akira Health", "centrushealth.com": "Centrus Health", "nkch.org": "Centrus Health",
+    "betterhealthgroup.com": "Better Health Group", "phypartners.com": "Physician Partners",
+    "medicaladvantage.com": "Medical Advantage", "theintracare.com": "IntraCare",
+    "c3aco.org": "C3", "hcnetwork.org": "Health Choice Network", "optimushp.com": "Optimus Healthcare Partners",
+    "topmd.health": "TopMD", "adaugeohealthcare.com": "Adaugeo Healthcare",
+    "ggclinic.com": "Graves Gilbert Clinic", "southeastpcp.com": "Southeast Primary Care Partners",
+    "onbelayhealthsolutions.com": "On Belay Health Solutions",
+    "rochesterregional.org": "Rochester Regional Health", "ecommunity.com": "Community Health Network",
+    "nhs-aco.com": "nhs-aco.com group",
+}
+PARENT_OVERRIDES_FILE = "parent_org_overrides.csv"
+PARENT_ORGS_PATH = DATA / "parent_orgs.json"
+
+
+def build_parent_orgs(frames: dict[int, pd.DataFrame]) -> dict[str, dict]:
+    """aco_id -> {org, basis, name}, using each ACO's newest name and contact domain."""
+    import re
+    names: dict[str, str] = {}
+    for yr in sorted(frames, reverse=True):
+        for aid, nm in zip(frames[yr]["ACO_ID"], frames[yr]["ACO_Name"]):
+            names.setdefault(str(aid), str(nm))
+    domains: dict[str, str] = {}
+    for fy in sorted(PARTICIPANTS_FILES, reverse=True):
+        path = DATA / PARTICIPANTS_FILES[fy]
+        if path.exists():
+            part = pd.read_csv(path, dtype=str).fillna("")
+            if "contact_domain" in part.columns:
+                for aid, d in zip(part["aco_id"], part["contact_domain"]):
+                    if d:
+                        domains.setdefault(aid.strip(), d.strip().lower())
+    overrides = {}
+    path = DATA / PARENT_OVERRIDES_FILE
+    if path.exists():
+        ov = pd.read_csv(path, dtype=str).fillna("")
+        overrides = {a.strip(): o.strip() for a, o in zip(ov["aco_id"], ov["parent_org"])}
+    out: dict[str, dict] = {}
+    for aid, nm in names.items():
+        if aid in overrides:
+            if overrides[aid]:
+                out[aid] = {"org": overrides[aid], "basis": "override", "name": nm}
+            continue
+        low = nm.lower().strip()
+        org = next((o for pat, o in PARENT_NAME_RULES if re.search(pat, low)), None)
+        if org:
+            out[aid] = {"org": org, "basis": "name", "name": nm}
+        elif domains.get(aid) in PARENT_DOMAINS:
+            out[aid] = {"org": PARENT_DOMAINS[domains[aid]], "basis": f"domain {domains[aid]}",
+                        "name": nm}
+    return out
+
+
 def build_meta() -> dict:
     return {
         "data_vintage": DATA_VINTAGE,
@@ -969,6 +1073,14 @@ def main():
 
     with open(ACO_STATES_PATH, "w") as f:
         json.dump(aco_states, f)
+
+    print("Grouping parent organizations...")
+    parents = build_parent_orgs(frames)
+    with open(PARENT_ORGS_PATH, "w") as f:
+        json.dump(parents, f, indent=1, sort_keys=True)
+    counts = pd.Series([v["org"] for v in parents.values()]).value_counts()
+    print(f"  {len(parents)} ACOs in {len(counts)} organizations; largest: "
+          + ", ".join(f"{o} {n}" for o, n in counts.head(6).items()))
     with open(META_PATH, "w") as f:
         json.dump({**build_meta(), "unavailable_by_year": unavailable_by_year},
                   f, indent=2)

@@ -1,0 +1,1322 @@
+{
+ "A1001": {
+  "basis": "domain pbaco.org",
+  "name": "PBACO Holding, LLC",
+  "org": "Palm Beach ACO (PBACO)"
+ },
+ "A1059": {
+  "basis": "domain optimushp.com",
+  "name": "Optimus Healthcare Partners, LLC",
+  "org": "Optimus Healthcare Partners"
+ },
+ "A1061": {
+  "basis": "domain ascension.org",
+  "name": "Ascension Care Management Health Partners Tennessee",
+  "org": "Ascension"
+ },
+ "A1066": {
+  "basis": "domain essentiahealth.org",
+  "name": "Essentia Health",
+  "org": "Essentia Health"
+ },
+ "A1083": {
+  "basis": "name",
+  "name": "Accountable Care Coalition of Southeast Wisconsin, LLC",
+  "org": "Collaborative Health Systems (Centene)"
+ },
+ "A1216": {
+  "basis": "domain ggclinic.com",
+  "name": "Southern Kentucky Health Care Alliance",
+  "org": "Graves Gilbert Clinic"
+ },
+ "A1401": {
+  "basis": "domain topmd.health",
+  "name": "TP-ACO L.L.C.",
+  "org": "TopMD"
+ },
+ "A1459": {
+  "basis": "domain commonspirit.org",
+  "name": "Alegent Health Partners, LLC",
+  "org": "CommonSpirit Health"
+ },
+ "A1490": {
+  "basis": "domain bilh.org",
+  "name": "Lahey Clinical Performance Accountable Care Organization, LLC",
+  "org": "Beth Israel Lahey Health"
+ },
+ "A1501": {
+  "basis": "domain ascension.org",
+  "name": "AMITA Health Accountable Care Organization, LLC",
+  "org": "Ascension"
+ },
+ "A1535": {
+  "basis": "domain ochsner.org",
+  "name": "Ochsner Accountable Care Network, LLC",
+  "org": "Ochsner Health"
+ },
+ "A1596": {
+  "basis": "name",
+  "name": "Accountable Care Coalition of Georgia, LLC.",
+  "org": "Collaborative Health Systems (Centene)"
+ },
+ "A1694": {
+  "basis": "domain commonspirit.org",
+  "name": "Franciscan Northwest Physicians Health Network, LLC",
+  "org": "CommonSpirit Health"
+ },
+ "A1737": {
+  "basis": "domain topmd.health",
+  "name": "The Premier HealthCare Network LLC",
+  "org": "TopMD"
+ },
+ "A2057": {
+  "basis": "name",
+  "name": "Privia Quality Network, LLC",
+  "org": "Privia Health"
+ },
+ "A2147": {
+  "basis": "domain hcnetwork.org",
+  "name": "Health Choice Care, LLC",
+  "org": "Health Choice Network"
+ },
+ "A2164": {
+  "basis": "domain commonspirit.org",
+  "name": "Arkansas Health Network LLC",
+  "org": "CommonSpirit Health"
+ },
+ "A2198": {
+  "basis": "name",
+  "name": "Aledade Michigan ACO, LLC",
+  "org": "Aledade"
+ },
+ "A2202": {
+  "basis": "domain ascension.org",
+  "name": "SJFI, LLC",
+  "org": "Ascension"
+ },
+ "A2205": {
+  "basis": "domain ascension.org",
+  "name": "St Vincents Accountable Care Organization LLC",
+  "org": "Ascension"
+ },
+ "A2246": {
+  "basis": "domain medicaladvantage.com",
+  "name": "PMC ACO LLC",
+  "org": "Medical Advantage"
+ },
+ "A2247": {
+  "basis": "domain commonspirit.org",
+  "name": "St Joseph Regional Health Partners ACO",
+  "org": "CommonSpirit Health"
+ },
+ "A2272": {
+  "basis": "domain ssmhealth.com",
+  "name": "SSM ACO, LLC",
+  "org": "SSM Health"
+ },
+ "A2299": {
+  "basis": "domain ascension.org",
+  "name": "Northwest Florida Health Partners LLC",
+  "org": "Ascension"
+ },
+ "A2309": {
+  "basis": "domain ascension.org",
+  "name": "Seton Accountable Care Organization, Inc.",
+  "org": "Ascension"
+ },
+ "A2337": {
+  "basis": "domain uchospitals.edu",
+  "name": "Ingalls Care Network LLC",
+  "org": "UChicago Medicine"
+ },
+ "A2366": {
+  "basis": "domain akiramso.com",
+  "name": "Akira Health of Fresno Inc.",
+  "org": "Akira Health"
+ },
+ "A2543": {
+  "basis": "domain commonspirit.org",
+  "name": "North Central Arizona Accountable Care, LLC",
+  "org": "CommonSpirit Health"
+ },
+ "A2557": {
+  "basis": "name",
+  "name": "Aledade Delaware ACO LLC",
+  "org": "Aledade"
+ },
+ "A2569": {
+  "basis": "domain pbaco.org",
+  "name": "Doctors ACO, LLC",
+  "org": "Palm Beach ACO (PBACO)"
+ },
+ "A2575": {
+  "basis": "domain prismahealth.org",
+  "name": "Prisma Health Upstate Network, LLC",
+  "org": "Prisma Health"
+ },
+ "A2591": {
+  "basis": "domain hcahealthcare.com",
+  "name": "Mission Health Partners, LLC",
+  "org": "HCA Healthcare"
+ },
+ "A2599": {
+  "basis": "domain ascension.org",
+  "name": "Ascension Care Management Health Partners Evansville, LLC",
+  "org": "Ascension"
+ },
+ "A2600": {
+  "basis": "domain ascension.org",
+  "name": "Ascension Care Management Health Partners Indianapolis, LLC",
+  "org": "Ascension"
+ },
+ "A2620": {
+  "basis": "domain nm.org",
+  "name": "Northwestern Medicine ACO, LLC",
+  "org": "Northwestern Medicine"
+ },
+ "A2634": {
+  "basis": "domain akiramso.com",
+  "name": "Akira Health of Los Angeles Inc",
+  "org": "Akira Health"
+ },
+ "A2643": {
+  "basis": "name",
+  "name": "Aledade Primary Care ACO LLC",
+  "org": "Aledade"
+ },
+ "A2645": {
+  "basis": "domain commonspirit.org",
+  "name": "Mission Health Care Network, LLC",
+  "org": "CommonSpirit Health"
+ },
+ "A2706": {
+  "basis": "name",
+  "name": "PQN - Central Texas, LLC",
+  "org": "Privia Health"
+ },
+ "A2710": {
+  "basis": "domain commonspirit.org",
+  "name": "CHI St. Luke's Health Network, LLC",
+  "org": "CommonSpirit Health"
+ },
+ "A2729": {
+  "basis": "domain ccf.org",
+  "name": "Cleveland Clinic Medicare ACO, LLC",
+  "org": "Cleveland Clinic"
+ },
+ "A2778": {
+  "basis": "domain novanthealth.org",
+  "name": "Physician Quality Partners, LLC",
+  "org": "Novant Health"
+ },
+ "A2801": {
+  "basis": "domain nhs-aco.com",
+  "name": "Central Florida ACO, LLC",
+  "org": "nhs-aco.com group"
+ },
+ "A2802": {
+  "basis": "domain nhs-aco.com",
+  "name": "Space Coast ACO LLC",
+  "org": "nhs-aco.com group"
+ },
+ "A2809": {
+  "basis": "domain aledade.com",
+  "name": "AmpliPHY of Kentucky ACO LLC",
+  "org": "Aledade"
+ },
+ "A2840": {
+  "basis": "domain nhs-aco.com",
+  "name": "Next ACO of Nature Coast",
+  "org": "nhs-aco.com group"
+ },
+ "A2841": {
+  "basis": "domain prismahealth.org",
+  "name": "Prisma Health Midlands Network, LLC",
+  "org": "Prisma Health"
+ },
+ "A2909": {
+  "basis": "name",
+  "name": "Aledade Florida Central ACO, LLC",
+  "org": "Aledade"
+ },
+ "A2916": {
+  "basis": "name",
+  "name": "Aledade Kansas ACO, LLC",
+  "org": "Aledade"
+ },
+ "A2918": {
+  "basis": "name",
+  "name": "Aledade Louisiana ACO, LLC",
+  "org": "Aledade"
+ },
+ "A2920": {
+  "basis": "name",
+  "name": "Aledade West Virginia ACO, LLC",
+  "org": "Aledade"
+ },
+ "A3047": {
+  "basis": "name",
+  "name": "Aledade Mississippi ACO, LLC",
+  "org": "Aledade"
+ },
+ "A3229": {
+  "basis": "domain bannerhealth.com",
+  "name": "Banner Health Network",
+  "org": "Banner Health"
+ },
+ "A3236": {
+  "basis": "name",
+  "name": "PQN - Georgia, LLC",
+  "org": "Privia Health"
+ },
+ "A3299": {
+  "basis": "name",
+  "name": "Aledade Arkansas ACO, LLC",
+  "org": "Aledade"
+ },
+ "A3302": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 12, LLC",
+  "org": "Aledade"
+ },
+ "A3319": {
+  "basis": "domain wellcare.com",
+  "name": "Mid-Atlantic Collaborative Care, LLC",
+  "org": "Collaborative Health Systems (Centene)"
+ },
+ "A3320": {
+  "basis": "domain uhsinc.com",
+  "name": "Texas Panhandle Clinical Partners ACO LLC",
+  "org": "Universal Health Services"
+ },
+ "A3367": {
+  "basis": "domain uhsinc.com",
+  "name": "South Texas ACO Clinical Partners LLC",
+  "org": "Universal Health Services"
+ },
+ "A3380": {
+  "basis": "domain trinity-health.org",
+  "name": "Mercy Health Network ACO, LLC",
+  "org": "Trinity Health"
+ },
+ "A3391": {
+  "basis": "domain chesshealthsolutions.com",
+  "name": "CHESS Value, LLC",
+  "org": "CHESS Health Solutions"
+ },
+ "A3454": {
+  "basis": "domain trinity-health.org",
+  "name": "Trinity Integrated Care, LLC",
+  "org": "Trinity Health"
+ },
+ "A3457": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 15, LLC",
+  "org": "Aledade"
+ },
+ "A3458": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 16, LLC",
+  "org": "Aledade"
+ },
+ "A3476": {
+  "basis": "domain rochesterregional.org",
+  "name": "Rochester Regional Health ACO, Inc.",
+  "org": "Rochester Regional Health"
+ },
+ "A3504": {
+  "basis": "domain novanthealth.org",
+  "name": "Novant Health Accountable Care Organization I, LLC",
+  "org": "Novant Health"
+ },
+ "A3531": {
+  "basis": "domain uchospitals.edu",
+  "name": "UCMCNACO, LLC",
+  "org": "UChicago Medicine"
+ },
+ "A3578": {
+  "basis": "name",
+  "name": "Caravan Health ACO 15 LLC",
+  "org": "Caravan Health (CVS Health)"
+ },
+ "A3588": {
+  "basis": "domain ccf.org",
+  "name": "Treasure Coast Integrated Healthcare, LLC",
+  "org": "Cleveland Clinic"
+ },
+ "A3630": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 22, LLC",
+  "org": "Aledade"
+ },
+ "A3631": {
+  "basis": "domain pswipa.com",
+  "name": "MultiCare Connected Care, LLC",
+  "org": "PSW"
+ },
+ "A3664": {
+  "basis": "name",
+  "name": "CHSPSC ACO 2, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3667": {
+  "basis": "domain pbaco.org",
+  "name": "Health Alliance ACO, LLC",
+  "org": "Palm Beach ACO (PBACO)"
+ },
+ "A3669": {
+  "basis": "domain pbaco.org",
+  "name": "DOCACO GULF COAST, LLC",
+  "org": "Palm Beach ACO (PBACO)"
+ },
+ "A3692": {
+  "basis": "name",
+  "name": "CHSPSC ACO 15, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3694": {
+  "basis": "name",
+  "name": "CHSPSC ACO 17, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3696": {
+  "basis": "name",
+  "name": "CHSPSC ACO 19, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3698": {
+  "basis": "name",
+  "name": "CHSPSC ACO 21, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3712": {
+  "basis": "name",
+  "name": "CHSPSC ACO 6, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3714": {
+  "basis": "name",
+  "name": "CHSPSC ACO 7, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3715": {
+  "basis": "name",
+  "name": "CHSPSC ACO 8, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3722": {
+  "basis": "name",
+  "name": "CHSPSC ACO 12, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3723": {
+  "basis": "name",
+  "name": "CHSPSC ACO 13, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3724": {
+  "basis": "name",
+  "name": "CHSPSC ACO 14, LLC",
+  "org": "CHSPSC (Community Health Systems)"
+ },
+ "A3739": {
+  "basis": "name",
+  "name": "Centrus Health of Kansas City LLC",
+  "org": "Centrus Health"
+ },
+ "A3764": {
+  "basis": "domain betterhealthgroup.com",
+  "name": "Select Physicians Associates, LLC",
+  "org": "Better Health Group"
+ },
+ "A3783": {
+  "basis": "name",
+  "name": "Privia Quality Network Gulf Coast II, LLC",
+  "org": "Privia Health"
+ },
+ "A3832": {
+  "basis": "domain vumc.org",
+  "name": "ACO of Central Alabama 1, LLC",
+  "org": "Vanderbilt (VUMC)"
+ },
+ "A3834": {
+  "basis": "domain caremax.com",
+  "name": "Pursuit National Care Network, LLC",
+  "org": "CareMax"
+ },
+ "A3835": {
+  "basis": "domain vumc.org",
+  "name": "Connected Care of East Tennessee, LLC",
+  "org": "Vanderbilt (VUMC)"
+ },
+ "A3840": {
+  "basis": "domain vumc.org",
+  "name": "Mid South ACO, LLC",
+  "org": "Vanderbilt (VUMC)"
+ },
+ "A3891": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 25, LLC",
+  "org": "Aledade"
+ },
+ "A3894": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 37, LLC",
+  "org": "Aledade"
+ },
+ "A3899": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 35, LLC",
+  "org": "Aledade"
+ },
+ "A3908": {
+  "basis": "domain trinity-health.org",
+  "name": "MHN ACO, LLC",
+  "org": "Trinity Health"
+ },
+ "A4542": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 45, LLC",
+  "org": "Aledade"
+ },
+ "A4546": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 38, LLC",
+  "org": "Aledade"
+ },
+ "A4548": {
+  "basis": "name",
+  "name": "Aledade Duwamish ACO, LLC",
+  "org": "Aledade"
+ },
+ "A4551": {
+  "basis": "domain solutionhealth.org",
+  "name": "SolutionHealth ACO LLC",
+  "org": "SolutionHealth"
+ },
+ "A4556": {
+  "basis": "name",
+  "name": "Emergent ACO, LLC",
+  "org": "Emergent"
+ },
+ "A4559": {
+  "basis": "domain bilh.org",
+  "name": "Beth Israel Deaconess Physician Organization, LLC",
+  "org": "Beth Israel Lahey Health"
+ },
+ "A4585": {
+  "basis": "domain uhsinc.com",
+  "name": "Texoma Clinical Partners ACO, LLC",
+  "org": "Universal Health Services"
+ },
+ "A4592": {
+  "basis": "domain vytalizehealth.com",
+  "name": "The Physicians Alliance LLC",
+  "org": "Vytalize Health"
+ },
+ "A4604": {
+  "basis": "name",
+  "name": "Caravan Health ACO 22 LLC",
+  "org": "Caravan Health (CVS Health)"
+ },
+ "A4638": {
+  "basis": "domain commonspirit.org",
+  "name": "KentuckyOne Health Partners, LLC",
+  "org": "CommonSpirit Health"
+ },
+ "A4652": {
+  "basis": "name",
+  "name": "AdvantagePoint Health Alliance - Great Lakes, LLC",
+  "org": "LifePoint Health"
+ },
+ "A4654": {
+  "basis": "name",
+  "name": "AdvantagePoint Health Alliance - Blue Ridge, LLC",
+  "org": "LifePoint Health"
+ },
+ "A4657": {
+  "basis": "name",
+  "name": "AdvantagePoint Health Alliance - Laurel Highlands, LLC",
+  "org": "LifePoint Health"
+ },
+ "A4671": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 48, LLC",
+  "org": "Aledade"
+ },
+ "A4692": {
+  "basis": "name",
+  "name": "Caravan Health ACO 41 LLC",
+  "org": "Caravan Health (CVS Health)"
+ },
+ "A4707": {
+  "basis": "domain innovista-health.com",
+  "name": "Essential Health Partners ACO, LLC",
+  "org": "Innovista Health"
+ },
+ "A4709": {
+  "basis": "domain pbaco.org",
+  "name": "CALIFORNIA CLINICAL PARTNERS ACO, LLC",
+  "org": "Palm Beach ACO (PBACO)"
+ },
+ "A4711": {
+  "basis": "domain prospectmedical.com",
+  "name": "Prospect Health Services PA, Inc.",
+  "org": "Prospect Medical"
+ },
+ "A4737": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 34, LLC",
+  "org": "Aledade"
+ },
+ "A4744": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 43, LLC",
+  "org": "Aledade"
+ },
+ "A4756": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 57, LLC",
+  "org": "Aledade"
+ },
+ "A4757": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 58, LLC",
+  "org": "Aledade"
+ },
+ "A4764": {
+  "basis": "domain phypartners.com",
+  "name": "Five Star ACO, LLC",
+  "org": "Physician Partners"
+ },
+ "A4768": {
+  "basis": "domain bannerhealth.com",
+  "name": "Banner Network Colorado, LLC",
+  "org": "Banner Health"
+ },
+ "A4775": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 60, LLC",
+  "org": "Aledade"
+ },
+ "A4776": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 59, LLC",
+  "org": "Aledade"
+ },
+ "A4777": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 61, LLC",
+  "org": "Aledade"
+ },
+ "A4799": {
+  "basis": "domain trinity-health.org",
+  "name": "Genesis Accountable Care Organization, LLC",
+  "org": "Trinity Health"
+ },
+ "A4824": {
+  "basis": "domain commonspirit.org",
+  "name": "Dignity Health Care Network LLC",
+  "org": "CommonSpirit Health"
+ },
+ "A4832": {
+  "basis": "domain ssmhealth.com",
+  "name": "SSM IL ACO, LLC",
+  "org": "SSM Health"
+ },
+ "A4856": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 80, LLC",
+  "org": "Aledade"
+ },
+ "A4873": {
+  "basis": "name",
+  "name": "Accountable Care Coalition of Northeast Partners, LLC",
+  "org": "Collaborative Health Systems (Centene)"
+ },
+ "A4885": {
+  "basis": "name",
+  "name": "WellMed Foundation Medicare ACO, LLC",
+  "org": "Optum Health"
+ },
+ "A4888": {
+  "basis": "name",
+  "name": "WellMed Network Medicare ACO, LLC",
+  "org": "Optum Health"
+ },
+ "A4889": {
+  "basis": "name",
+  "name": "WellMed Texas Medicare ACO, LLC",
+  "org": "Optum Health"
+ },
+ "A4894": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 79, LLC",
+  "org": "Aledade"
+ },
+ "A4895": {
+  "basis": "name",
+  "name": "WellMed MSSP ACO, LLC",
+  "org": "Optum Health"
+ },
+ "A4923": {
+  "basis": "domain rochesterregional.org",
+  "name": "Accountable Care Organization of the North Country, LLC",
+  "org": "Rochester Regional Health"
+ },
+ "A4931": {
+  "basis": "domain ecommunity.com",
+  "name": "IHCI ACO LLC",
+  "org": "Community Health Network"
+ },
+ "A4932": {
+  "basis": "domain ecommunity.com",
+  "name": "Deaconess Care Integration LLC",
+  "org": "Community Health Network"
+ },
+ "A4943": {
+  "basis": "name",
+  "name": "Privia Quality Network Tennessee, LLC",
+  "org": "Privia Health"
+ },
+ "A4945": {
+  "basis": "name",
+  "name": "Imperium Clinical Partners LLC",
+  "org": "Imperium Health"
+ },
+ "A4947": {
+  "basis": "name",
+  "name": "Privia Quality Network Central Florida, LLC",
+  "org": "Privia Health"
+ },
+ "A4950": {
+  "basis": "domain theintracare.com",
+  "name": "New Horizons ACO, LLC",
+  "org": "IntraCare"
+ },
+ "A4960": {
+  "basis": "domain optum.com",
+  "name": "Lifeprint Accountable Care Organization, LLC",
+  "org": "Optum Health"
+ },
+ "A4974": {
+  "basis": "name",
+  "name": "Caravan Health ACO 43 LLC",
+  "org": "Caravan Health (CVS Health)"
+ },
+ "A4977": {
+  "basis": "domain bellin.org",
+  "name": "Bellin Health Partners, Inc.",
+  "org": "Bellin Gundersen"
+ },
+ "A4983": {
+  "basis": "domain prospectmedical.com",
+  "name": "PROSPECT HEALTH SERVICES RI, INC",
+  "org": "Prospect Medical"
+ },
+ "A4986": {
+  "basis": "name",
+  "name": "Privia Quality Network Maryland LLC",
+  "org": "Privia Health"
+ },
+ "A4992": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 90, LLC",
+  "org": "Aledade"
+ },
+ "A4994": {
+  "basis": "domain aledade.com",
+  "name": "OH MSSP",
+  "org": "Aledade"
+ },
+ "A4996": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 94, LLC",
+  "org": "Aledade"
+ },
+ "A4998": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 98, LLC",
+  "org": "Aledade"
+ },
+ "A4999": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 99, LLC",
+  "org": "Aledade"
+ },
+ "A5002": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 102, LLC",
+  "org": "Aledade"
+ },
+ "A5003": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 103, LLC",
+  "org": "Aledade"
+ },
+ "A5012": {
+  "basis": "domain chesshealthsolutions.com",
+  "name": "CHESS Innovation, LLC",
+  "org": "CHESS Health Solutions"
+ },
+ "A5025": {
+  "basis": "name",
+  "name": "AdvantagePoint Health Alliance - Northwest, LLC",
+  "org": "LifePoint Health"
+ },
+ "A5028": {
+  "basis": "name",
+  "name": "AdvantagePoint Health Alliance - Bluegrass, LLC",
+  "org": "LifePoint Health"
+ },
+ "A5032": {
+  "basis": "domain fmolhs.org",
+  "name": "Health Leaders Medicare ACO Network",
+  "org": "FMOL Health"
+ },
+ "A5033": {
+  "basis": "domain hfhs.org",
+  "name": "Henry Ford Physicians Accountable Care Organization, LLC",
+  "org": "Henry Ford Health"
+ },
+ "A5037": {
+  "basis": "name",
+  "name": "AdvantagePoint Health Alliance - Hot Springs, LLC",
+  "org": "LifePoint Health"
+ },
+ "A5038": {
+  "basis": "name",
+  "name": "AdvantagePoint Health Alliance - Tennessee Valley, LLC",
+  "org": "LifePoint Health"
+ },
+ "A5039": {
+  "basis": "name",
+  "name": "AdvantagePoint Health Alliance - Western North Carolina, LLC",
+  "org": "LifePoint Health"
+ },
+ "A5045": {
+  "basis": "domain optum.optumcare.com",
+  "name": "HCP ACO California, LLC",
+  "org": "Optum Health"
+ },
+ "A5055": {
+  "basis": "domain innovista-health.com",
+  "name": "GENESIS MEDICAL ACCOUNTABLE CARE ORGANIZATION LLC",
+  "org": "Innovista Health"
+ },
+ "A5056": {
+  "basis": "domain tandigm.com",
+  "name": "Tandigm Value Partners, LLC",
+  "org": "Tandigm Health"
+ },
+ "A5058": {
+  "basis": "name",
+  "name": "OptumCare ACO West, LLC",
+  "org": "Optum Health"
+ },
+ "A5080": {
+  "basis": "domain caremax.com",
+  "name": "Pursuit Accountable Care Network, LLC",
+  "org": "CareMax"
+ },
+ "A5094": {
+  "basis": "domain bellin.org",
+  "name": "Gundersen Health Accountable Care Organization, LLC",
+  "org": "Bellin Gundersen"
+ },
+ "A5124": {
+  "basis": "domain ssmhealth.com",
+  "name": "SSM WI ACO LLC",
+  "org": "SSM Health"
+ },
+ "A5148": {
+  "basis": "domain fmolhs.org",
+  "name": "Health Leaders Network of Mississippi LLC",
+  "org": "FMOL Health"
+ },
+ "A5160": {
+  "basis": "name",
+  "name": "Caravan Health ACO 50 LLC",
+  "org": "Caravan Health (CVS Health)"
+ },
+ "A5166": {
+  "basis": "name",
+  "name": "Aledade Advantage ACO, Inc.",
+  "org": "Aledade"
+ },
+ "A5169": {
+  "basis": "name",
+  "name": "Privia Quality Network Colorado, LLC",
+  "org": "Privia Health"
+ },
+ "A5173": {
+  "basis": "domain phypartners.com",
+  "name": "Physician Partners ACO 1, LLC.",
+  "org": "Physician Partners"
+ },
+ "A5178": {
+  "basis": "domain bannerhealth.com",
+  "name": "Banner Network Southern Arizona, LLC",
+  "org": "Banner Health"
+ },
+ "A5189": {
+  "basis": "domain optimushp.com",
+  "name": "Premier Health ACO, LLC",
+  "org": "Optimus Healthcare Partners"
+ },
+ "A5193": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 91, LLC",
+  "org": "Aledade"
+ },
+ "A5203": {
+  "basis": "name",
+  "name": "Emergent ACO 23.1, LLC",
+  "org": "Emergent"
+ },
+ "A5206": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 93, LLC",
+  "org": "Aledade"
+ },
+ "A5214": {
+  "basis": "domain hcnetwork.org",
+  "name": "Health Choice Community Partners, LLC",
+  "org": "Health Choice Network"
+ },
+ "A5216": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 101, LLC",
+  "org": "Aledade"
+ },
+ "A5220": {
+  "basis": "domain soundphysicians.com",
+  "name": "Sound Physicians Long Term Care Management, LLC",
+  "org": "Sound Physicians"
+ },
+ "A5226": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 143, LLC",
+  "org": "Aledade"
+ },
+ "A5230": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 147, LLC",
+  "org": "Aledade"
+ },
+ "A5231": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 149, LLC",
+  "org": "Aledade"
+ },
+ "A5245": {
+  "basis": "domain tandigm.com",
+  "name": "Doylestown Value Partners, LLC",
+  "org": "Tandigm Health"
+ },
+ "A5253": {
+  "basis": "name",
+  "name": "Privia Quality Network Delaware, LLC",
+  "org": "Privia Health"
+ },
+ "A5255": {
+  "basis": "domain theintracare.com",
+  "name": "IntraCare Premier ACO, LLC",
+  "org": "IntraCare"
+ },
+ "A5258": {
+  "basis": "name",
+  "name": "MAIN STREET RURAL HEALTH ACO II LLC",
+  "org": "Main Street Health"
+ },
+ "A5260": {
+  "basis": "domain onbelayhealthsolutions.com",
+  "name": "OBHS ACO 2, LLC",
+  "org": "On Belay Health Solutions"
+ },
+ "A5293": {
+  "basis": "name",
+  "name": "Vytalize Health ACO-V",
+  "org": "Vytalize Health"
+ },
+ "A5300": {
+  "basis": "name",
+  "name": "Vytalize Health Enhanced ACO LLC",
+  "org": "Vytalize Health"
+ },
+ "A5304": {
+  "basis": "name",
+  "name": "Centrus Health LLC",
+  "org": "Centrus Health"
+ },
+ "A5305": {
+  "basis": "name",
+  "name": "Centrus Health of Kansas LLC",
+  "org": "Centrus Health"
+ },
+ "A5308": {
+  "basis": "domain betterhealthgroup.com",
+  "name": "Physician Partners ACO 2, LLC.",
+  "org": "Better Health Group"
+ },
+ "A5309": {
+  "basis": "name",
+  "name": "Centrus Health of Overland Park, LLC",
+  "org": "Centrus Health"
+ },
+ "A5318": {
+  "basis": "domain tandigm.com",
+  "name": "Penn Medicine Healthcare Partners, LLC",
+  "org": "Tandigm Health"
+ },
+ "A5321": {
+  "basis": "name",
+  "name": "PSW ACO 1, LLC",
+  "org": "PSW"
+ },
+ "A5323": {
+  "basis": "name",
+  "name": "PSW ACO 2, LLC",
+  "org": "PSW"
+ },
+ "A5329": {
+  "basis": "domain ascension.org",
+  "name": "Ascension Care Management Health Partners Wisconsin, LLC",
+  "org": "Ascension"
+ },
+ "A5334": {
+  "basis": "name",
+  "name": "Main Street Rural Health Hickory ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5335": {
+  "basis": "domain hcahealthcare.com",
+  "name": "Memorial Health Partners ACO LLC",
+  "org": "HCA Healthcare"
+ },
+ "A5337": {
+  "basis": "domain southeastpcp.com",
+  "name": "Southeast Quality Network, LLC",
+  "org": "Southeast Primary Care Partners"
+ },
+ "A5344": {
+  "basis": "domain c3aco.org",
+  "name": "C3 MSSP LLC",
+  "org": "C3"
+ },
+ "A5348": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 150, LLC",
+  "org": "Aledade"
+ },
+ "A5349": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 151, LLC",
+  "org": "Aledade"
+ },
+ "A5355": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 152, LLC",
+  "org": "Aledade"
+ },
+ "A5356": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 153, LLC",
+  "org": "Aledade"
+ },
+ "A5357": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 154, LLC",
+  "org": "Aledade"
+ },
+ "A5358": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 155, LLC",
+  "org": "Aledade"
+ },
+ "A5360": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 157, LLC",
+  "org": "Aledade"
+ },
+ "A5361": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 158, LLC",
+  "org": "Aledade"
+ },
+ "A5362": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 159, LLC",
+  "org": "Aledade"
+ },
+ "A5363": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 160, LLC",
+  "org": "Aledade"
+ },
+ "A5364": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 196, LLC",
+  "org": "Aledade"
+ },
+ "A5365": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 200, LLC",
+  "org": "Aledade"
+ },
+ "A5370": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 205, LLC",
+  "org": "Aledade"
+ },
+ "A5378": {
+  "basis": "name",
+  "name": "Emergent ACO 24.1, LLC",
+  "org": "Emergent"
+ },
+ "A5386": {
+  "basis": "domain agilonhealth.com",
+  "name": "agilon health Kentucky ACO, Inc.",
+  "org": "agilon health"
+ },
+ "A5387": {
+  "basis": "domain agilonhealth.com",
+  "name": "agilon health Michigan ACO, Inc.",
+  "org": "agilon health"
+ },
+ "A5388": {
+  "basis": "domain mhnchicago.org",
+  "name": "Medical Home Network Health Alliance II, LLC",
+  "org": "Medical Home Network"
+ },
+ "A5399": {
+  "basis": "name",
+  "name": "Main Street Rural Health Juniper ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5400": {
+  "basis": "name",
+  "name": "Main Street Rural Health Magnolia ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5401": {
+  "basis": "name",
+  "name": "Main Street Rural Health Maple ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5402": {
+  "basis": "name",
+  "name": "Main Street Rural Health Poplar ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5403": {
+  "basis": "name",
+  "name": "Main Street Rural Health Sycamore ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5404": {
+  "basis": "name",
+  "name": "Main Street Rural Health Willow ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5407": {
+  "basis": "domain cvshealth.com",
+  "name": "Dependable Care Partners, Select 2, LLC",
+  "org": "Caravan Health (CVS Health)"
+ },
+ "A5417": {
+  "basis": "domain hfhs.org",
+  "name": "St. John Providence ACO, LLC",
+  "org": "Henry Ford Health"
+ },
+ "A5421": {
+  "basis": "name",
+  "name": "Main Street Rural Health Dogwood ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5423": {
+  "basis": "domain adaugeohealthcare.com",
+  "name": "PraxisCare 2 INC",
+  "org": "Adaugeo Healthcare"
+ },
+ "A5424": {
+  "basis": "domain adaugeohealthcare.com",
+  "name": "PraxisCare 3 INC",
+  "org": "Adaugeo Healthcare"
+ },
+ "A5431": {
+  "basis": "name",
+  "name": "Accountable Care Coalition of Quality Health II, LLC",
+  "org": "Collaborative Health Systems (Centene)"
+ },
+ "A5438": {
+  "basis": "name",
+  "name": "Main Street Rural Health Hawthorn ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5439": {
+  "basis": "name",
+  "name": "Main Street Rural Health Cottonwood ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5444": {
+  "basis": "domain nm.org",
+  "name": "Northwestern Medicine Health Network ACO LLC",
+  "org": "Northwestern Medicine"
+ },
+ "A5453": {
+  "basis": "name",
+  "name": "Wellvana Essential Care LLC",
+  "org": "Wellvana"
+ },
+ "A5483": {
+  "basis": "name",
+  "name": "Collaborative ACO 30, LLC",
+  "org": "Caravan Health (CVS Health)"
+ },
+ "A5502": {
+  "basis": "name",
+  "name": "Main Street Rural Health Cedar ACO LLC",
+  "org": "Main Street Health"
+ },
+ "A5509": {
+  "basis": "domain southeastpcp.com",
+  "name": "Physicians First ACO LLC",
+  "org": "Southeast Primary Care Partners"
+ },
+ "A5516": {
+  "basis": "domain ecommunity.com",
+  "name": "IHCI ACO Midwest LLC",
+  "org": "Community Health Network"
+ },
+ "A5518": {
+  "basis": "domain mhnchicago.org",
+  "name": "Medical Home Network Health Alliance I, LLC",
+  "org": "Medical Home Network"
+ },
+ "A5522": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 201, LLC",
+  "org": "Aledade"
+ },
+ "A5523": {
+  "basis": "name",
+  "name": "Imperium Clinical Partners II, LLC",
+  "org": "Imperium Health"
+ },
+ "A5526": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 203, LLC",
+  "org": "Aledade"
+ },
+ "A5527": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 204, LLC",
+  "org": "Aledade"
+ },
+ "A5528": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 206, LLC",
+  "org": "Aledade"
+ },
+ "A5533": {
+  "basis": "name",
+  "name": "PRIVIA QUALITY NETWORK - I LLC",
+  "org": "Privia Health"
+ },
+ "A5538": {
+  "basis": "domain soundphysicians.com",
+  "name": "SLTCM HOLDINGS LLC",
+  "org": "Sound Physicians"
+ },
+ "A5542": {
+  "basis": "domain mhnchicago.org",
+  "name": "Medical Home Network Community Health ACO, LLC",
+  "org": "Medical Home Network"
+ },
+ "A5556": {
+  "basis": "name",
+  "name": "Aledade Accountable Care 238, LLC",
+  "org": "Aledade"
+ },
+ "A5557": {
+  "basis": "name",
+  "name": "Pearl Care 1, LLC",
+  "org": "Pearl Health"
+ },
+ "A5599": {
+  "basis": "name",
+  "name": "Pearl Care 6, LLC",
+  "org": "Pearl Health"
+ },
+ "A5600": {
+  "basis": "name",
+  "name": "Pearl Care 4, LLC",
+  "org": "Pearl Health"
+ },
+ "A5611": {
+  "basis": "domain ggclinic.com",
+  "name": "GGC ValueCare LLC",
+  "org": "Graves Gilbert Clinic"
+ },
+ "A5612": {
+  "basis": "domain pswipa.com",
+  "name": "NW Momentum Health Partners ACO, LLC",
+  "org": "PSW"
+ },
+ "A5615": {
+  "basis": "domain c3aco.org",
+  "name": "C3 MSSP Enhanced LLC",
+  "org": "C3"
+ },
+ "A5617": {
+  "basis": "domain essentiahealth.org",
+  "name": "Essentia Health ACO, Inc.",
+  "org": "Essentia Health"
+ },
+ "A5638": {
+  "basis": "domain bilh.org",
+  "name": "BILH Performance Network Medicare ACO-1 LLC",
+  "org": "Beth Israel Lahey Health"
+ },
+ "A5640": {
+  "basis": "domain solutionhealth.org",
+  "name": "Elliot Health System ACO LLC",
+  "org": "SolutionHealth"
+ },
+ "A5645": {
+  "basis": "domain cvshealth.com",
+  "name": "CoreHealth Alliance LLC",
+  "org": "Caravan Health (CVS Health)"
+ },
+ "A5646": {
+  "basis": "domain cvshealth.com",
+  "name": "ElevateCare Network LLC",
+  "org": "Caravan Health (CVS Health)"
+ },
+ "A5662": {
+  "basis": "domain ochsner.org",
+  "name": "Ochsner Senior Care Network, LLC",
+  "org": "Ochsner Health"
+ },
+ "A5666": {
+  "basis": "domain wellvana.com",
+  "name": "Dependable Care Partners, Select, LLC",
+  "org": "Wellvana"
+ },
+ "A5671": {
+  "basis": "name",
+  "name": "Vytalize Health KS 25 LLC",
+  "org": "Vytalize Health"
+ },
+ "A5674": {
+  "basis": "name",
+  "name": "Vytalize Health FL 25 LLC",
+  "org": "Vytalize Health"
+ },
+ "A5702": {
+  "basis": "domain onbelayhealthsolutions.com",
+  "name": "OBHS ACO 1 LLC",
+  "org": "On Belay Health Solutions"
+ }
+}
