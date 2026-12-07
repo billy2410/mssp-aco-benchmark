@@ -107,7 +107,6 @@ st.markdown("""
   .swipe{display:none;font-size:.76rem;color:#64748b;margin:0 0 4px}
   table.bm.my.org{min-width:980px} table.bm.my.org td:first-child{white-space:normal;min-width:200px}
   table.bm.my tr.tot td{border-bottom:2px solid rgba(128,128,128,.35)}
-  table.bm.my td.st{font-size:.8rem;color:#64748b;max-width:140px;white-space:normal}
   .my-key i{display:inline-block;vertical-align:middle;margin:0 5px 0 12px}
   @media (max-width:640px){table.bm td.pct,table.bm.compact td.pct{width:auto}
     .rate .k-track{display:none} table.bm th,table.bm td{padding:6px 6px} .swipe{display:block}}
@@ -1183,6 +1182,8 @@ def track_name(t: str) -> str:
     return t.replace("BASIC-", "Basic ") if t.startswith("BASIC-") else t
 
 
+MAX_STATES_SHOWN = 6
+
 ORG_MEMBER_COLS = [("savings_rate", "Savings Rate", "%"), ("shared_savings", "Shared Savings", "$"),
                    ("quality_score", "Quality Score", "%"),
                    ("expense_trend_by3_py", "Expense Trend", "pct_ratio"),
@@ -1193,11 +1194,11 @@ def org_member_table(op: dict) -> str:
     """One row per member ACO (largest first), each metric rated against its own peers."""
     states = engine.aco_states(op["performance_year"])
     all_states = sorted({s_ for mm in op["members"] for s_ in states.get(mm["aco_id"], [])})
-    head = ('<tr><th class="txt">ACO</th><th class="txt">States</th><th>Beneficiaries</th>'
+    head = ('<tr><th class="txt">ACO</th><th>Beneficiaries</th>'
             + "".join(f"<th>{l}</th>" for _k, l, _u in ORG_MEMBER_COLS)
             + '<th>Met quality standard</th></tr>')
-    total = ['<td><b>Organization (weighted)</b></td>',
-             f'<td class="st">{len(all_states)} state{"s" if len(all_states) != 1 else ""}</td>',
+    total = [f'<td><b>Organization (weighted)</b><div class="yr-tag">{len(all_states)} '
+             f'state{"s" if len(all_states) != 1 else ""}</div></td>',
              f'<td class="yr"><div class="yr-v">{op["n_beneficiaries"]:,.0f}</div></td>']
     for key, _l, unit in ORG_MEMBER_COLS:
         if key == "shared_savings":
@@ -1212,10 +1213,15 @@ def org_member_table(op: dict) -> str:
     rows = [f'<tr class="tot">{"".join(total)}</tr>']
     for mm in sorted(op["members"], key=lambda x: -(x["n"] or 0)):
         group = group_label(mm["cohort"], mm["metrics"]["savings_rate"].get("cohort_value") or "")
-        cells = [f'<td title="{html.escape(mm["track"] or "")} · {html.escape(mm["by3_vintage"] or "")}">'
-                 f'{html.escape(mm["aco_name"])}<div class="yr-tag">{mm["aco_id"]} · '
-                 f'{html.escape(mm["track"] or "")}</div></td>',
-                 f'<td class="st">{html.escape(", ".join(states.get(mm["aco_id"], [])) or "—")}</td>',
+        sts = states.get(mm["aco_id"], [])
+        # Long multi-state lists are cut to keep rows short; hover shows them all.
+        shown = ", ".join(sts[:MAX_STATES_SHOWN]) + (
+            f" +{len(sts) - MAX_STATES_SHOWN} more" if len(sts) > MAX_STATES_SHOWN else "")
+        tip = (f'{mm["aco_id"]} · {track_name(mm["track"] or "")} · '
+               f'{mm["by3_vintage"] or ""} · States: {", ".join(sts) or "not listed"}')
+        cells = [f'<td title="{html.escape(tip)}">{html.escape(mm["aco_name"])}'
+                 f'<div class="yr-tag">{mm["aco_id"]} · {html.escape(track_name(mm["track"] or ""))}'
+                 f'</div><div class="yr-tag">{html.escape(shown or "States not listed")}</div></td>',
                  f'<td class="yr"><div class="yr-v">{fmt(mm["n"], "lives")}</div></td>']
         for key, _l, unit in ORG_MEMBER_COLS:
             if key == "shared_savings":
