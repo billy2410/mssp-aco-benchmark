@@ -431,7 +431,11 @@ def shared_savings(aco_id: str, performance_year: int = LATEST_YEAR, cohort: str
         return total / n if total is not None and n else None
 
     mine = per_beneficiary(row)
-    return {"total": _num(row.get("EarnSaveLoss")), "per_beneficiary": mine,
+    total, py_years = _num(row.get("EarnSaveLoss")), _num(row.get("N_AB_Year_PY"))
+    # PMPY / PMPM use CMS person-years: beneficiaries counted only for months assigned.
+    pmpy = total / py_years if total is not None and py_years else None
+    return {"total": total, "per_beneficiary": mine, "person_years": py_years,
+            "pmpy": pmpy, "pmpm": pmpy / 12 if pmpy is not None else None,
             "cohort": {"name": cohort, "value": cvalue}, "same_vintage": vintage_only,
             **_rank_exact(mine, [per_beneficiary(p) for p in peers], True)}
 
@@ -755,8 +759,11 @@ def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
         members.append({
             "aco_id": aid, "aco_name": rep["aco"]["aco_name"], "cohort": pick,
             "n": _num(rep["aco"]["n_beneficiaries"]), "track": rep["aco"]["track"],
-            "by3_vintage": rep["aco"]["by3_vintage"], "met_qps": flags.get("Met_QPS"),
-            "pc_flex": rep["aco"]["pc_flex"],
+            "by3_vintage": rep["aco"]["by3_vintage"], "by3_year": rep["aco"]["by3_year"],
+            "met_qps": flags.get("Met_QPS"), "pc_flex": rep["aco"]["pc_flex"],
+            "final_adj_type": rep["aco"]["final_adj_type"],
+            "share_rate": rep["metrics"]["share_rate"]["value"],
+            "loss_rate": _num(get_aco(aid, performance_year).get("FinalLossRate")),
             "metrics": {k: {**m["comparisons"].get(pick, {}), "value": m["value"],
                             "unavailable": m["unavailable"]}
                         for k, m in rep["metrics"].items()},
@@ -774,19 +781,29 @@ def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
     metrics["n_beneficiaries"].update(value=total_n, performance_pct=None)
     totals = [_num(m["shared_savings"]["total"]) for m in members if m["shared_savings"]]
     sav_total = sum(t for t in totals if t is not None)
+    person_years = sum(m["shared_savings"].get("person_years") or 0
+                       for m in members if m["shared_savings"])
+    pmpy = sav_total / person_years if person_years else None
     sav = {"total": sav_total, "per_beneficiary": sav_total / total_n if total_n else None,
+           "person_years": person_years, "pmpy": pmpy,
+           "pmpm": pmpy / 12 if pmpy is not None else None,
            "performance_pct": _wavg([(m["shared_savings"].get("performance_pct"), m["n"])
                                      for m in members if m["shared_savings"]]),
            "earned": sum(1 for t in totals if t and t > 0),
            "earned_total": sum(t for t in totals if t and t > 0),
            "owed_total": -sum(t for t in totals if t and t < 0),
            "owed": sum(1 for t in totals if t and t < 0)}
+    adj_types: dict[str, int] = {}
+    for m in members:
+        t = m["final_adj_type"] or "Not published"
+        adj_types[t] = adj_types.get(t, 0) + 1
     tracks: dict[str, int] = {}
     for m in members:
         tracks[m["track"] or "Unknown"] = tracks.get(m["track"] or "Unknown", 0) + 1
     return {"performance_year": performance_year, "members": members, "n_acos": len(members),
             "n_beneficiaries": total_n, "metrics": metrics, "shared_savings": sav,
             "tracks": dict(sorted(tracks.items(), key=lambda kv: -kv[1])),
+            "adj_types": dict(sorted(adj_types.items(), key=lambda kv: -kv[1])),
             "met_qps": sum(1 for m in members if m["met_qps"] == "Yes")}
 
 

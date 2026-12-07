@@ -105,7 +105,7 @@ st.markdown("""
     letter-spacing:.05em;color:#64748b;padding-top:14px}
   .my-key{font-size:.8rem;color:#64748b;margin:4px 0 6px}
   .swipe{display:none;font-size:.76rem;color:#64748b;margin:0 0 4px}
-  table.bm.my.org{min-width:980px} table.bm.my.org td:first-child{white-space:normal;min-width:200px}
+  table.bm.my.org{min-width:1280px;max-width:none} table.bm.my.org td:first-child{white-space:normal;min-width:200px}
   table.bm.my tr.tot td{border-bottom:2px solid rgba(128,128,128,.35)}
   .my-key i{display:inline-block;vertical-align:middle;margin:0 5px 0 12px}
   @media (max-width:640px){table.bm td.pct,table.bm.compact td.pct{width:auto}
@@ -744,10 +744,10 @@ def headline_boxes(rep: dict, pick: str, savings: dict | None) -> str:
                    f'{"" if total > 0 else " owed"} vs {group}{vint} · '
                    f'{savings["cohort_n"]} ACOs')
             flex = rep["aco"].get("pc_flex") or {}
-            tip = []
+            tip = pm_lines(savings)
             if flex.get("adjustment"):
                 sub += f' · plus {fmt_money_short(flex["adjustment"])} PC Flex adjustment'
-                tip = [f'PC Flex settlement adjustment: {fmt(flex["adjustment"], "$")}; '
+                tip += [f'PC Flex settlement adjustment: {fmt(flex["adjustment"], "$")}; '
                        f'final amount {fmt(flex["total_after"], "$")}. Ranked before the '
                        f'adjustment, like every other ACO.']
             boxes.append(kpi_box(label, fmt_money_short(total), savings, "$", group, sub, tip))
@@ -844,8 +844,18 @@ def my_change_cell(key: str, unit, prev: dict | None, last: dict | None,
             f'<div class="chg-raw">{raw}</div></td>')
 
 
+def pm_lines(s: dict | None) -> list[str]:
+    """Hover lines giving shared savings per member per year and per month."""
+    if not s or s.get("pmpy") is None:
+        return []
+    return [f"PMPY: {fmt(s['pmpy'], '$')} · PMPM: {'-' if s['pmpm'] < 0 else ''}"
+            f"${abs(s['pmpm']):,.2f}",
+            f"Per CMS person-year ({s['person_years']:,.0f}): beneficiaries counted only for "
+            f"the months they were assigned"]
+
+
 def my_year_cell(r: dict | None, unit, group: str, value_text: str | None = None,
-                 tag: str = "") -> str:
+                 tag: str = "", extra: list[str] = ()) -> str:
     """Value on top, the colored rating pill beneath; hover shows the year's group stats."""
     value = value_text if value_text is not None else fmt(r.get("value") if r else None, unit)
     tag_html = f'<div class="yr-tag">{html.escape(tag)}</div>' if tag else ""
@@ -855,7 +865,8 @@ def my_year_cell(r: dict | None, unit, group: str, value_text: str | None = None
         return (f'<td class="yr" title="{html.escape(why)}"><div class="yr-v">{value}</div>'
                 f'{pill}{tag_html}</td>')
     _track, word = rating(r["performance_pct"], r["cohort_n"] < engine.MIN_REGIONAL_N)
-    return (f'<td class="yr" title="{rank_tip(r, unit, group)}"><div class="yr-v">{value}</div>'
+    tip = "&#10;".join([rank_tip(r, unit, group)] + [html.escape(t) for t in extra])
+    return (f'<td class="yr" title="{tip}"><div class="yr-v">{value}</div>'
             f'{word}{tag_html}</td>')
 
 
@@ -903,9 +914,11 @@ def multi_year_table(years: list[dict], pick: str) -> str:
                     tag = f"🔄 New BY3 ({y['by3_year']})"
                 prev_by3 = y["by3_year"]
             value_text = None
+            extra = []
             if key == "shared_savings" and r:
                 value_text = fmt_money_short(r["total"])
-            cells.append(my_year_cell(r, unit, g, value_text, tag))
+                extra = pm_lines(r)
+            cells.append(my_year_cell(r, unit, g, value_text, tag, extra))
         change = ""
         if two:
             if key == "met_qps":
@@ -1103,9 +1116,10 @@ def org_headline_boxes(op: dict) -> str:
                      m["savings_rate"]["performance_pct"], f"Weighted · {n} ACOs", ORG_WEIGHT_NOTE),
              org_box("Shared Savings / Losses", fmt_money_short(sav["total"]), sav["performance_pct"],
                      f'{fmt(sav["per_beneficiary"], "$")} per beneficiary · {sav["earned"]} of {n} '
-                     f'earned', "Member ACOs' earned shared savings minus any shared losses "
-                     "they owe (CMS payments, not gross savings). Rated on each member's "
-                     "savings per beneficiary. " + ORG_WEIGHT_NOTE)]
+                     f'earned', "\n".join(pm_lines(sav) + [
+                         "Member ACOs' earned shared savings minus any shared losses they owe "
+                         "(CMS payments, not gross savings). Rated on each member's savings per "
+                         "beneficiary. " + ORG_WEIGHT_NOTE]))]
     for key, label in (("quality_score", "Quality Score"),
                        ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)"),
                        ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)"),
@@ -1184,6 +1198,10 @@ def track_name(t: str) -> str:
 
 MAX_STATES_SHOWN = 6
 
+ADJ_SHORT = {"Regional Adjustment": "Regional", "Prior Savings Adjustment": "Prior savings",
+             "Population Adjustment": "Population", "No Adjustment": "None applied",
+             "Not published": "Type not published"}
+
 ORG_MEMBER_COLS = [("savings_rate", "Savings Rate", "%"), ("shared_savings", "Shared Savings", "$"),
                    ("quality_score", "Quality Score", "%"),
                    ("expense_trend_by3_py", "Expense Trend", "pct_ratio"),
@@ -1192,49 +1210,194 @@ ORG_MEMBER_COLS = [("savings_rate", "Savings Rate", "%"), ("shared_savings", "Sh
 
 def org_member_table(op: dict) -> str:
     """One row per member ACO (largest first), each metric rated against its own peers."""
-    states = engine.aco_states(op["performance_year"])
+    py = op["performance_year"]
+    states = engine.aco_states(py)
     all_states = sorted({s_ for mm in op["members"] for s_ in states.get(mm["aco_id"], [])})
-    head = ('<tr><th class="txt">ACO</th><th>Beneficiaries</th>'
-            + "".join(f"<th>{l}</th>" for _k, l, _u in ORG_MEMBER_COLS)
-            + '<th>Met quality standard</th></tr>')
+    cols = (["Beneficiaries", "Track", "BY3", "Savings Rate", "Shared Savings",
+             "Benchmark Adjustment"] + [l for k, l, _u in ORG_MEMBER_COLS
+                                        if k not in ("savings_rate", "shared_savings")]
+            + ["Met quality standard"])
+    head = '<tr><th class="txt">ACO</th>' + "".join(f"<th>{c}</th>" for c in cols) + "</tr>"
+
+    def cell(text: str, tag: str = "", title: str = "") -> str:
+        tag_html = f'<div class="yr-tag">{html.escape(tag)}</div>' if tag else ""
+        return (f'<td class="yr" title="{html.escape(title)}"><div class="yr-v">{text}</div>'
+                f'{tag_html}</td>')
+
+    def org_cell(r: dict | None, text: str, tag: str = "", extra: list[str] = ()) -> str:
+        word = rating(r["performance_pct"])[1] if r and r.get("performance_pct") is not None else ""
+        tip = "\n".join([ORG_WEIGHT_NOTE, *extra])
+        tag_html = f'<div class="yr-tag">{html.escape(tag)}</div>' if tag else ""
+        return (f'<td class="yr" title="{html.escape(tip)}"><div class="yr-v">{text}</div>'
+                f'{word}{tag_html}</td>')
+
+    m, sav = op["metrics"], op["shared_savings"]
+    adj_key = adjustment_key({"metrics": m})
+    vintages: dict[int, int] = {}
+    for mm in op["members"]:
+        if mm["by3_year"]:
+            vintages[int(mm["by3_year"])] = vintages.get(int(mm["by3_year"]), 0) + 1
+    tracks_tip = " · ".join(f"{track_name(t)}: {n}" for t, n in op["tracks"].items())
+    by3_tip = " · ".join(f"BY3 {y}: {n}" for y, n in sorted(vintages.items()))
+    adj_mix = " · ".join(f"{ADJ_SHORT.get(t, t)} {n}" for t, n in op["adj_types"].items())
     total = [f'<td><b>Organization (weighted)</b><div class="yr-tag">{len(all_states)} '
              f'state{"s" if len(all_states) != 1 else ""}</div></td>',
-             f'<td class="yr"><div class="yr-v">{op["n_beneficiaries"]:,.0f}</div></td>']
+             cell(f'{op["n_beneficiaries"]:,.0f}'),
+             cell(f'{len(op["tracks"])} track{"s" if len(op["tracks"]) != 1 else ""}', "", tracks_tip),
+             cell(f'{len(vintages)} BY3 year{"s" if len(vintages) != 1 else ""}', "", by3_tip),
+             org_cell(m["savings_rate"], fmt(m["savings_rate"]["value"], "%")),
+             org_cell(sav, fmt_money_short(sav["total"]), "", pm_lines(sav)),
+             org_cell(m[adj_key], fmt(m[adj_key]["value"], "$"), adj_mix)]
     for key, _l, unit in ORG_MEMBER_COLS:
-        if key == "shared_savings":
-            s = op["shared_savings"]
-            r, text = {"performance_pct": s["performance_pct"]}, fmt_money_short(s["total"])
-        else:
-            r, text = op["metrics"][key], fmt(op["metrics"][key]["value"], unit)
-        word = rating(r["performance_pct"])[1] if r.get("performance_pct") is not None else ""
-        total.append(f'<td class="yr" title="{html.escape(ORG_WEIGHT_NOTE)}">'
-                     f'<div class="yr-v">{text}</div>{word}</td>')
-    total.append(f'<td class="yr"><div class="yr-v">{op["met_qps"]} of {op["n_acos"]}</div></td>')
+        if key not in ("savings_rate", "shared_savings"):
+            total.append(org_cell(m[key], fmt(m[key]["value"], unit)))
+    total.append(cell(f'{op["met_qps"]} of {op["n_acos"]}'))
     rows = [f'<tr class="tot">{"".join(total)}</tr>']
+
     for mm in sorted(op["members"], key=lambda x: -(x["n"] or 0)):
         group = group_label(mm["cohort"], mm["metrics"]["savings_rate"].get("cohort_value") or "")
         sts = states.get(mm["aco_id"], [])
         # Long multi-state lists are cut to keep rows short; hover shows them all.
         shown = ", ".join(sts[:MAX_STATES_SHOWN]) + (
             f" +{len(sts) - MAX_STATES_SHOWN} more" if len(sts) > MAX_STATES_SHOWN else "")
-        tip = (f'{mm["aco_id"]} · {track_name(mm["track"] or "")} · '
-               f'{mm["by3_vintage"] or ""} · States: {", ".join(sts) or "not listed"}')
-        cells = [f'<td title="{html.escape(tip)}">{html.escape(mm["aco_name"])}'
-                 f'<div class="yr-tag">{mm["aco_id"]} · {html.escape(track_name(mm["track"] or ""))}'
-                 f'</div><div class="yr-tag">{html.escape(shown or "States not listed")}</div></td>',
-                 f'<td class="yr"><div class="yr-v">{fmt(mm["n"], "lives")}</div></td>']
+        s = mm["shared_savings"]
+        owed = bool(s and s["total"] is not None and s["total"] < 0)
+        rate = mm["loss_rate"] if owed else mm["share_rate"]
+        rate_tag = (f'{"Loss" if owed else "Share"} rate {rate:.0f}%' if rate is not None
+                    else "Rate not published")
+        by3 = mm["by3_year"]
+        adj_m = mm["metrics"][adj_key]
+        adj_type = (mm["final_adj_type"] if adj_key == "final_adj"
+                    else "Regional (applied type not published)")
+        cells = [f'<td title="{html.escape(", ".join(sts) or "States not listed")}">'
+                 f'{html.escape(mm["aco_name"])}<div class="yr-tag">{mm["aco_id"]}</div>'
+                 f'<div class="yr-tag">{html.escape(shown or "States not listed")}</div></td>',
+                 cell(fmt(mm["n"], "lives")),
+                 cell(html.escape(track_name(mm["track"] or "—")), rate_tag,
+                      "Final sharing rate CMS applied (after quality)" if not owed
+                      else "Final loss sharing rate CMS applied"),
+                 cell(str(int(by3)) if by3 else "—",
+                      f'{py - int(by3)} yr before PY' if by3 else ""),
+                 my_year_cell(mm["metrics"]["savings_rate"], "%", group),
+                 my_year_cell({**s, "value": s["total"]} if s else None, "$", group,
+                              fmt_money_short(s["total"]) if s else None,
+                              extra=pm_lines(s) if s else []),
+                 my_year_cell(adj_m, "$", group, tag=ADJ_SHORT.get(adj_type, adj_type))]
         for key, _l, unit in ORG_MEMBER_COLS:
-            if key == "shared_savings":
-                s = mm["shared_savings"]
-                cells.append(my_year_cell({**s, "value": s["total"]} if s else None, "$", group,
-                                          fmt_money_short(s["total"]) if s else None))
-            else:
+            if key not in ("savings_rate", "shared_savings"):
                 cells.append(my_year_cell(mm["metrics"][key], unit, group))
         cells.append(f'<td class="yr">{yes_no(mm["met_qps"])}</td>')
         rows.append(f'<tr>{"".join(cells)}</tr>')
     return (f'<div class="swipe">Swipe the table sideways to see every column →</div>'
             f'<div class="mywrap"><table class="bm my org"><thead>{head}</thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>').replace("$", "&#36;")
+
+
+# Levers behind savings, as (metric key, plain name) for the drivers section.
+ORG_LEVERS = [("final_adj", "benchmark adjustment"), ("per_capita_exp", "per-capita cost"),
+              ("expense_trend_by3_py", "expense growth since BY3"),
+              ("risk_ratio_by3_py", "risk score growth"), ("quality_score", "quality score"),
+              ("admits_per_1000", "inpatient admissions"), ("ed_visits_per_1000", "ED visits"),
+              ("snf_admits_per_1000", "SNF admissions"), ("snf_los", "SNF length of stay"),
+              ("readmits_proxy", "readmissions")]
+
+
+def org_drivers(op: dict) -> str:
+    """Rule-based read of what drives the organization's result: where the dollars come from,
+    which levers sit above or below peers, how CMS set the benchmarks, and who lags."""
+    m, sav, n = op["metrics"], op["shared_savings"], op["n_acos"]
+    bullets = []
+    earners = sorted((mm for mm in op["members"] if (mm["shared_savings"] or {}).get("total")),
+                     key=lambda mm: -mm["shared_savings"]["total"])
+    pos = [mm for mm in earners if mm["shared_savings"]["total"] > 0]
+    if len(pos) >= 2 and sav["earned_total"]:
+        top = pos[:3]
+        share = sum(mm["shared_savings"]["total"] for mm in top) / sav["earned_total"]
+        names = ", ".join(f'{html.escape(mm["aco_name"])} ({fmt_money_short(mm["shared_savings"]["total"])})'
+                          for mm in top)
+        size = sum(mm["n"] or 0 for mm in top) / op["n_beneficiaries"] if op["n_beneficiaries"] else 0
+        bullets.append(f"<b>Where the dollars come from:</b> the top {len(top)} members, {names}, "
+                       f"earned {share:.0%} of the shared savings with {size:.0%} of the "
+                       f"beneficiaries.")
+    levers = [(m[k]["performance_pct"], name, k) for k, name in ORG_LEVERS
+              if m.get(k, {}).get("performance_pct") is not None]
+    strong = sorted((x for x in levers if round(x[0]) >= 60), reverse=True)[:3]
+    weak = sorted(x for x in levers if round(x[0]) < 40)[:3]
+    lev = lambda xs: ", ".join(f"{name} (p{p:.0f})" for p, name, _k in xs)
+    if strong or weak:
+        parts = []
+        if strong:
+            parts.append(f"ahead of peers on {lev(strong)}")
+        if weak:
+            parts.append(f"behind on {lev(weak)}")
+        bullets.append("<b>Levers vs peers:</b> weighted across members, it is "
+                       + "; ".join(parts) + ".")
+    adj = op["adj_types"]
+    if adj and "Not published" not in adj:
+        phrase = {"Regional Adjustment": "the regional adjustment",
+                  "Prior Savings Adjustment": "the prior savings adjustment",
+                  "Population Adjustment": "the population adjustment"}
+        applied = [(phrase[t], c) for t, c in adj.items() if t in phrase]
+        mix = ", ".join(f"{p} to {c} member{'s' if c != 1 else ''}" for p, c in applied)
+        none_n = adj.get("No Adjustment", 0)
+        if none_n:
+            mix += f"{', and ' if mix else ''}none to {none_n}"
+        val = m["final_adj"]["value"]
+        bullets.append(f"<b>Benchmark:</b> CMS applied {mix}; "
+                       f"the weighted adjustment is {fmt(val, '$')} per beneficiary"
+                       + (f" (p{m['final_adj']['performance_pct']:.0f})."
+                          if m["final_adj"]["performance_pct"] is not None else "."))
+    lag = sorted((mm for mm in op["members"]
+                  if (mm["metrics"]["savings_rate"].get("performance_pct") or 100) < 25),
+                 key=lambda mm: mm["metrics"]["savings_rate"]["performance_pct"])
+    if lag:
+        def why(mm):
+            cands = [(mm["metrics"][k].get("performance_pct"), name) for k, name in ORG_LEVERS[:4]]
+            cands = [c for c in cands if c[0] is not None]
+            return f"; weakest lever {min(cands)[1]} p{min(cands)[0]:.0f}" if cands else ""
+        names = "; ".join(f'{html.escape(mm["aco_name"])} (savings rate p'
+                          f'{mm["metrics"]["savings_rate"]["performance_pct"]:.0f}{why(mm)})'
+                          for mm in lag[:3])
+        bullets.append(f"<b>Lagging members:</b> {len(lag)} of {n} sit in the bottom quartile of "
+                       f"their peers on savings rate: {names}"
+                       + (f", and {len(lag) - 3} more." if len(lag) > 3 else "."))
+    q = m["quality_score"]["performance_pct"]
+    if q is not None and round(q) < 40:
+        low = sum(1 for mm in op["members"]
+                  if (mm["metrics"]["quality_score"].get("performance_pct") or 100) < 25)
+        bullets.append(f"<b>Quality:</b> the weighted quality score is {perf_word(q).lower()} "
+                       f"(p{q:.0f}); {low} of {n} members are in their peers' bottom quartile, "
+                       f"though {op['met_qps']} of {n} met CMS's standard.")
+    if not bullets:
+        return ""
+    items = "".join(f"<li>{b}</li>" for b in bullets)
+    return (f'<div class="takeaway t-neut"><b>What\'s driving it</b><ul style="margin:6px 0 0 '
+            f'18px;padding:0">{items}</ul></div>').replace("$", "&#36;")
+
+
+def org_payload(org: str, op: dict) -> str:
+    """Compact JSON for the organization commentary prompt."""
+    pick = lambda r: {"value": r.get("value"), "weighted_pct": r.get("performance_pct")}
+    return json.dumps({
+        "organization": org, "performance_year": op["performance_year"],
+        "n_acos": op["n_acos"], "beneficiaries": op["n_beneficiaries"],
+        "tracks": op["tracks"], "benchmark_adjustment_types": op["adj_types"],
+        "met_quality_standard": op["met_qps"],
+        "shared_savings": {k: op["shared_savings"].get(k) for k in
+                           ("total", "earned_total", "owed_total", "earned", "owed", "pmpy",
+                            "pmpm", "performance_pct")},
+        "weighted_metrics": {k: pick(v) for k, v in op["metrics"].items()},
+        "members": [{
+            "aco_id": mm["aco_id"], "name": mm["aco_name"], "beneficiaries": mm["n"],
+            "track": mm["track"], "by3_year": mm["by3_year"], "share_rate": mm["share_rate"],
+            "loss_rate": mm["loss_rate"], "benchmark_adjustment_type": mm["final_adj_type"],
+            "met_quality_standard": mm["met_qps"],
+            "shared_savings": (mm["shared_savings"] or {}).get("total"),
+            "metrics": {k: {"value": mm["metrics"][k].get("value"),
+                            "pct": mm["metrics"][k].get("performance_pct")}
+                        for k in ["savings_rate", *[k for k, _n in ORG_LEVERS]]},
+        } for mm in sorted(op["members"], key=lambda x: -(x["n"] or 0))],
+    }, default=str)
 
 
 def org_options(py: int) -> tuple[dict, list[str], dict[str, float]]:
@@ -1768,6 +1931,7 @@ with tabs[4]:
             st.caption(" ".join(notes))
         st.markdown(org_headline_boxes(op), unsafe_allow_html=True)
         st.markdown(org_takeaway(org, op, py), unsafe_allow_html=True)
+        st.markdown(org_drivers(op), unsafe_allow_html=True)
 
         st.markdown("#### Member ACOs")
         st.markdown(org_member_table(op), unsafe_allow_html=True)
@@ -1782,6 +1946,23 @@ with tabs[4]:
                    "Grouping uses ACO names and the contact domain CMS lists for each ACO; "
                    "corrections go in data/parent_org_overrides.csv. The Methodology tab lists "
                    "every organization's ACOs.")
+
+        st.markdown("#### Organization commentary")
+        oq = st.text_input("Optional — focus the commentary on a question", key="org_q",
+                           placeholder="e.g. Why do some members lag, and what would close the gap?")
+        if st.button("Generate commentary", type="primary", key="org_go"):
+            if not os.environ.get("ANTHROPIC_API_KEY"):
+                st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
+            else:
+                prompt = load_prompt("parent_org.md").format(
+                    org_name=org, cohort_label=COHORT_LABELS.get(focus, focus),
+                    payload=org_payload(org, op)[:90000],
+                    user_question=(f"The reader specifically asks: {oq}" if oq else ""))
+                with st.spinner("Generating…"):
+                    try:
+                        st.markdown(no_math(claude(prompt, max_tokens=1500)))
+                    except Exception as e:
+                        st.error(f"Commentary failed: {e}")
 
 # ================================================================ TAB 6 (methodology)
 with tabs[5]:

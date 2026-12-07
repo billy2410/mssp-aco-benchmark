@@ -950,6 +950,12 @@ def main():
             if col in df.columns and df[col].dtype == "object":
                 df[col] = df[col].astype(str).str.strip()
 
+    # Plain numeric fields the index carries outside the metric registries ("40.00%" in PY2023).
+    for df in frames.values():
+        for col in ("N_AB_Year_PY", "FinalLossRate", "EarnSaveLoss"):
+            if col in df.columns:
+                df[col] = df[col].apply(_to_num)
+
     # Put proportion-scaled fields on the same 0-100 scale as their siblings.
     # Done after coercion and before any percentile is computed, so cohort
     # tables and rendered values can never disagree.
@@ -1038,7 +1044,9 @@ def main():
                  "final_adj_type", "by3_year", "by3_vintage",
                  # ACO PC Flex Model (PY2025+): participation, the final settlement
                  # adjustment, and earned savings / owed losses after that adjustment.
-                 "PC_FLEX_ACO", "FINAL_STLMNT_ADJ", "EarnSaveLoss_FLEX"]
+                 "PC_FLEX_ACO", "FINAL_STLMNT_ADJ", "EarnSaveLoss_FLEX",
+                 # Person-years (for PMPY / PMPM) and the loss sharing rate.
+                 "N_AB_Year_PY", "FinalLossRate"]
     base_cols += [c for c, *_ in QUALITY_FLAGS]
     needed = (base_cols
               + [src for _k, _l, src, _u, _h, _d in METRICS]
