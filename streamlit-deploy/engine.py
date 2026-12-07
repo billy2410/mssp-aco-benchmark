@@ -636,6 +636,60 @@ def quality_flags(row: dict) -> list[dict]:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Multi-year view
+# ---------------------------------------------------------------------------
+# CAHPS summary measures averaged into one patient-experience score. CAHPS-7 (health
+# status) is left out in every year: CMS didn't score it for PY2025 (no benchmark).
+CAHPS_SCORED = [k for k in QUALITY_DEFS
+                if k.startswith("q_cahps_") and k != "q_cahps_health_status"]
+
+# Metrics in the multi-year table, comparable across years (quality measure rates aren't:
+# most ACOs changed reporting method when CMS retired the Web Interface for PY2025).
+MULTI_YEAR_KEYS = ["savings_rate", "final_adj", "reg_adj", "per_capita_exp", "n_beneficiaries",
+                   "risk_ratio_by3_py", "expense_trend_by3_py", "quality_score",
+                   "readmits_proxy"]
+
+
+def cahps_average(row: dict) -> float | None:
+    vals = [v for v in (_num(row.get(k)) for k in CAHPS_SCORED) if v is not None]
+    return sum(vals) / len(vals) if vals else None
+
+
+def multi_year_profile(aco_id: str, cohort: str = "track",
+                       vintage_only: bool = False) -> list[dict]:
+    """Every performance year the ACO appears in, oldest first, each ranked against the
+    ACO's own group in that year (its track that year, its service area that year, ...)."""
+    years = []
+    for y in sorted(YEARS):
+        rep = benchmark_aco(aco_id, performance_year=y, vintage_only=vintage_only)
+        if not rep:
+            continue
+        pick = cohort if cohort in rep["metrics"]["savings_rate"]["comparisons"] else "all"
+        row = get_aco(aco_id, y)
+        rows = aco_index().get(f"PY{y}", [])
+        _c, cvalue, peers = _group_peers(row, aco_id, pick, rows, y)
+        if vintage_only:
+            peers = _same_vintage(peers, row)
+        metrics = {k: {**rep["metrics"][k]["comparisons"].get(pick, {}),
+                       "value": rep["metrics"][k]["value"],
+                       "unavailable": rep["metrics"][k]["unavailable"]}
+                   for k in MULTI_YEAR_KEYS}
+        cahps = _rank_exact(cahps_average(row), [cahps_average(p) for p in peers], True)
+        metrics["cahps_avg"] = {**cahps, "same_vintage": vintage_only}
+        flags = {f["key"]: f["state"] for f in rep["aco"]["quality_flags"]}
+        years.append({
+            "year": y, "cohort": pick, "group": cvalue,
+            "track": rep["aco"]["track"], "by3_year": rep["aco"]["by3_year"],
+            "final_adj_type": rep["aco"]["final_adj_type"],
+            "met_qps": flags.get("Met_QPS"), "met_alt_qps": flags.get("Met_AltQPS"),
+            "shared_savings": shared_savings(aco_id, y, pick, vintage_only),
+            "pc_flex": rep["aco"]["pc_flex"],
+            "metrics": metrics,
+        })
+    return years
+
+
 def focus_report(report: dict, focus: str | None) -> dict:
     """Narrow a report's comparisons to one cohort so the narrative can hone in."""
     if not focus or focus == "all_cohorts":

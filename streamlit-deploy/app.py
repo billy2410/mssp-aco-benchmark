@@ -93,8 +93,21 @@ st.markdown("""
   table.bm.compact .rate .k-track{flex-basis:80px}
   .k-dot.t-good,.k-word.t-good{background:#15803d} .k-dot.t-mid,.k-word.t-mid{background:#d97706}
   .k-dot.t-bad,.k-word.t-bad{background:#dc2626} .k-dot.t-neut,.k-word.t-neut{background:#64748b}
+  .mywrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.bm.my{max-width:1100px;min-width:640px}
+  table.bm.my td.yr{text-align:right;cursor:help;white-space:nowrap}
+  table.bm.my .yr-v{font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:3px}
+  table.bm.my .yr-tag{font-size:.7rem;color:#64748b;margin-top:3px}
+  table.bm.my td.chg{text-align:right;white-space:nowrap}
+  table.bm.my .chg-raw{font-size:.75rem;color:#64748b;margin-top:3px}
+  table.bm.my .chg-n{font-size:.78rem;color:#64748b}
+  table.bm.my tr.sec td{font-size:.74rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.05em;color:#64748b;padding-top:14px}
+  .my-key{font-size:.8rem;color:#64748b;margin:4px 0 6px}
+  .swipe{display:none;font-size:.76rem;color:#64748b;margin:0 0 4px}
+  .my-key i{display:inline-block;vertical-align:middle;margin:0 5px 0 12px}
   @media (max-width:640px){table.bm td.pct,table.bm.compact td.pct{width:auto}
-    .rate .k-track{display:none} table.bm th,table.bm td{padding:6px 6px}}
+    .rate .k-track{display:none} table.bm th,table.bm td{padding:6px 6px} .swipe{display:block}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -790,6 +803,305 @@ def headline_boxes(rep: dict, pick: str, savings: dict | None) -> str:
     return f'<div class="kpis">{"".join(boxes)}</div>'.replace("$", "&#36;")
 
 
+# ---------------------------------------------------------------- multi-year view
+# (key, label, unit, higher_is_better, section) for the multi-year key metrics table.
+MY_ROWS = [
+    ("savings_rate", "Savings Rate", "%", True, "Financial"),
+    ("shared_savings", "Shared Savings / Losses", "$", True, "Financial"),
+    ("final_adj", "Benchmark Adjustment / Beneficiary", "$", True, "Financial"),
+    ("reg_adj", "Regional Adjustment / Beneficiary", "$", True, "Financial"),
+    ("per_capita_exp", "Per-Capita Expenditure", "$", False, "Financial"),
+    ("n_beneficiaries", "Assigned Beneficiaries", "lives", True, "Financial"),
+    ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)", "pct_ratio", True, "BY3"),
+    ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)", "pct_ratio", False, "BY3"),
+    ("quality_score", "Quality Score", "%", True, "Quality"),
+    ("met_qps", "Met Quality Performance Standard", None, None, "Quality"),
+    ("readmits_proxy", "Readmissions (Measure 479)", "%", False, "Quality"),
+    ("cahps_avg", "Patient Experience (CAHPS average)", "measure", True, "Quality"),
+]
+MY_DESC = {
+    "shared_savings": "Earned shared savings (losses negative). Ranked per beneficiary so ACO "
+                      "size doesn't drive the percentile.",
+    "final_adj": "The benchmark adjustment CMS applied: the largest of regional, prior savings "
+                 "and population for agreements from 2024. Not published for PY2023.",
+    "met_qps": "Whether the ACO met CMS's quality performance standard, the gate to its "
+               "track's full sharing rate.",
+    "cahps_avg": "Average of the CAHPS for MIPS summary survey measures, excluding CAHPS-7, "
+                 "which CMS did not score for PY2025.",
+}
+# Names used in the multi-year summary sentence.
+MY_SHORT = {"savings_rate": "savings rate", "shared_savings": "shared savings per beneficiary",
+            "final_adj": "benchmark adjustment", "reg_adj": "regional adjustment",
+            "per_capita_exp": "per-capita expenditure", "n_beneficiaries": "assigned beneficiaries",
+            "risk_ratio_by3_py": "risk score ratio", "expense_trend_by3_py": "medical expense trend",
+            "quality_score": "quality score", "readmits_proxy": "readmissions",
+            "cahps_avg": "patient experience (CAHPS)"}
+# Smallest percentile move the summary calls out.
+MY_MIN_MOVE = 5
+# Six headline trends drawn as small multiples.
+MY_CHARTS = ["savings_rate", "shared_savings", "quality_score", "expense_trend_by3_py",
+             "risk_ratio_by3_py", "reg_adj"]
+
+
+def my_cell_r(y: dict, key: str) -> dict | None:
+    """The ranked comparison for one metric in one year (shared savings ranks per beneficiary)."""
+    if key == "shared_savings":
+        s = y.get("shared_savings")
+        return {**s, "value": s["total"]} if s else None
+    return y["metrics"].get(key)
+
+
+def my_delta(key: str, unit, prev: float | None, last: float | None) -> str:
+    """Raw change in the metric's own unit: '+1.2 pts', '+$54', '+1,234'."""
+    if prev is None or last is None:
+        return ""
+    d = last - prev
+    sign = "+" if d >= 0 else "-"
+    if key == "shared_savings":
+        return f"{sign}{fmt_money_short(abs(d))}"
+    if unit == "%":
+        return f"{sign}{abs(d):.2f} pts"
+    if unit == "pct_ratio":
+        return f"{sign}{abs(d) * 100:.2f} pts"
+    if unit == "$":
+        return f"{sign}${abs(d):,.0f}"
+    if unit == "lives":
+        return f"{sign}{abs(d):,.0f}"
+    return f"{sign}{abs(d):.2f}"
+
+
+def my_change_cell(key: str, unit, prev: dict | None, last: dict | None,
+                   note: str | None = None) -> str:
+    """Last-year change, colored by the move in direction-adjusted percentile."""
+    if note:
+        return f'<td class="chg"><span class="chg-n">{html.escape(note)}</span></td>'
+    pp = prev.get("performance_pct") if prev else None
+    lp = last.get("performance_pct") if last else None
+    raw = my_delta(key, unit, prev.get("value") if prev else None,
+                   last.get("value") if last else None)
+    if pp is None or lp is None:
+        return f'<td class="chg"><span class="chg-n">{raw or "—"}</span></td>'
+    d = round(lp) - round(pp)
+    tier, arrow = (("good", "▲") if d > 0 else ("bad", "▼") if d < 0 else ("neut", "▬"))
+    pct = f"{'+' if d > 0 else ''}{d} pctl" if d else "same pctl"
+    return (f'<td class="chg"><span class="k-word t-{tier}">{arrow} {pct}</span>'
+            f'<div class="chg-raw">{raw}</div></td>')
+
+
+def my_year_cell(r: dict | None, unit, group: str, value_text: str | None = None,
+                 tag: str = "") -> str:
+    """Value on top, the colored rating pill beneath; hover shows the year's group stats."""
+    value = value_text if value_text is not None else fmt(r.get("value") if r else None, unit)
+    tag_html = f'<div class="yr-tag">{html.escape(tag)}</div>' if tag else ""
+    if not r or r.get("performance_pct") is None:
+        why = (r or {}).get("unavailable") or "No comparison available"
+        pill = f'<span class="k-word t-neut">{"Not published" if "published" in why else "No data"}</span>'
+        return (f'<td class="yr" title="{html.escape(why)}"><div class="yr-v">{value}</div>'
+                f'{pill}{tag_html}</td>')
+    _track, word = rating(r["performance_pct"], r["cohort_n"] < engine.MIN_REGIONAL_N)
+    return (f'<td class="yr" title="{rank_tip(r, unit, group)}"><div class="yr-v">{value}</div>'
+            f'{word}{tag_html}</td>')
+
+
+def my_header(years: list[dict], pick: str) -> tuple[str, list[str]]:
+    """Year column headers naming each year's group; 🔄 where the group changed."""
+    cells, groups, prev = [], [], None
+    for y in years:
+        g = group_label(y["cohort"], y["group"])
+        groups.append(g)
+        moved = prev is not None and g != prev
+        mark = (f' <span title="Peer group changed from {html.escape(prev)}">🔄</span>'
+                if moved else "")
+        cells.append(f'<th>PY{y["year"]}{mark}<br><span style="font-weight:400">'
+                     f'{html.escape(g)}</span></th>')
+        prev = g
+    return "".join(cells), groups
+
+
+def multi_year_table(years: list[dict], pick: str) -> str:
+    head_years, groups = my_header(years, pick)
+    two = len(years) >= 2
+    prev_y = years[-2] if two else None
+    last_y = years[-1]
+    head = (f'<tr><th class="txt">Metric</th>{head_years}'
+            + (f'<th>Change vs PY{prev_y["year"]}</th>' if two else "") + "</tr>")
+    rows, section = [], None
+    for key, label, unit, hib, sec in MY_ROWS:
+        if sec != section:
+            section = sec
+            title = {"BY3": "Since benchmark year 3 (ranked within the same BY3 vintage)"}.get(sec, sec)
+            rows.append(f'<tr class="sec"><td colspan="{len(years) + 2}">{title}</td></tr>')
+        desc = MY_DESC.get(key) or engine.ALL_DEFS.get(key, {}).get("description", "")
+        tags = ["lower is better"] if hib is False else []
+        cells, prev_by3 = [], None
+        for y, g in zip(years, groups):
+            if key == "met_qps":
+                st_ = y.get("met_qps")
+                alt = " (alt. met)" if st_ == "No" and y.get("met_alt_qps") == "Yes" else ""
+                cells.append(f'<td class="yr">{yes_no(st_)}<div class="yr-tag">{alt}</div></td>')
+                continue
+            r = my_cell_r(y, key)
+            tag = ""
+            if sec == "BY3":
+                if prev_by3 is not None and y["by3_year"] != prev_by3:
+                    tag = f"🔄 New BY3 ({y['by3_year']})"
+                prev_by3 = y["by3_year"]
+            value_text = None
+            if key == "shared_savings" and r:
+                value_text = fmt_money_short(r["total"])
+            cells.append(my_year_cell(r, unit, g, value_text, tag))
+        change = ""
+        if two:
+            if key == "met_qps":
+                a, b = prev_y.get("met_qps"), last_y.get("met_qps")
+                text = ("Still met" if a == b == "Yes" else "Still missed" if a == b == "No"
+                        else "Now met" if b == "Yes" else "Now missed" if b == "No" else "—")
+                tier = {"Now met": "good", "Now missed": "bad"}.get(text, "neut")
+                change = f'<td class="chg"><span class="k-word t-{tier}">{text}</span></td>'
+            else:
+                note = ("New BY3 base: not comparable" if sec == "BY3"
+                        and prev_y["by3_year"] != last_y["by3_year"] else None)
+                change = my_change_cell(key, unit, my_cell_r(prev_y, key), my_cell_r(last_y, key), note)
+        rows.append(f"<tr>{name_cell(label, tags, desc)}{''.join(cells)}{change}</tr>")
+    return (f'<div class="swipe">Swipe the table sideways to see every year →</div>'
+            f'<div class="mywrap"><table class="bm my"><thead>{head}</thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>').replace("$", "&#36;")
+
+
+def my_detail_table(per_year: list[tuple[dict, dict]], items: list[tuple[str, str, str, bool]],
+                    pick: str) -> str:
+    """Same layout for a family of metrics: per_year is [(year dict, {key: r})]."""
+    years = [y for y, _ in per_year]
+    head_years, groups = my_header(years, pick)
+    two = len(per_year) >= 2
+    head = (f'<tr><th class="txt">Metric</th>{head_years}'
+            + (f'<th>Change vs PY{years[-2]["year"]}</th>' if two else "") + "</tr>")
+    rows = []
+    for key, label, unit, hib in items:
+        cells = "".join(my_year_cell(rs.get(key), unit, g) for (_y, rs), g in zip(per_year, groups))
+        change = (my_change_cell(key, unit, per_year[-2][1].get(key), per_year[-1][1].get(key))
+                  if two else "")
+        tags = ["lower is better"] if hib is False else []
+        rows.append(f"<tr>{name_cell(label, tags)}{cells}{change}</tr>")
+    return (f'<div class="mywrap"><table class="bm my"><thead>{head}</thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>').replace("$", "&#36;")
+
+
+def multi_year_takeaway(years: list[dict], pick: str, name: str) -> str:
+    """Two or three sentences: savings path, the quality gate history, last year's movers."""
+    name = html.escape(name)
+    first, last = years[0], years[-1]
+    if len(years) == 1:
+        return (f'<div class="takeaway t-neut"><b>{name} has results for PY{last["year"]} only</b>, '
+                f'so there is no history to compare yet.</div>')
+    g = group_label(last["cohort"], last["group"])
+
+    def sr(y):
+        r = y["metrics"]["savings_rate"]
+        p = r.get("performance_pct")
+        return fmt(r.get("value"), "%") + (f" ({perf_word(p).lower()}, p{p:.0f})" if p is not None else "")
+
+    lp = last["metrics"]["savings_rate"].get("performance_pct")
+    fp = first["metrics"]["savings_rate"].get("performance_pct")
+    moved = None if lp is None or fp is None else round(lp) - round(fp)
+    if moved is None:
+        tone, standing = "neut", ""
+    elif moved >= MY_MIN_MOVE:
+        tone, standing = "good", f", up {moved} percentile points against its peers"
+    elif moved <= -MY_MIN_MOVE:
+        tone, standing = "bad", f", down {-moved} percentile points against its peers"
+    else:
+        tone, standing = "mid", ", about the same standing against its peers"
+    s1 = (f"<b>{name}'s savings rate went from {sr(first)} in PY{first['year']} to "
+          f"{sr(last)} in PY{last['year']}{standing}</b>. Each year is ranked against its own "
+          f"peer group (latest: {html.escape(g)}).")
+    missed = [y["year"] for y in years if y.get("met_qps") == "No"]
+    s2 = (f"It met CMS's quality performance standard in every year shown." if not missed
+          else f"It missed CMS's quality performance standard in "
+               + ", ".join(f"PY{x}" for x in missed) + ".")
+    prev = years[-2]
+    moves = []
+    for key, label, unit, hib, sec in MY_ROWS:
+        if key == "met_qps" or (sec == "BY3" and prev["by3_year"] != last["by3_year"]):
+            continue
+        a, b = my_cell_r(prev, key), my_cell_r(last, key)
+        if a and b and a.get("performance_pct") is not None and b.get("performance_pct") is not None:
+            moves.append((round(b["performance_pct"]) - round(a["performance_pct"]), MY_SHORT[key],
+                          a["performance_pct"], b["performance_pct"]))
+    s3 = ""
+    if moves:
+        up, down = max(moves), min(moves)
+        parts = []
+        if up[0] >= MY_MIN_MOVE:
+            parts.append(f"the biggest gain is {up[1]} (p{up[2]:.0f} → p{up[3]:.0f})")
+        if down[0] <= -MY_MIN_MOVE:
+            parts.append(f"the biggest drop is {down[1]} (p{down[2]:.0f} → p{down[3]:.0f})")
+        if parts:
+            s3 = f"Since PY{prev['year']}, " + " and ".join(parts) + "."
+    if prev["by3_year"] != last["by3_year"]:
+        s3 += (f" Its BY3 moved to {last['by3_year']} with a new agreement, so expense trend "
+               f"and risk score ratio restart from a new base in PY{last['year']}.")
+    return f'<div class="takeaway t-{tone}">{s1} {s2} {s3}</div>'.replace("$", "&#36;")
+
+
+def multi_year_charts(years: list[dict]):
+    """Small multiples: the ACO's line against each year's peer median and middle 50%."""
+    import altair as alt
+    labels = {k: l for k, l, *_ in MY_ROWS}
+    units = {k: u for k, _l, u, *_ in MY_ROWS}
+    recs = []
+    for key in MY_CHARTS:
+        for y in years:
+            r = my_cell_r(y, key)
+            if not r:
+                continue
+            unit = units[key]
+            val = r.get("per_beneficiary") if key == "shared_savings" else r.get("value")
+            scale = 100 if unit == "pct_ratio" else 1
+            # Segments break the line where the BY3 base reset, so a new base isn't read as a trend.
+            seg = y["by3_year"] if key in ("risk_ratio_by3_py", "expense_trend_by3_py") else 0
+            p = r.get("performance_pct")
+            recs.append({
+                "metric": key, "year": str(y["year"]), "seg": str(seg),
+                "aco": None if val is None else val * scale,
+                "median": None if r.get("cohort_p50") is None else r["cohort_p50"] * scale,
+                "p25": None if r.get("cohort_p25") is None else r["cohort_p25"] * scale,
+                "p75": None if r.get("cohort_p75") is None else r["cohort_p75"] * scale,
+                "rating": f"{perf_word(p)} · p{p:.0f}" if p is not None else "No comparison",
+                "group": group_label(y["cohort"], y["group"]),
+            })
+    if not recs:
+        return
+    df = pd.DataFrame(recs)
+    cols = st.columns(3)
+    for i, key in enumerate(MY_CHARTS):
+        d = df[df["metric"] == key]
+        if d["aco"].notna().sum() == 0:
+            continue
+        unit = units[key]
+        suffix = " per beneficiary" if key == "shared_savings" else ""
+        fmt_ = "$,.0f" if unit == "$" else ",.2f"
+        x = alt.X("year:O", title=None, axis=alt.Axis(labelAngle=0, labelExpr="'PY' + datum.label"))
+        y_title = {"%": "%", "pct_ratio": "% of BY3", "$": "$"}.get(unit, "")
+        tip = [alt.Tooltip("year:N", title="Year"), alt.Tooltip("aco:Q", title="This ACO", format=fmt_),
+               alt.Tooltip("median:Q", title="Peer median", format=fmt_),
+               alt.Tooltip("p25:Q", title="Peer p25", format=fmt_),
+               alt.Tooltip("p75:Q", title="Peer p75", format=fmt_),
+               alt.Tooltip("rating:N", title="Rating"), alt.Tooltip("group:N", title="Peer group")]
+        base = alt.Chart(d).encode(x=x)
+        band = base.mark_area(opacity=0.16, color="#8a94a3").encode(
+            y=alt.Y("p25:Q", title=y_title, scale=alt.Scale(zero=False)), y2="p75:Q")
+        med = base.mark_line(strokeDash=[4, 3], strokeWidth=2, color="#8a94a3").encode(y="median:Q")
+        line = base.mark_line(strokeWidth=2, color="#2f86e8").encode(y="aco:Q", detail="seg:N")
+        pts = base.mark_circle(size=90, color="#2f86e8", opacity=1,
+                               stroke="white", strokeWidth=2).encode(y="aco:Q", tooltip=tip)
+        hit = base.mark_circle(size=600, opacity=0).encode(y="aco:Q", tooltip=tip)
+        chart = (band + med + line + pts + hit).properties(
+            title=labels[key] + suffix, height=190)
+        with cols[i % 3]:
+            st.altair_chart(chart, width="stretch", theme="streamlit")
+
+
 # ---------------------------------------------------------------- header
 st.title("ACO Benchmark")
 _meta = engine.meta()
@@ -853,7 +1165,8 @@ else:
     st.info("Pick an ACO above to see its performance.")
 
 tabs = st.tabs(["🔎 ACO Performance", "🩺 Quality Performance", "💵 Medical Expense Performance",
-                "📐 Benchmark My Numbers", "💬 Ask the Data", "📖 Methodology"])
+                "📈 Multi-Year Trends", "📐 Benchmark My Numbers", "💬 Ask the Data",
+                "📖 Methodology"])
 
 # ================================================================ TAB 1
 with tabs[0]:
@@ -1129,8 +1442,95 @@ with tabs[2]:
                         except Exception as e:
                             st.error(f"Narrative failed: {e}")
 
-# ================================================================ TAB 4
+# ================================================================ TAB 4 (multi-year)
 with tabs[3]:
+    st.markdown("### Multi-year trends")
+    st.caption("Every performance year this ACO appears in. Each year is ranked against the "
+               "ACO's own group that year (its track, service area, revenue category or size "
+               "that year), so percentiles compare fairly even when values don't.")
+    if aco_id:
+        years = engine.multi_year_profile(aco_id, cohort=focus, vintage_only=vintage_only)
+        st.markdown(multi_year_takeaway(years, focus, a["aco_name"]), unsafe_allow_html=True)
+        st.markdown("##### Key metrics by year")
+        st.markdown(multi_year_table(years, focus), unsafe_allow_html=True)
+        st.markdown(TABLE_LEGEND, unsafe_allow_html=True)
+        st.caption("Change compares the latest year with the one before. Its color follows the "
+                   "move in percentile (green = moved up against peers), and the gray line beneath "
+                   "is the raw change. 🔄 marks a new BY3 base (a new agreement period) or a "
+                   "different peer group than the year before. Quality measure rates (001, 112, "
+                   "134, 236) are left out: most ACOs changed reporting method when CMS retired "
+                   "the Web Interface for PY2025.")
+
+        if len(years) >= 2:
+            st.markdown("##### Trends")
+            st.markdown('<div class="my-key"><i style="width:22px;height:3px;background:#2f86e8">'
+                        '</i>This ACO<i style="width:22px;border-top:2px dashed #8a94a3"></i>'
+                        'Peer median that year<i style="width:22px;height:11px;'
+                        'background:rgba(138,148,163,.3)"></i>Middle 50% of peers that year'
+                        '</div>', unsafe_allow_html=True)
+            multi_year_charts(years)
+            st.caption("Shared savings is per beneficiary here so ACO size doesn't drive the "
+                       "comparison. BY3 lines break where a new agreement reset the base year.")
+
+        with st.expander("Cost and utilization by year"):
+            per_year = []
+            for y in years:
+                ep = engine.expense_profile(aco_id, cohort=focus, performance_year=y["year"],
+                                            vintage_only=vintage_only)
+                per_year.append((y, {m["key"]: m for m in ep["cost"] + ep["utilization"]}))
+            items = [(m["key"], m["label"], m["unit"], m["higher_is_better"])
+                     for m in engine.EXPENSE_DEFS.values()]
+            st.markdown(my_detail_table(per_year, items, focus), unsafe_allow_html=True)
+
+        with st.expander("Patient experience (CAHPS) by year"):
+            per_year = []
+            for y in years:
+                qp = engine.quality_profile(aco_id, cohort=focus, performance_year=y["year"],
+                                            vintage_only=vintage_only)
+                per_year.append((y, {m["key"]: m for m in qp["measures"]}))
+            items = [(k, d["label"].removeprefix("CAHPS: "), "measure", d["higher_is_better"])
+                     for k, d in engine.QUALITY_DEFS.items() if k.startswith("q_cahps_")]
+            st.markdown(my_detail_table(per_year, items, focus), unsafe_allow_html=True)
+            st.caption("CAHPS-7 (health status) was not scored by CMS for PY2025.")
+
+        if len(years) >= 2:
+            st.markdown("##### Year-over-year commentary")
+            myq = st.text_input("Optional — focus the commentary on a question", key="my_q",
+                                placeholder="e.g. What drove the change in our savings rate?")
+            if st.button("Generate commentary", type="primary", key="my_go"):
+                if not os.environ.get("ANTHROPIC_API_KEY"):
+                    st.error("Set ANTHROPIC_API_KEY to enable narrative generation.")
+                else:
+                    payload = [{
+                        "performance_year": y["year"],
+                        "peer_group": group_label(y["cohort"], y["group"]),
+                        "track": y["track"], "by3_year": y["by3_year"],
+                        "benchmark_adjustment_type": y["final_adj_type"],
+                        "met_quality_standard": y["met_qps"],
+                        "met_alternative_standard": y["met_alt_qps"],
+                        "pc_flex": y["pc_flex"],
+                        "shared_savings": {k: y["shared_savings"].get(k) for k in
+                                           ("total", "per_beneficiary", "performance_pct",
+                                            "cohort_p50", "cohort_n")},
+                        "metrics": {k: {f: m.get(f) for f in
+                                        ("value", "performance_pct", "cohort_p50", "cohort_n",
+                                         "same_vintage")}
+                                    for k, m in y["metrics"].items()},
+                    } for y in years]
+                    prompt = load_prompt("multi_year.md").format(
+                        aco_name=a["aco_name"],
+                        payload=json.dumps(payload, default=str),
+                        user_question=(f"The reader specifically asks: {myq}" if myq else ""))
+                    with st.spinner("Generating…"):
+                        try:
+                            st.markdown(no_math(claude(prompt)))
+                        except Exception as e:
+                            st.error(f"Commentary failed: {e}")
+    else:
+        st.info("Pick an ACO above to see its history.")
+
+# ================================================================ TAB 4
+with tabs[4]:
     st.markdown("### Benchmark my numbers")
     st.caption("Enter values and pick a peer cohort. Nothing is stored; the computation "
                "runs locally.")
@@ -1165,7 +1565,7 @@ with tabs[3]:
                 st.write("")
 
 # ================================================================ TAB 5
-with tabs[4]:
+with tabs[5]:
     st.markdown("### Ask the data")
     st.caption("Free-form questions grounded in the cohort statistics. The model sees "
                "cohort distributions and measure definitions — not per-ACO records.")
@@ -1191,7 +1591,7 @@ with tabs[4]:
                     st.error(f"Q&A failed: {e}")
 
 # ================================================================ TAB 6
-with tabs[5]:
+with tabs[6]:
     mm = engine.meta()
     st.markdown("### Methodology")
     st.markdown(f"**Data vintage:** {mm.get('data_vintage')}")
