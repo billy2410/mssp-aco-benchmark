@@ -1443,6 +1443,198 @@ def org_payload(org: str, op: dict) -> str:
     }, default=str)
 
 
+# ---------------------------------------------------------------- organization trends
+# (key, label, unit, higher_is_better, kind, section) for the organization trend table.
+ORG_TREND_ROWS = [
+    ("n_acos", "Member ACOs", "count", None, "count", "Membership"),
+    ("n_beneficiaries", "Assigned Beneficiaries", "lives", None, "count", "Membership"),
+    ("savings_rate", "Savings Rate", "%", True, "metric", "Financial"),
+    ("shared_savings", "Shared Savings / Losses", "$", True, "savings", "Financial"),
+    ("final_adj", "Benchmark Adjustment / Beneficiary", "$", True, "metric", "Financial"),
+    ("reg_adj", "Regional Adjustment / Beneficiary", "$", True, "metric", "Financial"),
+    ("per_capita_exp", "Per-Capita Expenditure", "$", False, "metric", "Financial"),
+    ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)", "pct_ratio", True, "by3", "BY3"),
+    ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)", "pct_ratio", False, "by3", "BY3"),
+    ("quality_score", "Quality Score", "%", True, "metric", "Quality"),
+    ("met_qps", "Met Quality Performance Standard", None, None, "qps", "Quality"),
+    ("readmits_proxy", "Readmissions (Measure 479)", "%", False, "metric", "Quality"),
+    ("cahps_avg", "Patient Experience (CAHPS average)", "measure", True, "metric", "Quality"),
+]
+ORG_TREND_CHARTS = ["savings_rate", "shared_savings", "quality_score", "expense_trend_by3_py",
+                    "risk_ratio_by3_py", "reg_adj"]
+
+
+def org_years(org: str, optional_on: list[str], cohort: str, vintage_only: bool) -> list[tuple]:
+    """(year, profile, member ids) for every year the organization has member ACOs,
+    using each year's membership; toggled add-on sets apply in every year."""
+    out = []
+    for y in sorted(engine.YEARS):
+        g = engine.org_members(y, private_orgs()).get(org)
+        if not g:
+            continue
+        acos = list(g["acos"])
+        for label in optional_on:
+            acos += [a for a in g["optional"].get(label, []) if a not in acos]
+        out.append((y, cached_org_profile(tuple(acos), y, cohort, vintage_only, ENGINE_SIGNATURE),
+                    set(acos)))
+    return out
+
+
+def _org_r(op: dict, key: str) -> dict:
+    """An organization metric as a comparison-like dict (value + weighted percentile)."""
+    if key == "shared_savings":
+        s = op["shared_savings"]
+        return {**s, "value": s["total"]}
+    if key == "n_acos":
+        return {"value": op["n_acos"]}
+    return op["metrics"].get(key, {})
+
+
+def org_trend_table(years: list[tuple]) -> str:
+    two = len(years) >= 2
+    head = '<tr><th class="txt">Metric</th>'
+    prev_ids = None
+    for y, op, ids in years:
+        moved = ""
+        if prev_ids is not None and ids != prev_ids:
+            joined, left = len(ids - prev_ids), len(prev_ids - ids)
+            moved = (f' <span title="{joined} ACOs joined and {left} left since the year '
+                     f'before">🔄</span>')
+        head += (f'<th>PY{y}{moved}<br><span style="font-weight:400">{op["n_acos"]} ACOs'
+                 f'</span></th>')
+        prev_ids = ids
+    if two:
+        head += f'<th>Change vs PY{years[-2][0]}</th>'
+    head += "</tr>"
+
+    by3 = {}
+    for (y0, op0, _i0), (y1, op1, _i1) in zip(years, years[1:]):
+        before = {m["aco_id"]: m["by3_year"] for m in op0["members"]}
+        by3[y1] = sum(1 for m in op1["members"]
+                      if m["aco_id"] in before and before[m["aco_id"]] != m["by3_year"])
+
+    rows, section = [], None
+    for key, label, unit, hib, kind, sec in ORG_TREND_ROWS:
+        if sec != section:
+            section = sec
+            title = {"BY3": "Since benchmark year 3 (each member against same-vintage peers)"}.get(sec, sec)
+            rows.append(f'<tr class="sec"><td colspan="{len(years) + 2}">{title}</td></tr>')
+        desc = ("Totals for the organization that year." if kind == "count"
+                else engine.ALL_DEFS.get(key, {}).get("description", "")
+                if key not in ("shared_savings", "met_qps", "cahps_avg") else MY_DESC.get(key, ""))
+        tags = ["lower is better"] if hib is False else []
+        cells = []
+        for y, op, _ids in years:
+            r = _org_r(op, key)
+            if kind == "count":
+                cells.append(f'<td class="yr"><div class="yr-v">{fmt(r.get("value"), "lives")}</div></td>')
+                continue
+            if kind == "qps":
+                ok = op["met_qps"] == op["n_acos"]
+                cells.append(f'<td class="yr"><div class="yr-v">{op["met_qps"]} of {op["n_acos"]}</div>'
+                             f'<span class="k-word t-{"good" if ok else "bad"}">'
+                             f'{"All met" if ok else "Some missed"}</span></td>')
+                continue
+            text = fmt_money_short(r.get("value")) if kind == "savings" else fmt(r.get("value"), unit)
+            tag = (f"🔄 BY3 reset for {by3[y]} member{'s' if by3[y] != 1 else ''}"
+                   if kind == "by3" and by3.get(y) else "")
+            p = r.get("performance_pct")
+            pill = (rating(p)[1] if p is not None else
+                    f'<span class="k-word t-neut">{"Not published" if r.get("value") is None and key == "final_adj" else "No data"}</span>')
+            tip = "\n".join([ORG_WEIGHT_NOTE] + (pm_lines(r) if kind == "savings" else []))
+            tag_html = f'<div class="yr-tag">{html.escape(tag)}</div>' if tag else ""
+            cells.append(f'<td class="yr" title="{html.escape(tip)}"><div class="yr-v">{text}</div>'
+                         f'{pill}{tag_html}</td>')
+        change = ""
+        if two:
+            (_y0, op0, _), (_y1, op1, _) = years[-2], years[-1]
+            a, b = _org_r(op0, key), _org_r(op1, key)
+            if kind == "count":
+                d = (b.get("value") or 0) - (a.get("value") or 0)
+                change = f'<td class="chg"><span class="chg-n">{"+" if d >= 0 else "-"}{abs(d):,.0f}</span></td>'
+            elif kind == "qps":
+                change = (f'<td class="chg"><span class="chg-n">{op0["met_qps"]} of {op0["n_acos"]} → '
+                          f'{op1["met_qps"]} of {op1["n_acos"]}</span></td>')
+            else:
+                change = my_change_cell(key if kind == "savings" else key, unit, a, b)
+        rows.append(f"<tr>{name_cell(label, tags, desc)}{''.join(cells)}{change}</tr>")
+    return (f'<div class="swipe">Swipe the table sideways to see every year →</div>'
+            f'<div class="mywrap"><table class="bm my"><thead>{head}</thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>').replace("$", "&#36;")
+
+
+def org_trend_takeaway(org: str, years: list[tuple]) -> str:
+    o = html.escape(org)
+    (y0, op0, _), (y1, op1, _) = years[0], years[-1]
+    a, b = op0["metrics"]["savings_rate"], op1["metrics"]["savings_rate"]
+
+    def sr(m):
+        p = m.get("performance_pct")
+        return fmt(m.get("value"), "%") + (f" ({perf_word(p).lower()}, p{p:.0f})" if p is not None else "")
+    moved = (None if a.get("performance_pct") is None or b.get("performance_pct") is None
+             else round(b["performance_pct"]) - round(a["performance_pct"]))
+    tone = ("neut" if moved is None else "good" if moved >= MY_MIN_MOVE
+            else "bad" if moved <= -MY_MIN_MOVE else "mid")
+    s1 = (f"<b>{o}'s weighted savings rate went from {sr(a)} in PY{y0} to {sr(b)} in PY{y1}</b>, "
+          f"while it went from {op0['n_acos']} to {op1['n_acos']} member ACOs "
+          f"({op0['n_beneficiaries']:,.0f} to {op1['n_beneficiaries']:,.0f} beneficiaries).")
+    s2 = (f"Shared savings went from {fmt_money_short(op0['shared_savings']['total'])} to "
+          f"{fmt_money_short(op1['shared_savings']['total'])}"
+          + (f" ({fmt(op0['shared_savings']['pmpm'], '$')} to "
+             f"{fmt(op1['shared_savings']['pmpm'], '$')} PMPM)."
+             if op0['shared_savings'].get('pmpm') is not None
+             and op1['shared_savings'].get('pmpm') is not None else "."))
+    return f'<div class="takeaway t-{tone}">{s1} {s2}</div>'.replace("$", "&#36;")
+
+
+def org_trend_charts(years: list[tuple]):
+    """The organization's weighted value by year; each point colored by its weighted rating."""
+    import altair as alt
+    labels = {k: l for k, l, *_ in ORG_TREND_ROWS}
+    units = {k: u for k, _l, u, *_ in ORG_TREND_ROWS}
+    recs = []
+    for key in ORG_TREND_CHARTS:
+        for y, op, _ids in years:
+            r = _org_r(op, key)
+            val = r.get("per_beneficiary") if key == "shared_savings" else r.get("value")
+            if val is None:
+                continue
+            p = r.get("performance_pct")
+            scale = 100 if units[key] == "pct_ratio" else 1
+            recs.append({"metric": key, "year": str(y), "value": val * scale,
+                         "tier": perf_tier(p), "plabel": f"p{p:.0f}" if p is not None else "",
+                         "rating": f"{perf_word(p)} · p{p:.0f}" if p is not None else "No rating",
+                         "acos": op["n_acos"]})
+    if not recs:
+        return
+    df = pd.DataFrame(recs)
+    tiers = alt.Scale(domain=["good", "mid", "bad", "neut"],
+                      range=["#15803d", "#d97706", "#dc2626", "#64748b"])
+    cols = st.columns(3)
+    for i, key in enumerate(ORG_TREND_CHARTS):
+        d = df[df["metric"] == key]
+        if d.empty:
+            continue
+        unit = units[key]
+        fmt_ = "$,.0f" if unit == "$" else ",.2f"
+        y_title = {"%": "%", "pct_ratio": "% of BY3", "$": "$"}.get(unit, "")
+        tip = [alt.Tooltip("year:N", title="Year"), alt.Tooltip("value:Q", title="Weighted value", format=fmt_),
+               alt.Tooltip("rating:N", title="Weighted rating"), alt.Tooltip("acos:Q", title="Member ACOs")]
+        base = alt.Chart(d).encode(x=alt.X("year:O", title=None, axis=alt.Axis(
+            labelAngle=0, labelExpr="'PY' + datum.label")))
+        yenc = alt.Y("value:Q", title=y_title, scale=alt.Scale(zero=False, padding=16))
+        line = base.mark_line(strokeWidth=2, color="#2f86e8").encode(y=yenc)
+        pts = base.mark_circle(size=130, opacity=1, stroke="white", strokeWidth=2).encode(
+            y=yenc, color=alt.Color("tier:N", scale=tiers, legend=None), tooltip=tip)
+        lbl = base.mark_text(dy=-15, fontSize=11, fontWeight="bold", color="#64748b").encode(
+            y=yenc, text="plabel:N")
+        hit = base.mark_circle(size=600, opacity=0).encode(y=yenc, tooltip=tip)
+        title = labels[key] + (" per beneficiary" if key == "shared_savings" else "")
+        with cols[i % 3]:
+            st.altair_chart((line + pts + lbl + hit).properties(title=title, height=190),
+                            width="stretch", theme="streamlit")
+
+
 def org_options(py: int) -> tuple[dict, list[str], dict[str, float]]:
     """(groups, organizations largest first, total beneficiaries per organization)."""
     groups = engine.org_members(py, private_orgs())
@@ -2018,6 +2210,31 @@ if ORG_VIEW:
                        "Grouping uses ACO names and the contact domain CMS lists for each ACO; "
                        "corrections go in data/parent_org_overrides.csv. The Methodology tab lists "
                        "every organization's ACOs.")
+
+            st.markdown("#### Multi-year trends (weighted)")
+            optional_on = [lbl for lbl in g["optional"] if st.session_state.get(f"org_opt_{lbl}")]
+            oyears = org_years(org, optional_on, focus, vintage_only)
+            if len(oyears) < 2:
+                st.caption(f"{org} has member ACOs in one performance year only, so there is no "
+                           "history yet.")
+            else:
+                st.markdown(org_trend_takeaway(org, oyears), unsafe_allow_html=True)
+                st.markdown(org_trend_table(oyears), unsafe_allow_html=True)
+                st.caption("Each year uses the ACOs in the organization that year (🔄 marks "
+                           "ACOs joining or leaving); add-ons toggled above apply in every year. "
+                           "Change compares the latest year with the one before, colored by the "
+                           "move in weighted percentile, with the raw change beneath. BY3 ratios "
+                           "mix members with different BY3 years, so a member's new agreement "
+                           "(🔄 BY3 reset) can move them.")
+                st.markdown('<div class="my-key">Dots show the weighted rating that year, '
+                            'labeled with the percentile:<i style="width:10px;height:10px;'
+                            'border-radius:50%;margin:0 2px 0 12px;background:#15803d"></i>Above '
+                            'Average / Excellent<i style="width:10px;height:10px;border-radius:'
+                            '50%;margin:0 2px 0 12px;background:#d97706"></i>Average<i style="'
+                            'width:10px;height:10px;border-radius:50%;margin:0 2px 0 12px;'
+                            'background:#dc2626"></i>Below Average / Poor</div>',
+                            unsafe_allow_html=True)
+                org_trend_charts(oyears)
 
             st.markdown("#### Organization commentary")
             oq = st.text_input("Optional — focus the commentary on a question", key="org_q",

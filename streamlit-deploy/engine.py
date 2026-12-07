@@ -756,6 +756,12 @@ def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
             continue
         pick = cohort if cohort in rep["metrics"]["savings_rate"]["comparisons"] else "all"
         flags = {f["key"]: f["state"] for f in rep["aco"]["quality_flags"]}
+        row = get_aco(aid, performance_year)
+        _c, _v, peers = _group_peers(row, aid, pick, aco_index().get(f"PY{performance_year}", []),
+                                     performance_year)
+        if vintage_only:
+            peers = _same_vintage(peers, row)
+        cahps = _rank_exact(cahps_average(row), [cahps_average(p) for p in peers], True)
         members.append({
             "aco_id": aid, "aco_name": rep["aco"]["aco_name"], "cohort": pick,
             "n": _num(rep["aco"]["n_beneficiaries"]), "track": rep["aco"]["track"],
@@ -764,9 +770,10 @@ def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
             "final_adj_type": rep["aco"]["final_adj_type"],
             "share_rate": rep["metrics"]["share_rate"]["value"],
             "loss_rate": _num(get_aco(aid, performance_year).get("FinalLossRate")),
-            "metrics": {k: {**m["comparisons"].get(pick, {}), "value": m["value"],
-                            "unavailable": m["unavailable"]}
-                        for k, m in rep["metrics"].items()},
+            "metrics": {**{k: {**m["comparisons"].get(pick, {}), "value": m["value"],
+                               "unavailable": m["unavailable"]}
+                           for k, m in rep["metrics"].items()},
+                        "cahps_avg": cahps},
             "shared_savings": shared_savings(aid, performance_year, pick, vintage_only),
         })
     total_n = sum(m["n"] or 0 for m in members)
@@ -777,6 +784,14 @@ def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
         reported = [v for v, _w in vals if v is not None]
         metrics[key] = {**mdef, "value": _wavg(vals), "performance_pct": _wavg(pcts),
                         "n_reporting": len(reported)}
+    vals = [(m["metrics"]["cahps_avg"].get("value"), m["n"]) for m in members]
+    metrics["cahps_avg"] = {
+        "key": "cahps_avg", "label": "Patient Experience (CAHPS average)", "unit": "measure",
+        "higher_is_better": True, "description": "Average of the CAHPS summary survey measures, "
+        "excluding CAHPS-7 (not scored for PY2025).", "value": _wavg(vals),
+        "performance_pct": _wavg([(m["metrics"]["cahps_avg"].get("performance_pct"), m["n"])
+                                  for m in members]),
+        "n_reporting": sum(1 for v, _w in vals if v is not None)}
     # A total, not an average: no rating.
     metrics["n_beneficiaries"].update(value=total_n, performance_pct=None)
     totals = [_num(m["shared_savings"]["total"]) for m in members if m["shared_savings"]]
