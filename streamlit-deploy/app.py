@@ -15,6 +15,7 @@ Environment (or .streamlit/secrets.toml):
 from __future__ import annotations
 
 import html
+import importlib
 import json
 import os
 from pathlib import Path
@@ -23,6 +24,18 @@ import pandas as pd
 import streamlit as st
 
 import engine
+
+# Streamlit Cloud re-runs this script after a push but keeps the engine module it first
+# imported, so new engine code or data files were ignored until the app was rebooted.
+# Fingerprint them and reload the engine whenever they change.
+_ENGINE_FILES = [Path(engine.__file__), *sorted(Path(engine.DATA).glob("*.json"))]
+ENGINE_SIGNATURE = "|".join(f"{f.name}:{f.stat().st_mtime_ns}:{f.stat().st_size}"
+                            for f in _ENGINE_FILES if f.exists())
+# An engine without a fingerprint was imported by an older version of this script, so its
+# code may be stale too: reload it once.
+if getattr(engine, "_signature", None) != ENGINE_SIGNATURE:
+    engine = importlib.reload(engine)
+engine._signature = ENGINE_SIGNATURE
 
 HERE = Path(__file__).resolve().parent
 PROMPTS = HERE / "prompts"
@@ -1447,7 +1460,9 @@ def org_roster(py: int) -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner="Rolling up member ACOs…", max_entries=64)
-def cached_org_profile(acos: tuple, py: int, cohort: str, vintage_only: bool) -> dict:
+def cached_org_profile(acos: tuple, py: int, cohort: str, vintage_only: bool,
+                       signature: str) -> dict:
+    """`signature` ties cached results to the engine and data they were computed with."""
     return engine.parent_org_profile(list(acos), py, cohort, vintage_only)
 
 
@@ -1915,7 +1930,7 @@ with tabs[4]:
             if st.toggle(f"Include {label} ({', '.join(extra)})", key=f"org_opt_{label}",
                          value=False):
                 acos += [a for a in extra if a not in acos]
-        op = cached_org_profile(tuple(acos), py, focus, vintage_only)
+        op = cached_org_profile(tuple(acos), py, focus, vintage_only, ENGINE_SIGNATURE)
 
         tracks = " · ".join(f"{track_name(t)}: {n} ACO{'s' if n != 1 else ''}"
                             for t, n in op["tracks"].items())
