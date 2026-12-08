@@ -1982,7 +1982,10 @@ else:
                 orgs = sorted(orgs, key=str.casefold)
             org = st.selectbox(
                 "Parent organization", orgs,
-                format_func=lambda o: (f'{o} · {len(groups[o]["acos"])} ACOs · '
+                # Dropdown options are plain text, so organizations from the private settings
+                # (e.g. the user's own) stand out with a star and capitals instead of bold.
+                format_func=lambda o: (f'{"⭐ " + o.upper() if groups[o]["private"] else o} · '
+                                       f'{len(groups[o]["acos"])} ACOs · '
                                        f'{org_lives[o]:,.0f} beneficiaries'),
                 **sticky("org", orgs, default=mine or orgs[0]))
     if org:
