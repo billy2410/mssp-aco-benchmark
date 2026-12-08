@@ -893,8 +893,10 @@ def my_delta(key: str, unit, prev: float | None, last: float | None) -> str:
         return f"{sign}{abs(d) * 100:.2f} pts"
     if unit in ("$", "$pmpy"):
         return f"{sign}${abs(d):,.0f}"
-    if unit == "lives":
-        return f"{sign}{abs(d):,.0f}"
+    if unit in ("lives", "per 1k"):
+        return f"{sign}{abs(d):,.0f}" if round(abs(d)) else "0"
+    if unit == "days":
+        return f"{sign}{abs(d):.1f} days"
     return f"{sign}{abs(d):.2f}"
 
 
@@ -1544,6 +1546,11 @@ def org_payload(org: str, op: dict) -> str:
 
 # ---------------------------------------------------------------- organization trends
 # (key, label, unit, higher_is_better, kind, section) for the organization trend table.
+# Medical expense rows shown in the organization trend table; the rest go in "All categories".
+ORG_EXPENSE_COST = ["cap_inp_all", "cap_opd", "cap_pb", "cap_snf", "cap_hha", "cap_hospice",
+                    "cap_dme"]
+ORG_EXPENSE_UTIL = ["util_adm", "util_ed_visits", "util_ed_hosp", "util_snf_adm", "util_snf_los",
+                    "util_em_total"]
 ORG_TREND_ROWS = [
     ("n_acos", "Member ACOs", "count", None, "count", "Membership"),
     ("n_beneficiaries", "Assigned Beneficiaries", "lives", None, "count", "Membership"),
@@ -1551,9 +1558,17 @@ ORG_TREND_ROWS = [
     ("shared_savings", "Shared Savings / Losses", "$", True, "savings", "Financial"),
     ("final_adj", "Benchmark Adjustment ($ PMPY)", "$pmpy", True, "metric", "Financial"),
     ("reg_adj", "Regional Adjustment ($ PMPY)", "$pmpy", True, "metric", "Financial"),
-    ("per_capita_exp", "Per-Capita Expenditure ($ PMPY)", "$pmpy", False, "metric", "Financial"),
-    ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)", "pct_ratio", True, "by3", "BY3"),
-    ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)", "pct_ratio", False, "by3", "BY3"),
+    ("risk_ratio_by3_py", "Risk Score Ratio (BY3 → PY)", "pct_ratio", True, "by3", "Risk"),
+    ("expense_trend_by3_py", "Medical Expense Trend (BY3 → PY)", "pct_ratio", False, "by3",
+     "Medical expense"),
+    ("per_capita_exp", "Total Per-Capita Expenditure ($ PMPY)", "$pmpy", False, "metric",
+     "Medical expense"),
+    *[(k, engine.EXPENSE_DEFS[k]["label"], engine.EXPENSE_DEFS[k]["unit"],
+       engine.EXPENSE_DEFS[k]["higher_is_better"], "metric", "Spending by setting")
+      for k in ORG_EXPENSE_COST],
+    *[(k, engine.EXPENSE_DEFS[k]["label"], engine.EXPENSE_DEFS[k]["unit"],
+       engine.EXPENSE_DEFS[k]["higher_is_better"], "metric", "Utilization")
+      for k in ORG_EXPENSE_UTIL],
     ("quality_score", "Quality Score", "%", True, "metric", "Quality"),
     ("met_qps", "Met Quality Performance Standard", None, None, "qps", "Quality"),
     ("readmits_proxy", "Readmissions (Measure 479)", "%", False, "metric", "Quality"),
@@ -1584,10 +1599,12 @@ def _org_r(op: dict, key: str) -> dict:
         return {**s, "value": s["total"]}
     if key == "n_acos":
         return {"value": op["n_acos"]}
-    return op["metrics"].get(key, {})
+    if key in op["metrics"]:
+        return op["metrics"][key]
+    return op.get("expense", {}).get(key, {})
 
 
-def org_trend_table(years: list[tuple]) -> str:
+def org_trend_table(years: list[tuple], rows_spec: list | None = None) -> str:
     two = len(years) >= 2
     head = '<tr><th class="txt">Metric</th>'
     prev_ids = None
@@ -1611,10 +1628,13 @@ def org_trend_table(years: list[tuple]) -> str:
                       if m["aco_id"] in before and before[m["aco_id"]] != m["by3_year"])
 
     rows, section = [], None
-    for key, label, unit, hib, kind, sec in ORG_TREND_ROWS:
+    for key, label, unit, hib, kind, sec in (rows_spec or ORG_TREND_ROWS):
         if sec != section:
             section = sec
-            title = {"BY3": "Since benchmark year 3 (each member against same-vintage peers)"}.get(sec, sec)
+            title = {"Risk": "Risk (since BY3; each member against same-vintage peers)",
+                     "Medical expense": "Medical expense",
+                     "Spending by setting": "Medical expense — spending by setting ($ PMPY)",
+                     "Utilization": "Medical expense — utilization"}.get(sec, sec)
             rows.append(f'<tr class="sec"><td colspan="{len(years) + 2}">{title}</td></tr>')
         desc = ("Totals for the organization that year." if kind == "count"
                 else engine.ALL_DEFS.get(key, {}).get("description", "")
@@ -2456,6 +2476,11 @@ if ORG_VIEW:
             else:
                 st.markdown(org_trend_takeaway(org, oyears), unsafe_allow_html=True)
                 st.markdown(org_trend_table(oyears), unsafe_allow_html=True)
+                with st.expander("All medical expense categories by year"):
+                    all_rows = [(k, d["label"], d["unit"], d["higher_is_better"], "metric",
+                                 "Spending by setting" if d["family"] == "cost" else "Utilization")
+                                for k, d in engine.EXPENSE_DEFS.items()]
+                    st.markdown(org_trend_table(oyears, all_rows), unsafe_allow_html=True)
                 st.caption("Each year uses the ACOs in the organization that year (🔄 marks "
                            "ACOs joining or leaving); add-ons toggled above apply in every year. "
                            "Change compares the latest year with the one before, colored by the "

@@ -767,6 +767,8 @@ def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
         if vintage_only:
             peers = _same_vintage(peers, row)
         cahps = _rank_exact(cahps_average(row), [cahps_average(p) for p in peers], True)
+        ep = expense_profile(aid, cohort=pick, performance_year=performance_year,
+                             vintage_only=vintage_only) or {"cost": [], "utilization": []}
         members.append({
             "aco_id": aid, "aco_name": rep["aco"]["aco_name"], "cohort": pick,
             "n": _num(rep["aco"]["n_beneficiaries"]), "track": rep["aco"]["track"],
@@ -779,6 +781,8 @@ def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
                                "unavailable": m["unavailable"]}
                            for k, m in rep["metrics"].items()},
                         "cahps_avg": cahps},
+            # Cost and utilization, each ranked against the member's own peers.
+            "expense": {m_["key"]: m_ for m_ in ep["cost"] + ep["utilization"]},
             "shared_savings": shared_savings(aid, performance_year, pick, vintage_only),
         })
     total_n = sum(m["n"] or 0 for m in members)
@@ -797,6 +801,12 @@ def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
         "performance_pct": _wavg([(m["metrics"]["cahps_avg"].get("performance_pct"), m["n"])
                                   for m in members]),
         "n_reporting": sum(1 for v, _w in vals if v is not None)}
+    expense = {}
+    for key, edef in EXPENSE_DEFS.items():
+        vals = [((m["expense"].get(key) or {}).get("value"), m["n"]) for m in members]
+        pcts = [((m["expense"].get(key) or {}).get("performance_pct"), m["n"]) for m in members]
+        expense[key] = {**edef, "value": _wavg(vals), "performance_pct": _wavg(pcts),
+                        "n_reporting": sum(1 for v, _w in vals if v is not None)}
     # A total, not an average: no rating.
     metrics["n_beneficiaries"].update(value=total_n, performance_pct=None)
     totals = [_num(m["shared_savings"]["total"]) for m in members if m["shared_savings"]]
@@ -821,7 +831,8 @@ def parent_org_profile(acos: list[str], performance_year: int = LATEST_YEAR,
     for m in members:
         tracks[m["track"] or "Unknown"] = tracks.get(m["track"] or "Unknown", 0) + 1
     return {"performance_year": performance_year, "members": members, "n_acos": len(members),
-            "n_beneficiaries": total_n, "metrics": metrics, "shared_savings": sav,
+            "n_beneficiaries": total_n, "metrics": metrics, "expense": expense,
+            "shared_savings": sav,
             "tracks": dict(sorted(tracks.items(), key=lambda kv: -kv[1])),
             "adj_types": dict(sorted(adj_types.items(), key=lambda kv: -kv[1])),
             "met_qps": sum(1 for m in members if m["met_qps"] == "Yes")}
